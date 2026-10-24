@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CS Master Pro - Demo Setup</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
+        .btn { background: #10b981; color: white; padding: 15px 30px; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; margin: 10px; }
+        .btn:hover { background: #059669; }
+        .btn.teacher { background: #8b5cf6; }
+        .btn.teacher:hover { background: #7c3aed; }
+        h1 { color: #333; }
+        p { color: #666; }
+        .success { color: #10b981; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🎓 CS Master Pro - Demo Setup</h1>
+    <p>Click a button to create and login to a demo account:</p>
+    
+    <button class="btn" onclick="setupStudent()">🎒 Student Account</button>
+    <button class="btn teacher" onclick="setupTeacher()">👩‍🏫 Teacher Account</button>
+    
+    <p id="status"></p>
+    
+    <script>
+    async function hashPassword(password, salt) {
+        const data = new TextEncoder().encode(password + salt);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    
+    function generateSalt() {
+        let salt = '';
+        for (let i = 0; i < 32; i++) salt += Math.floor(Math.random() * 16).toString(16);
+        return salt;
+    }
+    
+    function generateToken() {
+        let token = '';
+        for (let i = 0; i < 64; i++) token += Math.floor(Math.random() * 16).toString(16);
+        return token;
+    }
+    
+    async function createAccount(username, email, password, accountType, profile) {
+        const salt = generateSalt();
+        const hash = await hashPassword(password, salt);
+        const token = generateToken();
+        
+        const users = JSON.parse(localStorage.getItem('csmaster_users') || '{}');
+        
+        users[email] = {
+            id: accountType + '_' + Date.now().toString(36),
+            username: username,
+            email: email,
+            passwordHash: hash,
+            passwordSalt: salt,
+            sessionToken: token,
+            activeSessionToken: token,
+            accountType: accountType,
+            avatarColor: accountType === 'teacher' ? '#8b5cf6' : '#10b981',
+            avatarEmoji: accountType === 'teacher' ? '👩‍🏫' : '🚀',
+            createdAt: new Date(Date.now() - 90*24*60*60*1000).toISOString(),
+            profile: profile,
+            classrooms: accountType === 'teacher' ? ['demo-class'] : [],
+            joinedClassrooms: accountType === 'student' ? [] : undefined
+        };
+        
+        localStorage.setItem('csmaster_users', JSON.stringify(users));
+        
+        localStorage.setItem('csmaster_session', JSON.stringify({
+            email: email,
+            username: username,
+            token: token,
+            sessionToken: token,
+            accountType: accountType,
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 12 * 60 * 60 * 1000
+        }));
+        
+        return true;
+    }
+    
+    async function setupStudent() {
+        const profile = {
+            xp: 32500,
+            level: 35,
+            totalCorrect: 4150,
+            totalAnswered: 4800,
+            streak: 21,
+            longestStreak: 28,
+            lastActive: new Date().toISOString(),
+            achievements: ['first_question','quiz_master','century','streak_3','streak_7','streak_14','perfect_10','perfect_quiz','topic_master','speed_demon','battle_victor','millionaire','night_owl','explorer']
+        };
+        
+        await createAccount('DemoStudent', 'demo@csmaster.pro', 'Demo2024!', 'student', profile);
+        
+        localStorage.setItem('csmaster_streaks', JSON.stringify({
+            currentStreak: 21,
+            longestStreak: 28,
+            lastActiveDate: new Date().toDateString(),
+            totalDaysActive: 65,
+            todayProgress: { date: new Date().toDateString(), questionsAnswered: 32, correctAnswers: 28 }
+        }));
+        
+        localStorage.setItem('csmaster_leaderboard', JSON.stringify([
+            {username:'DemoStudent',xp:32500,level:35},
+            {username:'CodeMaster99',xp:28400,level:31},
+            {username:'AlgoQueen',xp:24100,level:28}
+        ]));
+        
+        document.getElementById('status').innerHTML = '<span class="success">✅ Student account ready! Redirecting...</span>';
+        setTimeout(() => window.location.href = 'index.html', 1000);
+    }
+    
+    async function setupTeacher() {
+        const profile = {
+            xp: 15000,
+            level: 20,
+            totalCorrect: 500,
+            totalAnswered: 600,
+            streak: 10,
+            longestStreak: 15,
+            lastActive: new Date().toISOString(),
+            achievements: ['first_question','quiz_master','century','streak_3','streak_7']
+        };
+        
+        await createAccount('DemoTeacher', 'teacher@csmaster.pro', 'Demo2024!', 'teacher', profile);
+        
+        document.getElementById('status').innerHTML = '<span class="success">✅ Teacher account ready! Redirecting...</span>';
+        setTimeout(() => window.location.href = 'index.html', 1000);
+    }
+    </script>
+</body>
+</html>
