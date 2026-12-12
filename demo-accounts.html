@@ -2,25 +2,287 @@
 <html>
 <head>
     <title>CS Master Pro - Demo Setup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial; max-width: 600px; margin: 50px auto; padding: 20px; }
-        .btn { background: #10b981; color: white; padding: 15px 30px; border: none; border-radius: 8px; font-size: 18px; cursor: pointer; margin: 10px; }
-        .btn:hover { background: #059669; }
-        .btn.teacher { background: #8b5cf6; }
-        .btn.teacher:hover { background: #7c3aed; }
-        h1 { color: #333; }
-        p { color: #666; }
-        .success { color: #10b981; font-weight: bold; }
+        * { box-sizing: border-box; }
+        body { 
+            font-family: 'Plus Jakarta Sans', Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            min-height: 100vh;
+            color: #e6edf3;
+        }
+        .container {
+            background: rgba(22, 27, 34, 0.8);
+            border-radius: 16px;
+            padding: 40px;
+            border: 1px solid rgba(48, 54, 61, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        h1 { 
+            color: #e6edf3; 
+            margin: 0 0 10px 0;
+            font-size: 2rem;
+        }
+        .subtitle { 
+            color: #8b949e; 
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: rgba(13, 17, 23, 0.6);
+            border: 2px solid rgba(48, 54, 61, 0.8);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+        .card.student { border-color: #10b981; }
+        .card.student:hover { background: rgba(16, 185, 129, 0.1); }
+        .card.teacher { border-color: #8b5cf6; }
+        .card.teacher:hover { background: rgba(139, 92, 246, 0.1); }
+        .card-icon { font-size: 64px; margin-bottom: 15px; }
+        .card-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 10px; }
+        .card-desc { color: #8b949e; font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5; }
+        .card-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-value {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: #8b949e;
+            text-transform: uppercase;
+        }
+        .card.teacher .stat-value { color: #8b5cf6; }
+        .btn { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white; 
+            padding: 14px 32px; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            font-weight: 600;
+            cursor: pointer; 
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn:hover { 
+            transform: scale(1.02);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+        .btn.teacher { 
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        .btn.teacher:hover {
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+        }
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .feature {
+            background: rgba(48, 54, 61, 0.5);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #8b949e;
+        }
+        #status {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .success { 
+            color: #10b981; 
+            font-weight: bold;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .credentials {
+            background: rgba(48, 54, 61, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        .credentials h3 {
+            margin: 0 0 15px 0;
+            font-size: 1rem;
+            color: #8b949e;
+        }
+        .cred-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+        }
+        .cred-row:last-child { border-bottom: none; }
+        .cred-label { color: #8b949e; }
+        .cred-value { 
+            font-family: 'JetBrains Mono', monospace; 
+            color: #58a6ff;
+            user-select: all;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(16, 185, 129, 0.2);
+            border-top-color: #10b981;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .demo-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-left: 10px;
+        }
     </style>
 </head>
 <body>
-    <h1>🎓 CS Master Pro - Demo Setup</h1>
-    <p>Click a button to create and login to a demo account:</p>
-    
-    <button class="btn" onclick="setupStudent()">🎒 Student Account</button>
-    <button class="btn teacher" onclick="setupTeacher()">👩‍🏫 Teacher Account</button>
-    
-    <p id="status"></p>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🎓</div>
+            <h1>CS Master Pro <span class="demo-badge">Demo</span></h1>
+            <p class="subtitle">Select an account type to instantly create and login</p>
+        </div>
+        
+        <div class="cards">
+            <div class="card student" onclick="setupStudent()">
+                <div class="card-icon">🎒</div>
+                <div class="card-title">Student Account</div>
+                <div class="card-desc">Full student experience with impressive stats, achievements, and leaderboard position</div>
+                <div class="card-stats">
+                    <div class="stat">
+                        <span class="stat-value">35</span>
+                        <span class="stat-label">Level</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">32,500</span>
+                        <span class="stat-label">XP</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">21🔥</span>
+                        <span class="stat-label">Streak</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">#1</span>
+                        <span class="stat-label">Rank</span>
+                    </div>
+                </div>
+                <div class="features">
+                    <span class="feature">📊 Full Stats</span>
+                    <span class="feature">🏆 25 Achievements</span>
+                    <span class="feature">🎮 All Games</span>
+                    <span class="feature">🌍 Global Leaderboard</span>
+                </div>
+                <button class="btn">Launch Student Demo →</button>
+            </div>
+            
+            <div class="card teacher" onclick="setupTeacher()">
+                <div class="card-icon">👩‍🏫</div>
+                <div class="card-title">Teacher Account</div>
+                <div class="card-desc">Teacher dashboard with classroom management and live game hosting</div>
+                <div class="card-stats">
+                    <div class="stat">
+                        <span class="stat-value">1</span>
+                        <span class="stat-label">Classroom</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">24</span>
+                        <span class="stat-label">Students</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">12</span>
+                        <span class="stat-label">Games</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-value">89%</span>
+                        <span class="stat-label">Avg Score</span>
+                    </div>
+                </div>
+                <div class="features">
+                    <span class="feature">📚 Classroom</span>
+                    <span class="feature">🎮 Live Games</span>
+                    <span class="feature">📈 Analytics</span>
+                    <span class="feature">📝 Assignments</span>
+                </div>
+                <button class="btn teacher">Launch Teacher Demo →</button>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Setting up your demo account...</p>
+        </div>
+        
+        <div id="status"></div>
+        
+        <div class="credentials">
+            <h3>🔑 Demo Credentials (for manual login)</h3>
+            <div class="cred-row">
+                <span class="cred-label">Student Email:</span>
+                <span class="cred-value">demo@csmaster.pro</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-label">Teacher Email:</span>
+                <span class="cred-value">teacher@csmaster.pro</span>
+            </div>
+            <div class="cred-row">
+                <span class="cred-label">Password (both):</span>
+                <span class="cred-value">Demo2024!</span>
+            </div>
+        </div>
+    </div>
     
     <script>
     async function hashPassword(password, salt) {
@@ -41,15 +303,20 @@
         return token;
     }
     
-    async function createAccount(username, email, password, accountType, profile) {
+    function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
+    }
+    
+    async function createAccount(username, email, password, accountType, profile, extras = {}) {
         const salt = generateSalt();
         const hash = await hashPassword(password, salt);
         const token = generateToken();
+        const userId = accountType + '_' + generateId();
         
         const users = JSON.parse(localStorage.getItem('csmaster_users') || '{}');
         
         users[email] = {
-            id: accountType + '_' + Date.now().toString(36),
+            id: userId,
             username: username,
             email: email,
             passwordHash: hash,
@@ -59,10 +326,9 @@
             accountType: accountType,
             avatarColor: accountType === 'teacher' ? '#8b5cf6' : '#10b981',
             avatarEmoji: accountType === 'teacher' ? '👩‍🏫' : '🚀',
-            createdAt: new Date(Date.now() - 90*24*60*60*1000).toISOString(),
+            createdAt: new Date(Date.now() - 95*24*60*60*1000).toISOString(),
             profile: profile,
-            classrooms: accountType === 'teacher' ? ['demo-class'] : [],
-            joinedClassrooms: accountType === 'student' ? [] : undefined
+            ...extras
         };
         
         localStorage.setItem('csmaster_users', JSON.stringify(users));
@@ -70,17 +336,68 @@
         localStorage.setItem('csmaster_session', JSON.stringify({
             email: email,
             username: username,
+            userId: userId,
             token: token,
             sessionToken: token,
+            activeSessionToken: token,
             accountType: accountType,
             createdAt: Date.now(),
-            expiresAt: Date.now() + 12 * 60 * 60 * 1000
+            expiresAt: Date.now() + 24 * 60 * 60 * 1000
         }));
         
-        return true;
+        // Set demo mode flag
+        localStorage.setItem('csmaster_demo_mode', 'true');
+        
+        return userId;
+    }
+    
+    function showLoading() {
+        document.getElementById('loading').style.display = 'block';
+        document.querySelectorAll('.card').forEach(c => c.style.opacity = '0.5');
+    }
+    
+    // Generate 90 days of study history
+    function generateStudyHistory() {
+        const history = [];
+        const today = new Date();
+        for (let i = 89; i >= 0; i--) {
+            const date = new Date(today);
+            date.setDate(date.getDate() - i);
+            const dateStr = date.toISOString().split('T')[0];
+            const dayOfWeek = date.getDay();
+            let questions, correct, xp;
+            if (i < 21) {
+                questions = 20 + Math.floor(Math.random() * 30);
+                correct = Math.floor(questions * (0.78 + Math.random() * 0.18));
+                xp = correct * 10 + Math.floor(Math.random() * 100);
+            } else if (i < 45) {
+                questions = dayOfWeek === 0 || dayOfWeek === 6 ? 25 + Math.floor(Math.random() * 35) : 10 + Math.floor(Math.random() * 20);
+                correct = Math.floor(questions * (0.72 + Math.random() * 0.2));
+                xp = correct * 10;
+            } else if (Math.random() > 0.25) {
+                questions = 5 + Math.floor(Math.random() * 15);
+                correct = Math.floor(questions * (0.65 + Math.random() * 0.25));
+                xp = correct * 10;
+            } else { questions = 0; correct = 0; xp = 0; }
+            history.push({ date: dateStr, questions, correct, xp });
+        }
+        return history;
     }
     
     async function setupStudent() {
+        showLoading();
+        
+        // Achievements that match State.js ACHIEVEMENTS array
+        const achievements = [
+            'first_quiz', 'streak_5', 'streak_10', 'perfect', 
+            'level_5', 'level_10', 'all_topics', 'note_reader', 
+            'tool_master', 'century', 'flashcard_master',
+            'speed_demon', 'speed_master', 'battle_veteran', 'undefeated',
+            'speed_typist', 'perfect_accuracy', 'millionaire', 'quiz_master',
+            'boss_slayer', 'champion', 'flawless',
+            'daily_streak_7'
+        ];
+        
         const profile = {
             xp: 32500,
             level: 35,
@@ -89,30 +406,139 @@
             streak: 21,
             longestStreak: 28,
             lastActive: new Date().toISOString(),
-            achievements: ['first_question','quiz_master','century','streak_3','streak_7','streak_14','perfect_10','perfect_quiz','topic_master','speed_demon','battle_victor','millionaire','night_owl','explorer']
+            achievements: achievements,
+            topicsStudied: [
+                { id: 'problem-solving', answered: 523, correct: 448, mastered: true },
+                { id: 'data-representation', answered: 456, correct: 398, mastered: true },
+                { id: 'programming', answered: 489, correct: 421, mastered: true },
+                { id: 'computer-systems', answered: 387, correct: 334, mastered: true },
+                { id: 'networks', answered: 412, correct: 356, mastered: true },
+                { id: 'security', answered: 378, correct: 321, mastered: true },
+                { id: 'databases', answered: 298, correct: 251, mastered: false },
+                { id: 'ethics', answered: 245, correct: 214, mastered: false }
+            ],
+            gamesPlayed: {
+                speedrun: { played: 89, won: 72, bestScore: 3850, highestCombo: 15 },
+                battlemode: { played: 67, won: 51, bestScore: 2400 },
+                bossbattle: { played: 45, won: 38, bestScore: 12500, defeated: ['binary-beast', 'algorithm-dragon', 'network-ninja', 'hardware-golem', 'security-specter', 'code-kraken', 'database-demon', 'final-boss'] },
+                millionaire: { played: 34, won: 18, bestScore: 1000000, reached15: true },
+                memorymatch: { played: 56, won: 48, bestScore: 4800 },
+                goldquest: { played: 43, won: 35, bestScore: 7200, totalGold: 15600 },
+                factory: { played: 38, won: 29, bestScore: 4500 },
+                typeracer: { played: 52, won: 41, bestScore: 98, avgWPM: 72 },
+                towerdefense: { played: 31, won: 24, bestScore: 8900, wavesCleared: 156 },
+                carrace: { played: 47, won: 38, bestScore: 3200 },
+                cryptohack: { played: 29, won: 21, bestScore: 15000 }
+            },
+            goals: [
+                { id: 'daily_questions', name: 'Daily Questions', target: 25, current: 18, icon: '📝' },
+                { id: 'weekly_xp', name: 'Weekly XP', target: 750, current: 580, icon: '⭐' },
+                { id: 'streak', name: 'Maintain Streak', target: 30, current: 21, icon: '🔥' }
+            ],
+            studyHistory: generateStudyHistory(),
+            settings: {
+                sound: true,
+                animations: true,
+                darkMode: true
+            }
         };
         
-        await createAccount('DemoStudent', 'demo@csmaster.pro', 'Demo2024!', 'student', profile);
+        await createAccount('DemoStudent', 'demo@csmaster.pro', 'Demo2024!', 'student', profile, {
+            joinedClassrooms: []
+        });
         
+        // Setup streak data
         localStorage.setItem('csmaster_streaks', JSON.stringify({
             currentStreak: 21,
             longestStreak: 28,
             lastActiveDate: new Date().toDateString(),
             totalDaysActive: 65,
-            todayProgress: { date: new Date().toDateString(), questionsAnswered: 32, correctAnswers: 28 }
+            streakFreezes: 2,
+            todayProgress: { 
+                date: new Date().toDateString(), 
+                questionsAnswered: 32, 
+                correctAnswers: 28,
+                studyMinutes: 45,
+                flashcardsReviewed: 15
+            },
+            unlockedRewards: [3, 7, 14, 21],
+            history: generateStudyHistory().slice(-30)
         }));
         
+        // Setup global leaderboard with diverse players
         localStorage.setItem('csmaster_leaderboard', JSON.stringify([
-            {username:'DemoStudent',xp:32500,level:35},
-            {username:'CodeMaster99',xp:28400,level:31},
-            {username:'AlgoQueen',xp:24100,level:28}
+            { username: 'DemoStudent', xp: 32500, level: 35, streak: 21, country: '🌍', avatar: '🚀', color: '#10b981', isCurrentUser: true },
+            { username: 'CodeNinja_JP', xp: 31200, level: 34, streak: 45, country: '🇯🇵', avatar: '🥷' },
+            { username: 'AlgoQueen', xp: 28400, level: 31, streak: 28, country: '🇺🇸', avatar: '👑' },
+            { username: 'ByteWizard', xp: 26800, level: 29, streak: 19, country: '🇬🇧', avatar: '🧙‍♂️' },
+            { username: 'DataDragon', xp: 24100, level: 27, streak: 15, country: '🇩🇪', avatar: '🐉' },
+            { username: 'PythonPro', xp: 22500, level: 25, streak: 22, country: '🇮🇳', avatar: '🐍' },
+            { username: 'CyberSamurai', xp: 19800, level: 23, streak: 11, country: '🇰🇷', avatar: '⚔️' },
+            { username: 'LogicLion', xp: 17200, level: 21, streak: 8, country: '🇫🇷', avatar: '🦁' },
+            { username: 'BinaryBoss', xp: 15600, level: 19, streak: 14, country: '🇧🇷', avatar: '💻' },
+            { username: 'StackStar', xp: 14100, level: 18, streak: 6, country: '🇨🇦', avatar: '⭐' }
         ]));
         
-        document.getElementById('status').innerHTML = '<span class="success">✅ Student account ready! Redirecting...</span>';
-        setTimeout(() => window.location.href = 'index.html', 1000);
+        // Setup individual game leaderboards
+        localStorage.setItem('csmaster_speedrun_leaderboard', JSON.stringify([
+            { username: 'DemoStudent', score: 3850, combo: 15, date: new Date().toISOString() },
+            { username: 'SpeedKing99', score: 3720, combo: 14 },
+            { username: 'QuickThink', score: 3580, combo: 13 },
+            { username: 'FlashBrain', score: 3410, combo: 12 },
+            { username: 'RapidFire', score: 3290, combo: 11 }
+        ]));
+        
+        localStorage.setItem('csmaster_millionaire_leaderboard', JSON.stringify([
+            { username: 'DemoStudent', score: 1000000, reached: 15, date: new Date().toISOString() },
+            { username: 'MillionaireMike', score: 500000, reached: 13 },
+            { username: 'BrainiacBob', score: 250000, reached: 12 },
+            { username: 'QuizWhiz', score: 125000, reached: 11 },
+            { username: 'SmartSally', score: 64000, reached: 10 }
+        ]));
+        
+        localStorage.setItem('csmaster_bossbattle_stats', JSON.stringify({
+            defeated: ['binary-beast', 'algorithm-dragon', 'network-ninja', 'hardware-golem', 'security-specter', 'code-kraken', 'database-demon', 'final-boss'],
+            totalDamage: 45800,
+            perfectKills: 5,
+            totalBattles: 45,
+            fastestKill: { boss: 'binary-beast', time: 42 }
+        }));
+        
+        // Setup daily challenge progress
+        localStorage.setItem('csmaster_daily_challenge', JSON.stringify({
+            lastCompleted: new Date().toDateString(),
+            streak: 21,
+            totalCompleted: 65,
+            perfectDays: 38
+        }));
+        
+        // Also save to cs_user for State.js
+        localStorage.setItem('cs_user', JSON.stringify({
+            xp: 32500,
+            level: 35,
+            streak: 21,
+            totalCorrect: 4150,
+            totalAnswered: 4800,
+            achievements: achievements,
+            topicProgress: {
+                'problem-solving': { correct: 448, total: 523 },
+                'data-representation': { correct: 398, total: 456 },
+                'programming': { correct: 421, total: 489 },
+                'computer-systems': { correct: 334, total: 387 },
+                'networks': { correct: 356, total: 412 },
+                'security': { correct: 321, total: 378 }
+            },
+            settings: { sound: true, animations: true, darkMode: true }
+        }));
+        
+        document.getElementById('status').innerHTML = '<span class="success">✅ Student demo ready! Redirecting to dashboard...</span>';
+        document.getElementById('loading').style.display = 'none';
+        setTimeout(() => window.location.href = 'index.html?demo=true', 1200);
     }
     
     async function setupTeacher() {
+        showLoading();
+        
         const profile = {
             xp: 15000,
             level: 20,
@@ -121,13 +547,90 @@
             streak: 10,
             longestStreak: 15,
             lastActive: new Date().toISOString(),
-            achievements: ['first_question','quiz_master','century','streak_3','streak_7']
+            achievements: ['first_quiz', 'streak_5', 'level_5', 'level_10', 'century']
         };
         
-        await createAccount('DemoTeacher', 'teacher@csmaster.pro', 'Demo2024!', 'teacher', profile);
+        const teacherId = await createAccount('DemoTeacher', 'teacher@csmaster.pro', 'Demo2024!', 'teacher', profile, {
+            classrooms: ['demo-classroom-001']
+        });
         
-        document.getElementById('status').innerHTML = '<span class="success">✅ Teacher account ready! Redirecting...</span>';
-        setTimeout(() => window.location.href = 'index.html', 1000);
+        // Create demo classroom with fake students
+        const demoStudents = [
+            { id: 's1', name: 'Alice Chen', xp: 8500, level: 12, streak: 8, lastActive: '2h ago', avatar: '👧' },
+            { id: 's2', name: 'Bob Smith', xp: 7200, level: 10, streak: 5, lastActive: '1h ago', avatar: '👦' },
+            { id: 's3', name: 'Charlie Brown', xp: 9100, level: 13, streak: 12, lastActive: '30m ago', avatar: '🧑' },
+            { id: 's4', name: 'Diana Ross', xp: 6800, level: 9, streak: 3, lastActive: '4h ago', avatar: '👩' },
+            { id: 's5', name: 'Edward Kim', xp: 11200, level: 15, streak: 18, lastActive: '15m ago', avatar: '👨' },
+            { id: 's6', name: 'Fiona Green', xp: 5400, level: 8, streak: 2, lastActive: '1d ago', avatar: '👧' },
+            { id: 's7', name: 'George Wang', xp: 10500, level: 14, streak: 9, lastActive: '45m ago', avatar: '🧑' },
+            { id: 's8', name: 'Hannah Lee', xp: 8900, level: 12, streak: 7, lastActive: '2h ago', avatar: '👩' },
+            { id: 's9', name: 'Ian Murphy', xp: 7600, level: 11, streak: 4, lastActive: '3h ago', avatar: '👦' },
+            { id: 's10', name: 'Julia Adams', xp: 12400, level: 16, streak: 21, lastActive: '10m ago', avatar: '👧' },
+            { id: 's11', name: 'Kevin Park', xp: 6200, level: 9, streak: 1, lastActive: '6h ago', avatar: '👨' },
+            { id: 's12', name: 'Linda Zhang', xp: 9800, level: 13, streak: 11, lastActive: '1h ago', avatar: '👩' },
+            { id: 's13', name: 'Mike Johnson', xp: 7100, level: 10, streak: 6, lastActive: '2h ago', avatar: '🧑' },
+            { id: 's14', name: 'Nancy White', xp: 8200, level: 11, streak: 8, lastActive: '45m ago', avatar: '👧' },
+            { id: 's15', name: 'Oscar Davis', xp: 5900, level: 8, streak: 2, lastActive: '5h ago', avatar: '👦' },
+            { id: 's16', name: 'Patricia Brown', xp: 10200, level: 14, streak: 14, lastActive: '20m ago', avatar: '👩' },
+            { id: 's17', name: 'Quinn Taylor', xp: 8700, level: 12, streak: 9, lastActive: '1h ago', avatar: '🧑' },
+            { id: 's18', name: 'Rachel Wilson', xp: 11800, level: 15, streak: 16, lastActive: '5m ago', avatar: '👧' },
+            { id: 's19', name: 'Sam Miller', xp: 6500, level: 9, streak: 4, lastActive: '3h ago', avatar: '👨' },
+            { id: 's20', name: 'Tina Anderson', xp: 9400, level: 13, streak: 10, lastActive: '1h ago', avatar: '👩' },
+            { id: 's21', name: 'Uma Patel', xp: 7800, level: 11, streak: 7, lastActive: '2h ago', avatar: '👧' },
+            { id: 's22', name: 'Victor Chen', xp: 10900, level: 14, streak: 13, lastActive: '30m ago', avatar: '🧑' },
+            { id: 's23', name: 'Wendy Liu', xp: 8100, level: 11, streak: 5, lastActive: '4h ago', avatar: '👩' },
+            { id: 's24', name: 'Xavier Jones', xp: 7400, level: 10, streak: 6, lastActive: '1h ago', avatar: '👦' }
+        ];
+        
+        const demoClassroom = {
+            id: 'demo-classroom-001',
+            name: 'IGCSE Computer Science 10A',
+            code: 'DEMO01',
+            teacherId: teacherId,
+            teacherName: 'DemoTeacher',
+            createdAt: new Date(Date.now() - 60*24*60*60*1000).toISOString(),
+            students: demoStudents,
+            studentCount: 24,
+            settings: {
+                allowGames: true,
+                showLeaderboard: true,
+                requireApproval: false
+            },
+            stats: {
+                totalQuestions: 2847,
+                avgAccuracy: 89,
+                activeToday: 18,
+                gamesPlayed: 156
+            },
+            recentActivity: [
+                { student: 'Julia Adams', action: 'Completed Boss Battle', time: '10m ago', xp: 500 },
+                { student: 'Rachel Wilson', action: 'Perfect Quiz Score', time: '15m ago', xp: 200 },
+                { student: 'Edward Kim', action: 'Started Speed Run', time: '20m ago', xp: 0 },
+                { student: 'Victor Chen', action: 'Earned "Speed Demon"', time: '30m ago', xp: 100 },
+                { student: 'Charlie Brown', action: 'Extended streak to 12', time: '35m ago', xp: 50 }
+            ],
+            assignments: [
+                { id: 'a1', title: 'Networks Quiz', topic: 'networks', dueDate: new Date(Date.now() + 3*24*60*60*1000).toISOString(), completedCount: 18, totalStudents: 24 },
+                { id: 'a2', title: 'Programming Practice', topic: 'programming', dueDate: new Date(Date.now() + 7*24*60*60*1000).toISOString(), completedCount: 12, totalStudents: 24 }
+            ],
+            liveGames: []
+        };
+        
+        localStorage.setItem('csmaster_classrooms', JSON.stringify({
+            'demo-classroom-001': demoClassroom
+        }));
+        
+        // Create class leaderboard
+        localStorage.setItem('csmaster_class_leaderboard_demo-classroom-001', JSON.stringify(
+            demoStudents.sort((a, b) => b.xp - a.xp).map((s, i) => ({
+                rank: i + 1,
+                ...s
+            }))
+        ));
+        
+        document.getElementById('status').innerHTML = '<span class="success">✅ Teacher demo ready! Redirecting to dashboard...</span>';
+        document.getElementById('loading').style.display = 'none';
+        setTimeout(() => window.location.href = 'index.html?demo=true', 1200);
     }
     </script>
 </body>

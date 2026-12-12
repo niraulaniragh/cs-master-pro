@@ -60,7 +60,7 @@ const SettingsView = {
 
     // Theme presets
     THEMES: {
-        default: { name: 'Default', primary: '#10b981', bg: '#1a1a2e', accent: '#6366f1' },
+        default: { name: 'Default', primary: '#818cf8', bg: '#060913', accent: '#22d3ee' },
         ocean: { name: 'Ocean', primary: '#0ea5e9', bg: '#0f172a', accent: '#06b6d4' },
         sunset: { name: 'Sunset', primary: '#f97316', bg: '#1c1917', accent: '#f59e0b' },
         forest: { name: 'Forest', primary: '#22c55e', bg: '#14532d', accent: '#84cc16' },
@@ -200,12 +200,30 @@ const SettingsView = {
      * Apply color theme
      */
     applyColorTheme: (themeName) => {
-        const theme = SettingsView.THEMES[themeName] || SettingsView.THEMES.default;
+        const name = SettingsView.THEMES[themeName] ? themeName : 'default';
+        const theme = SettingsView.THEMES[name];
         const root = document.documentElement;
+        const props = ['--primary', '--primary-light', '--primary-dark', '--primary-rgb', '--accent', '--accent-rgb', '--grad-brand', '--grad-brand-hover'];
         
-        root.style.setProperty('--primary', theme.primary);
-        root.style.setProperty('--accent', theme.accent);
-        root.setAttribute('data-color-theme', themeName);
+        if (name === 'default') {
+            // The default look is defined in styles/theme.css
+            props.forEach(p => root.style.removeProperty(p));
+        } else {
+            const rgb = (hex) => {
+                const n = parseInt(hex.slice(1), 16);
+                return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+            };
+            const mix = (hex, target, k) => '#' + rgb(hex).map(c => Math.round(c + (target - c) * k).toString(16).padStart(2, '0')).join('');
+            root.style.setProperty('--primary', theme.primary);
+            root.style.setProperty('--primary-light', mix(theme.primary, 255, 0.3));
+            root.style.setProperty('--primary-dark', mix(theme.primary, 0, 0.2));
+            root.style.setProperty('--primary-rgb', rgb(theme.primary).join(', '));
+            root.style.setProperty('--accent', theme.accent);
+            root.style.setProperty('--accent-rgb', rgb(theme.accent).join(', '));
+            root.style.setProperty('--grad-brand', `linear-gradient(135deg, ${mix(theme.primary, 0, 0.25)}, ${mix(theme.accent, 0, 0.2)})`);
+            root.style.setProperty('--grad-brand-hover', `linear-gradient(135deg, ${mix(theme.primary, 0, 0.1)}, ${mix(theme.accent, 0, 0.05)})`);
+        }
+        root.setAttribute('data-color-theme', name);
     },
 
     /**

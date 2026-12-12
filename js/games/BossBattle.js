@@ -242,6 +242,25 @@ const BossBattle = {
         `;
     },
 
+    // Bosses use descriptive topic names, but the question bank uses shorter ids
+    // and files security questions under networks. Without this mapping the
+    // Binary Beast, computer-systems and security bosses found no questions and
+    // refused to start.
+    questionsForTopic: (pool, topic) => {
+        const ids = {
+            'data-representation': ['data'],
+            'computer-systems': ['computers', 'boolean-logic'],
+            'security': ['networks']
+        }[topic] || [topic];
+        let result = pool.filter(q => ids.includes(q.topic));
+        if (topic === 'security') {
+            const securityOnly = result.filter(q => /secur|malware|virus|phishing|firewall|encrypt|password|attack|hack|ransomware|authenticat|biometric|ddos|brute force|social engineering|spyware|trojan|worm/i
+                .test(`${q.question} ${q.explanation || ''}`));
+            if (securityOnly.length >= 10) result = securityOnly;
+        }
+        return result;
+    },
+
     selectBoss: (bossId) => {
         BossBattle.currentBoss = BossBattle.bosses.find(b => b.id === bossId);
         BossBattle.startBattle();
@@ -255,10 +274,10 @@ const BossBattle = {
                 return;
             }
             
-            // Get questions for this boss's topic
-            let pool = typeof QUESTIONS !== 'undefined' ? QUESTIONS : [];
+            // Get questions for this boss's topic (skipping repeated questions)
+            let pool = typeof QUESTIONS !== 'undefined' ? QUESTIONS.filter(q => q && !q.duplicateOf) : [];
             if (boss.topic !== 'all') {
-                pool = pool.filter(q => q.topic === boss.topic);
+                pool = BossBattle.questionsForTopic(pool, boss.topic);
             }
             
             // Validate we have enough questions

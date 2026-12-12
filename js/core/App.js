@@ -88,7 +88,9 @@ const App = (() => {
                     Classroom.cleanupGames();
                 }
             });
-            
+
+            safeInit('MobileMenu', setupMobileMenu);
+
             isInitialized = true;
             console.log('✅ Application initialized successfully');
 
@@ -100,6 +102,48 @@ const App = (() => {
             dismissLoadingScreen();
             showErrorState();
         }
+    };
+
+    /**
+     * Phone/tablet navigation: the hamburger button opens and closes the
+     * nav links (CSS hides them below 768px until .mobile-open is set).
+     * Closes on link tap, outside tap, Escape, and when resizing to desktop.
+     */
+    const setupMobileMenu = () => {
+        const button = document.getElementById('hamburger-menu');
+        const links = document.getElementById('nav-links');
+        if (!button || !links || button.dataset.bound === 'true') return;
+        button.dataset.bound = 'true';
+
+        const setOpen = (open) => {
+            links.classList.toggle('mobile-open', open);
+            button.setAttribute('aria-expanded', String(open));
+            button.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+            document.body.classList.toggle('mobile-menu-open', open);
+        };
+        const isOpen = () => links.classList.contains('mobile-open');
+
+        button.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setOpen(!isOpen());
+        });
+        // Choosing a destination closes the menu
+        links.addEventListener('click', (e) => {
+            if (e.target.closest('.nav-link')) setOpen(false);
+        });
+        // Tap outside the header closes it
+        document.addEventListener('click', (e) => {
+            if (isOpen() && !e.target.closest('#main-nav')) setOpen(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isOpen()) {
+                setOpen(false);
+                button.focus();
+            }
+        });
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 768 && isOpen()) setOpen(false);
+        });
     };
 
     /**

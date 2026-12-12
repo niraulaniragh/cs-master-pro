@@ -38,15 +38,16 @@ const HomeView = {
             const totalCorrect = Math.max(0, parseInt(user.totalCorrect) || 0);
             const totalAnswered = Math.max(0, parseInt(user.totalAnswered) || 0);
             
-            const xpForNext = HomeView.getXPForNextLevel(level);
-            const currentLevelXP = HomeView.getXPForLevel(level);
-            const progressDenom = xpForNext - currentLevelXP;
-            const progress = progressDenom > 0 ? Math.min(100, Math.max(0, ((xp - currentLevelXP) / progressDenom) * 100)) : 0;
+            const levelInfo = (typeof AppState.getLevelInfo === 'function')
+                ? AppState.getLevelInfo(xp, level)
+                : { nextLevelXP: null, isMaxLevel: true, progress: 0, xpToNext: 0 };
+            const xpForNext = levelInfo.nextLevelXP;
+            const progress = levelInfo.progress;
             const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
             const rank = HomeView.getRank(level);
             const isLoggedIn = typeof Auth !== 'undefined' && Auth.isLoggedIn();
             const username = isLoggedIn ? (Auth.getSession()?.username || 'Student') : 'Student';
-            const totalQuestions = (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) && QUESTIONS.length) || 0;
+            const totalQuestions = (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS)) ? QUESTIONS.filter(q => !q.duplicateOf).length : 0;
 
         return `
             <div class="home-view-new">
@@ -191,9 +192,9 @@ const HomeView = {
                                         <div class="progress-bar-bg">
                                             <div class="progress-bar-fill" style="width: ${progress}%"></div>
                                         </div>
-                                        <span class="progress-text">${xp} / ${xpForNext} XP</span>
+                                        <span class="progress-text">${levelInfo.isMaxLevel ? `${xp.toLocaleString()} XP` : `${xp.toLocaleString()} / ${xpForNext.toLocaleString()} XP`}</span>
                                     </div>
-                                    <p class="progress-next">${(xpForNext - xp).toLocaleString()} XP until Level ${level + 1}</p>
+                                    <p class="progress-next">${levelInfo.isMaxLevel ? 'Top level reached - brilliant work! 🏆' : `${levelInfo.xpToNext.toLocaleString()} XP until Level ${level + 1}`}</p>
                                 </div>
                             </div>
                             <div class="progress-stats">
@@ -220,13 +221,13 @@ const HomeView = {
                             </div>
                             <div class="topics-list-new">
                                 ${(TOPICS || []).slice(0, 6).map(topic => {
-                                    const questionCount = (QUESTIONS || []).filter(q => q.topic === topic.id).length;
+                                    const questionCount = (QUESTIONS || []).filter(q => q.topic === topic.id && !q.duplicateOf).length;
                                     return `
                                         <div class="topic-item" onclick="Router.navigate('learn'); setTimeout(() => LearnView.selectTopic('${topic.id}'), 100)">
                                             <div class="topic-icon-box" style="background: ${topic.color}20; color: ${topic.color};">${topic.icon}</div>
                                             <div class="topic-text">
                                                 <span class="topic-name">${topic.name}</span>
-                                                <span class="topic-meta">${topic.subtopics?.length || 0} subtopics • ${questionCount} Qs</span>
+                                                <span class="topic-meta">${topic.subtopics?.length || 0} subtopics • ${questionCount ? `${questionCount} Qs` : 'Notes'}</span>
                                             </div>
                                             <i class="fas fa-chevron-right"></i>
                                         </div>
@@ -242,7 +243,7 @@ const HomeView = {
                         <div class="card-new">
                             <div class="card-header">
                                 <h2>🏆 Leaderboard</h2>
-                                <span class="live-badge">● Live</span>
+                                ${(typeof Leaderboard !== 'undefined' && Leaderboard.isDemo && Leaderboard.isDemo()) ? '<span class="live-badge">● Live</span>' : '<span class="count-badge">This device</span>'}
                             </div>
                             <div class="leaderboard-new">
                                 ${HomeView.renderLeaderboard()}
@@ -795,6 +796,36 @@ const HomeView = {
     
     getDailyGoalsData: () => {
         try {
+            // Check for demo mode - show impressive progress
+            const isDemoMode = typeof DemoMode !== 'undefined' && DemoMode.isActive();
+            if (isDemoMode) {
+                const streakData = localStorage.getItem('csmaster_streaks');
+                if (streakData) {
+                    try {
+                        const parsed = JSON.parse(streakData);
+                        if (parsed.todayProgress) {
+                            return {
+                                date: new Date().toDateString(),
+                                questions: parsed.todayProgress.questionsAnswered || 18,
+                                correct: parsed.todayProgress.correctAnswers || 15,
+                                topics: ['problem-solving', 'networks', 'programming'],
+                                games: 2
+                            };
+                        }
+                    } catch (e) {
+                        // Continue with stored data
+                    }
+                }
+                // Demo fallback
+                return {
+                    date: new Date().toDateString(),
+                    questions: 18,
+                    correct: 15,
+                    topics: ['problem-solving', 'networks', 'programming'],
+                    games: 2
+                };
+            }
+            
             const stored = localStorage.getItem(HomeView.DAILY_GOALS_KEY);
             const data = stored ? JSON.parse(stored) : {};
             
@@ -911,7 +942,7 @@ const HomeView = {
                     <div class="goal-header">
                         <span class="goal-icon">${icon}</span>
                         <span class="goal-label">${label}</span>
-                        <span class="goal-count">${current}/${target}</span>
+                        <span class="goal-count">${isComplete ? `<i class="fas fa-check" aria-hidden="true"></i> ${target}/${target}` : `${current}/${target}`}</span>
                     </div>
                     <div class="goal-bar-bg">
                         <div class="goal-bar-fill ${isComplete ? 'complete' : ''}" style="width: ${percent}%"></div>

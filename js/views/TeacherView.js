@@ -120,7 +120,7 @@ const TeacherView = {
                             <div class="classroom-code-box">
                                 <span class="code-label">Code:</span>
                                 <span class="classroom-code" title="Share this code with students">${escapeHtml(classroom.code)}</span>
-                                <button class="btn btn-tiny" onclick="event.stopPropagation(); navigator.clipboard.writeText('${escapeHtml(classroom.code)}'); Toast.show('Copied!', 'success')">📋</button>
+                                <button class="btn btn-tiny" onclick="event.stopPropagation(); Helpers.copyWithToast('${escapeHtml(classroom.code)}')">📋</button>
                             </div>
                         </div>
                         <p class="classroom-desc">${escapeHtml(classroom.description || 'No description')}</p>
@@ -185,7 +185,7 @@ const TeacherView = {
                             <div class="game-join-code">
                                 <span class="code-label">Join Code:</span>
                                 <span class="code-value">${escapeHtml(game.joinCode || '')}</span>
-                                <button class="btn btn-tiny" onclick="navigator.clipboard.writeText('${escapeHtml(game.joinCode || '')}'); Toast.show('Copied!', 'success')">📋</button>
+                                <button class="btn btn-tiny" onclick="Helpers.copyWithToast('${escapeHtml(game.joinCode || '')}')">📋</button>
                             </div>
                             <span class="game-status status-${game.status || 'waiting'}">${game.status || 'waiting'}</span>
                         </div>
@@ -290,7 +290,7 @@ const TeacherView = {
                     <div class="classroom-code-display">
                         <span class="code-label">Classroom Code:</span>
                         <span class="code-value">${Helpers.escapeHtml(classroom.code)}</span>
-                        <button class="btn btn-small" onclick="navigator.clipboard.writeText('${Helpers.escapeHtml(classroom.code)}'); Toast.show('Code copied!', 'success')">
+                        <button class="btn btn-small" onclick="Helpers.copyWithToast('${Helpers.escapeHtml(classroom.code)}', 'Code copied!')">
                             📋 Copy
                         </button>
                     </div>

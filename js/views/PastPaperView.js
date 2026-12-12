@@ -263,8 +263,10 @@ const PastPaperView = {
             return `
                 <div class="past-paper-view">
                     <div class="pp-header">
-                        <h1>📝 Past Paper Practice</h1>
-                        <p>Practice with Pearson Edexcel IGCSE Computer Science (4CP0) style exam questions</p>
+                        <div class="pp-header-text">
+                            <h1>📝 Past Paper Practice</h1>
+                            <p>Practice with Pearson Edexcel IGCSE Computer Science (4CP0) style exam questions</p>
+                        </div>
                         <div class="pp-exam-info">
                             <span class="pp-exam-badge">Edexcel 4CP0</span>
                             <span class="pp-exam-detail">International GCSE</span>

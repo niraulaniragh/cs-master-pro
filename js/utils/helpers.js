@@ -124,11 +124,17 @@ const Helpers = {
         
         // Find where correct answer ended up
         const newAnswer = indexed.findIndex(item => item.i === question.answer);
-        
+
+        // The games read this result in three different ways, so provide all three.
+        // (Before, only `answer` was returned: Battle Mode, Boss Battle and
+        // Millionaire read `correctIndex` and marked every answer wrong, and
+        // Gold Quest read `answerMap` and crashed on its first question.)
         return {
             ...question,
             options: indexed.map(item => item.opt),
-            answer: newAnswer
+            answer: newAnswer,                       // new position of the correct option
+            correctIndex: newAnswer,                 // same, for Battle Mode / Boss Battle / Millionaire
+            answerMap: indexed.map(item => item.i)   // original index of each shown option (Gold Quest)
         };
     },
 
@@ -720,6 +726,20 @@ const Helpers = {
             console.warn('Helpers.copyToClipboard: Copy failed', e);
             return false;
         }
+    },
+
+    /**
+     * Copy text and tell the user whether it actually worked
+     * @param {string} text - Text to copy
+     * @param {string} [message] - Toast shown on success
+     * @returns {Promise<boolean>}
+     */
+    copyWithToast: async (text, message = 'Copied!') => {
+        const ok = await Helpers.copyToClipboard(text);
+        if (typeof Toast !== 'undefined' && Toast.show) {
+            Toast.show(ok ? message : 'Could not copy - please select it and copy manually', ok ? 'success' : 'error');
+        }
+        return ok;
     },
 
     // ===========================================

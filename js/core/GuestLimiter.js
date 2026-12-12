@@ -162,7 +162,7 @@ const GuestLimiter = (function() {
         if (sessionUsage.gamesPlayed.length >= LIMITS.games) {
             return {
                 allowed: false,
-                reason: `You've tried ${LIMITS.games} games. Sign up to play all 12 educational games!`,
+                reason: `You've tried ${LIMITS.games} games. Sign up to play all 14 games!`,
                 showSignup: true
             };
         }
@@ -300,7 +300,7 @@ const GuestLimiter = (function() {
                     <ul>
                         <li>✅ Unlimited quiz questions</li>
                         <li>✅ All 80+ flashcards</li>
-                        <li>✅ 12 educational games</li>
+                        <li>✅ 14 games, including 3 arcade games</li>
                         <li>✅ Progress tracking & XP</li>
                         <li>✅ Achievements & streaks</li>
                         <li>✅ Past paper practice</li>

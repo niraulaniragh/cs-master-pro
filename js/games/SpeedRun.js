@@ -523,6 +523,11 @@ const SpeedRun = {
                 SpeedRun.stopGame();
                 return;
             }
+            // If the game window is gone, end quietly: no score or XP for an abandoned round
+            if (!document.getElementById('speed-run-modal')) {
+                SpeedRun.cleanup();
+                return;
+            }
             
             SpeedRun.timeLeft--;
             

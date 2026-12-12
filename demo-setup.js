@@ -125,9 +125,21 @@
             throw new Error('Auth module not available. Make sure you are on the website.');
         }
         
-        // Update leaderboard
+        // Update leaderboard with global players
         const lb = JSON.parse(localStorage.getItem('csmaster_leaderboard') || '[]').filter(p => p.email !== DEMO_EMAIL);
-        lb.unshift({ username: DEMO_USERNAME, email: DEMO_EMAIL, xp: 18750, level: 22, streak: 21, accuracy: 83, isCurrentUser: true });
+        lb.unshift({ 
+            username: DEMO_USERNAME, 
+            email: DEMO_EMAIL, 
+            xp: 18750, 
+            level: 22, 
+            streak: 21, 
+            accuracy: 83, 
+            achievements: 25,
+            country: '🌍',
+            avatar: '🚀',
+            color: '#8b5cf6',
+            isCurrentUser: true 
+        });
         [
             { username: 'CodeMaster99', xp: 16200, level: 20, streak: 15, accuracy: 81 },
             { username: 'AlgoQueen', xp: 14500, level: 18, streak: 12, accuracy: 85 },

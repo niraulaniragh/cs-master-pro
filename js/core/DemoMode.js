@@ -1,6 +1,7 @@
 /**
  * DemoMode.js - Pre-populated demo data for presentations
- * Activates with ?demo=true URL parameter
+ * Activates with ?demo=true URL parameter or localStorage flag
+ * Shows demo badge and provides quick reset functionality
  */
 
 const DemoMode = {
@@ -12,15 +13,216 @@ const DemoMode = {
     // Check if demo mode should be active
     isActive: () => {
         const urlParams = new URLSearchParams(window.location.search);
-        return urlParams.get('demo') === 'true';
+        const urlDemo = urlParams.get('demo') === 'true';
+        const storageDemo = localStorage.getItem('csmaster_demo_mode') === 'true';
+        return urlDemo || storageDemo;
     },
     
     // Initialize demo mode on page load
     init: async () => {
         if (DemoMode.isActive()) {
-            console.log('🎬 Demo Mode Detected');
-            await DemoMode.setupDemoAccount();
+            console.log('🎬 Demo Mode Active');
+            DemoMode.addDemoBadge();
+            
+            // If not logged in, try to setup demo account
+            if (typeof Auth !== 'undefined' && !Auth.isLoggedIn()) {
+                await DemoMode.setupDemoAccount();
+            }
         }
+    },
+    
+    // Add demo mode badge to navigation
+    addDemoBadge: () => {
+        // Remove existing badge if any
+        const existingBadge = document.querySelector('.demo-mode-badge');
+        if (existingBadge) existingBadge.remove();
+        
+        // Create and add badge
+        const badge = document.createElement('div');
+        badge.className = 'demo-mode-badge';
+        badge.innerHTML = `
+            <span class="demo-badge-text">🎬 DEMO MODE</span>
+            <button class="demo-reset-btn" onclick="DemoMode.showResetDialog()" title="Reset Demo">↻</button>
+        `;
+        
+        // Add styles if not already present
+        if (!document.getElementById('demo-mode-styles')) {
+            const style = document.createElement('style');
+            style.id = 'demo-mode-styles';
+            style.textContent = `
+                .demo-mode-badge {
+                    position: fixed;
+                    top: 70px;
+                    right: 20px;
+                    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+                    color: #000;
+                    padding: 8px 16px;
+                    border-radius: 20px;
+                    font-size: 0.8rem;
+                    font-weight: 700;
+                    z-index: 9999;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+                    animation: demo-pulse 2s ease-in-out infinite;
+                }
+                @keyframes demo-pulse {
+                    0%, 100% { box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4); }
+                    50% { box-shadow: 0 4px 30px rgba(245, 158, 11, 0.6); }
+                }
+                .demo-badge-text {
+                    letter-spacing: 0.05em;
+                }
+                .demo-reset-btn {
+                    background: rgba(0,0,0,0.2);
+                    border: none;
+                    color: #000;
+                    width: 24px;
+                    height: 24px;
+                    border-radius: 50%;
+                    cursor: pointer;
+                    font-size: 14px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: all 0.2s;
+                }
+                .demo-reset-btn:hover {
+                    background: rgba(0,0,0,0.3);
+                    transform: rotate(180deg);
+                }
+                .demo-dialog-overlay {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0,0,0,0.7);
+                    z-index: 10000;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    animation: fadeIn 0.2s ease;
+                }
+                @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+                .demo-dialog {
+                    background: #161b22;
+                    border: 1px solid #30363d;
+                    border-radius: 12px;
+                    padding: 30px;
+                    max-width: 400px;
+                    text-align: center;
+                }
+                .demo-dialog h3 {
+                    margin: 0 0 15px 0;
+                    color: #e6edf3;
+                }
+                .demo-dialog p {
+                    color: #8b949e;
+                    margin: 0 0 25px 0;
+                }
+                .demo-dialog-btns {
+                    display: flex;
+                    gap: 10px;
+                    justify-content: center;
+                }
+                .demo-dialog-btns button {
+                    padding: 10px 24px;
+                    border-radius: 6px;
+                    border: none;
+                    cursor: pointer;
+                    font-weight: 600;
+                    transition: all 0.2s;
+                }
+                .demo-dialog-btns .cancel {
+                    background: #30363d;
+                    color: #e6edf3;
+                }
+                .demo-dialog-btns .cancel:hover {
+                    background: #484f58;
+                }
+                .demo-dialog-btns .reset {
+                    background: #f59e0b;
+                    color: #000;
+                }
+                .demo-dialog-btns .reset:hover {
+                    background: #d97706;
+                }
+                .demo-dialog-btns .exit {
+                    background: #ef4444;
+                    color: #fff;
+                }
+                .demo-dialog-btns .exit:hover {
+                    background: #dc2626;
+                }
+                @media (max-width: 768px) {
+                    .demo-mode-badge {
+                        top: auto;
+                        bottom: 80px;
+                        right: 10px;
+                        font-size: 0.7rem;
+                        padding: 6px 12px;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        document.body.appendChild(badge);
+    },
+    
+    // Show reset dialog
+    showResetDialog: () => {
+        const overlay = document.createElement('div');
+        overlay.className = 'demo-dialog-overlay';
+        overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+        overlay.innerHTML = `
+            <div class="demo-dialog">
+                <h3>🎬 Demo Options</h3>
+                <p>What would you like to do?</p>
+                <div class="demo-dialog-btns">
+                    <button class="cancel" onclick="this.closest('.demo-dialog-overlay').remove()">Cancel</button>
+                    <button class="reset" onclick="DemoMode.resetDemo()">Reset Demo</button>
+                    <button class="exit" onclick="DemoMode.exitDemo()">Exit Demo</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+    },
+    
+    // Reset demo to fresh state
+    resetDemo: () => {
+        // Clear demo-specific data
+        const keysToRemove = [
+            'csmaster_users', 'csmaster_session', 'csmaster_streaks',
+            'csmaster_leaderboard', 'csmaster_speedrun_leaderboard',
+            'csmaster_millionaire_leaderboard', 'csmaster_bossbattle_stats',
+            'csmaster_daily_challenge', 'csmaster_classrooms', 'cs_user',
+            'csmaster_srs'
+        ];
+        keysToRemove.forEach(key => localStorage.removeItem(key));
+        
+        // Redirect to demo-accounts page
+        window.location.href = 'demo-accounts.html';
+    },
+    
+    // Exit demo mode
+    exitDemo: () => {
+        localStorage.removeItem('csmaster_demo_mode');
+        
+        // Clear demo data
+        const keysToRemove = [
+            'csmaster_users', 'csmaster_session', 'csmaster_streaks',
+            'csmaster_leaderboard', 'csmaster_speedrun_leaderboard',
+            'csmaster_millionaire_leaderboard', 'csmaster_bossbattle_stats',
+            'csmaster_daily_challenge', 'csmaster_classrooms', 'cs_user',
+            'csmaster_srs'
+        ];
+        keysToRemove.forEach(key => localStorage.removeItem(key));
+        
+        // Redirect to landing page
+        window.location.href = 'index.html';
     },
     
     // Setup or restore demo account
@@ -50,18 +252,36 @@ const DemoMode = {
             
             // Add demo profile data
             DemoMode.addDemoStats();
+            DemoMode.addDemoReviewHistory();
             
             // Auto-login
             if (typeof Auth !== 'undefined' && Auth.login) {
                 const loginResult = await Auth.login(DemoMode.DEMO_EMAIL, DemoMode.DEMO_PASSWORD);
                 if (loginResult.success) {
                     console.log('🎬 Demo account logged in');
+                    // A normal login reloads the page; this one doesn't, so load the
+                    // demo profile into the app state and refresh the header by hand.
+                    if (typeof AppState !== 'undefined') {
+                        const demoUser = Auth.getCurrentUser && Auth.getCurrentUser();
+                        if (demoUser && demoUser.profile && typeof AppState.initWithProfile === 'function') {
+                            AppState.initWithProfile(demoUser.profile);
+                        }
+                        if (typeof AppState.updateNavUser === 'function') AppState.updateNavUser();
+                        if (typeof AppState.updateNavStats === 'function') AppState.updateNavStats();
+                    }
                     if (typeof Toast !== 'undefined') {
                         Toast.show('Welcome to the demo!', 'success');
                     }
-                    // Navigate to home
+                    // Navigate to home. The router ignores requests while a page
+                    // transition is still running, so retry briefly until it lands.
                     if (typeof Router !== 'undefined' && Router.navigate) {
-                        Router.navigate('home');
+                        const goHome = (tries = 0) => {
+                            Router.navigate('home');
+                            setTimeout(() => {
+                                if (window.location.hash !== '#home' && tries < 6) goHome(tries + 1);
+                            }, 400);
+                        };
+                        goHome();
                     }
                 }
             }
@@ -71,10 +291,43 @@ const DemoMode = {
         }
     },
     
+    // Give the demo account a practice history so the Analytics page has real
+    // charts. Replays answers through the normal spaced-repetition code (about
+    // 86% correct). Runs once: skipped when review data already exists.
+    addDemoReviewHistory: () => {
+        try {
+            if (typeof SRSSystem === 'undefined' || typeof SRSSystem.recordAnswer !== 'function') return;
+            if (typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) return;
+            const existing = SRSSystem.getData ? SRSSystem.getData() : {};
+            if (existing && Object.keys(existing).length > 0) return;
+
+            const pool = QUESTIONS.filter(q => q && q.id && !q.duplicateOf).slice(0, 150);
+            pool.forEach((q, i) => {
+                const reviews = 1 + (i % 6);
+                for (let k = 0; k < reviews; k++) {
+                    SRSSystem.recordAnswer(q.id, (i * 3 + k * 5) % 7 !== 0);
+                }
+            });
+        } catch (error) {
+            console.error('DemoMode review history error:', error);
+        }
+    },
+
     // Add impressive stats to demo account
     addDemoStats: () => {
         try {
             const users = JSON.parse(localStorage.getItem('csmaster_users') || '{}');
+            
+            // Correct achievement IDs matching State.js ACHIEVEMENTS array
+            const achievements = [
+                'first_quiz', 'streak_5', 'streak_10', 'perfect', 
+                'level_5', 'level_10', 'all_topics', 'note_reader', 
+                'tool_master', 'century', 'flashcard_master',
+                'speed_demon', 'speed_master', 'battle_veteran', 'undefeated',
+                'speed_typist', 'perfect_accuracy', 'millionaire', 'quiz_master',
+                'boss_slayer', 'champion', 'flawless',
+                'daily_streak_7'
+            ];
             
             if (users[DemoMode.DEMO_EMAIL]) {
                 users[DemoMode.DEMO_EMAIL].profile = {
@@ -85,20 +338,13 @@ const DemoMode = {
                     streak: 21,
                     longestStreak: 28,
                     lastActive: new Date().toISOString(),
-                    achievements: [
-                        'first_question', 'quiz_master', 'century', 'thousand',
-                        'streak_3', 'streak_7', 'streak_14',
-                        'perfect_10', 'perfect_quiz', 'accuracy_90',
-                        'topic_master', 'all_topics',
-                        'speed_demon', 'battle_victor', 'millionaire', 'game_master',
-                        'night_owl', 'explorer'
-                    ],
+                    achievements: achievements,
                     topicsStudied: [
-                        { id: 'algorithms', answered: 456, correct: 398 },
-                        { id: 'programming', answered: 523, correct: 448 },
-                        { id: 'data', answered: 387, correct: 334 },
-                        { id: 'computers', answered: 312, correct: 278 },
-                        { id: 'networks', answered: 489, correct: 412 },
+                        { id: 'problem-solving', answered: 523, correct: 448 },
+                        { id: 'data-representation', answered: 456, correct: 398 },
+                        { id: 'programming', answered: 489, correct: 421 },
+                        { id: 'computer-systems', answered: 387, correct: 334 },
+                        { id: 'networks', answered: 412, correct: 356 },
                         { id: 'security', answered: 378, correct: 321 }
                     ],
                     gamesPlayed: {
@@ -134,15 +380,23 @@ const DemoMode = {
             };
             localStorage.setItem('csmaster_streaks', JSON.stringify(streakData));
             
-            // Set leaderboard
+            // Set leaderboard with global players
             const leaderboard = [
-                { username: 'DemoStudent', xp: 32500, level: 35, streak: 21, isCurrentUser: true },
-                { username: 'CodeMaster99', xp: 28400, level: 31, streak: 15 },
-                { username: 'AlgoQueen', xp: 24100, level: 28, streak: 12 },
-                { username: 'ByteWizard', xp: 19800, level: 24, streak: 9 },
-                { username: 'DataNinja', xp: 15200, level: 19, streak: 6 }
+                { username: 'DemoStudent', xp: 32500, level: 35, streak: 21, country: '🌍', avatar: '🚀', isCurrentUser: true },
+                { username: 'CodeNinja_JP', xp: 31200, level: 34, streak: 45, country: '🇯🇵', avatar: '🥷' },
+                { username: 'AlgoQueen', xp: 28400, level: 31, streak: 28, country: '🇺🇸', avatar: '👑' },
+                { username: 'ByteWizard', xp: 26800, level: 29, streak: 19, country: '🇬🇧', avatar: '🧙‍♂️' },
+                { username: 'DataDragon', xp: 24100, level: 27, streak: 15, country: '🇩🇪', avatar: '🐉' }
             ];
             localStorage.setItem('csmaster_leaderboard', JSON.stringify(leaderboard));
+            
+            // Set boss battle stats (all bosses defeated for demo)
+            localStorage.setItem('csmaster_bossbattle_stats', JSON.stringify({
+                defeated: ['binary-beast', 'algorithm-dragon', 'network-ninja', 'hardware-golem', 'security-specter', 'code-kraken', 'database-demon', 'final-boss'],
+                totalDamage: 45800,
+                perfectKills: 5,
+                totalBattles: 45
+            }));
             
             console.log('🎬 Demo stats added');
             
@@ -156,10 +410,12 @@ const DemoMode = {
 if (typeof window !== 'undefined') {
     window.DemoMode = DemoMode;
     
-    // Initialize after a short delay to ensure Auth is loaded
-    setTimeout(() => {
-        if (DemoMode.isActive()) {
-            DemoMode.init();
-        }
-    }, 500);
+    // Initialize after DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => DemoMode.init(), 100);
+        });
+    } else {
+        setTimeout(() => DemoMode.init(), 100);
+    }
 }

@@ -84,7 +84,7 @@ const Router = (() => {
             route = 'home';
         }
         
-        // Check guest access restrictions
+        // Check guest access restrictions (before setting isNavigating)
         if (typeof GuestLimiter !== 'undefined') {
             const access = GuestLimiter.canAccessRoute(route);
             if (!access.allowed) {
@@ -135,6 +135,8 @@ const Router = (() => {
             document.querySelectorAll('.nav-link').forEach(link => {
                 const isActive = link.dataset && link.dataset.route === route;
                 link.classList.toggle('active', isActive);
+                if (isActive) link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
             });
 
             // Get the view

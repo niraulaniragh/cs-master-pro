@@ -832,9 +832,7 @@ Count: 5</pre>
     copyCode: (sectionIndex) => {
         const section = PlaygroundView.currentLessonSections[sectionIndex];
         if (section) {
-            navigator.clipboard.writeText(section.code).then(() => {
-                Toast.show('Code copied!', 'success');
-            });
+            Helpers.copyWithToast(section.code, 'Code copied!');
         }
     },
     

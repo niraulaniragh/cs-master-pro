@@ -40,9 +40,20 @@ const PracticeView = {
 
     render: () => {
         try {
-            const topicOptions = typeof TOPICS !== 'undefined' && Array.isArray(TOPICS) 
-                ? TOPICS.map(t => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('')
-                : '';
+            // Only offer topics that actually have content in each mode, with a count,
+            // so students never pick a topic that leads to an empty quiz.
+            const topicOptionsFor = (items) => {
+                if (typeof TOPICS === 'undefined' || !Array.isArray(TOPICS)) return '';
+                const list = Array.isArray(items) ? items : [];
+                return TOPICS
+                    .map(t => ({ t, n: list.filter(x => x && x.topic === t.id && !x.duplicateOf).length }))
+                    .filter(({ n }) => n > 0 || list.length === 0)
+                    .map(({ t, n }) => `<option value="${t.id}">${t.icon} ${t.name}${n ? ` (${n})` : ''}</option>`)
+                    .join('');
+            };
+            const quizTopicOptions = topicOptionsFor(typeof QUESTIONS !== 'undefined' ? QUESTIONS : []);
+            const flashcardTopicOptions = topicOptionsFor(typeof FLASHCARDS !== 'undefined' ? FLASHCARDS : []);
+            const pastPaperTopicOptions = topicOptionsFor(typeof PAST_PAPER_QUESTIONS !== 'undefined' ? PAST_PAPER_QUESTIONS : []);
             
             return `
             <div class="practice-view">
@@ -68,7 +79,7 @@ const PracticeView = {
                             <label>Topic</label>
                             <select id="topic-select" onchange="PracticeView.selectedTopic = this.value">
                                 <option value="all">All Topics</option>
-                                ${topicOptions}
+                                ${quizTopicOptions}
                             </select>
                         </div>
                         
@@ -98,7 +109,7 @@ const PracticeView = {
                             <label>Topic</label>
                             <select id="flashcard-topic-select" onchange="PracticeView.selectedTopic = this.value">
                                 <option value="all">All Topics</option>
-                                ${topicOptions}
+                                ${flashcardTopicOptions}
                             </select>
                         </div>
                     </div>
@@ -125,7 +136,7 @@ const PracticeView = {
                             <label>Topic</label>
                             <select id="pastpaper-topic-select" onchange="PracticeView.selectedTopic = this.value">
                                 <option value="all">All Topics</option>
-                                ${topicOptions}
+                                ${pastPaperTopicOptions}
                             </select>
                         </div>
                     </div>

@@ -223,14 +223,13 @@ const Millionaire = {
                 return;
             }
             
-            // Validate shuffleArray exists
-            if (typeof shuffleArray !== 'function') {
-                console.error('shuffleArray function not found');
-                return;
-            }
+            // Use shuffleArray or fallback to inline shuffle
+            const shuffle = typeof shuffleArray === 'function' 
+                ? shuffleArray 
+                : (arr) => [...arr].sort(() => Math.random() - 0.5);
             
             // Get questions sorted by difficulty
-            const allQuestions = shuffleArray([...QUESTIONS]);
+            const allQuestions = shuffle([...QUESTIONS]);
             
             // Try to pick questions of increasing difficulty
             // For now, just shuffle and pick 15
@@ -647,12 +646,12 @@ const Millionaire = {
         
         const wrongAnswers = [0, 1, 2, 3].filter(i => i !== question.answer);
         
-        if (typeof shuffleArray !== 'function') {
-            console.error('shuffleArray not available');
-            return;
-        }
+        // Use shuffleArray or fallback
+        const shuffle = typeof shuffleArray === 'function' 
+            ? shuffleArray 
+            : (arr) => [...arr].sort(() => Math.random() - 0.5);
         
-        const toRemove = shuffleArray(wrongAnswers).slice(0, 2);
+        const toRemove = shuffle(wrongAnswers).slice(0, 2);
         Millionaire.eliminatedAnswers = toRemove;
         
         toRemove.forEach(index => {

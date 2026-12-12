@@ -99,6 +99,15 @@ const LearnView = {
             const activeItem = document.querySelector(`.topic-item[onclick*="${topicId}"]`);
             if (activeItem) {
                 activeItem.classList.add('active');
+                // On phones the topics are one swipeable row: keep the chosen chip visible
+                const row = activeItem.closest('.topic-list');
+                if (row && window.innerWidth <= 768 && row.scrollWidth > row.clientWidth) {
+                    const offset = activeItem.getBoundingClientRect().left - row.getBoundingClientRect().left;
+                    row.scrollBy({
+                        left: offset - (row.clientWidth - activeItem.offsetWidth) / 2,
+                        behavior: 'smooth'
+                    });
+                }
             }
 
             // Get topic data

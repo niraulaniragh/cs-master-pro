@@ -468,6 +468,30 @@ const AppState = (() => {
     };
 
     /**
+     * Level progress for display - the single source of truth for every page.
+     * Level n starts at LEVEL_THRESHOLDS[n - 1]; the top level has no "next".
+     * Uses the higher of the stored level and the level the XP has earned.
+     */
+    const getLevelInfo = (xp, storedLevel) => {
+        const safeXP = Math.max(0, Number(xp) || 0);
+        const level = Math.max(1, Number(storedLevel) || 1, calculateLevel(safeXP));
+        const maxLevel = LEVEL_THRESHOLDS.length;
+        const currentLevelXP = LEVEL_THRESHOLDS[Math.min(level, maxLevel) - 1];
+        const nextLevelXP = level < maxLevel ? LEVEL_THRESHOLDS[level] : null;
+        const isMaxLevel = nextLevelXP === null;
+        const progress = isMaxLevel ? 100
+            : Math.min(100, Math.max(0, ((safeXP - currentLevelXP) / (nextLevelXP - currentLevelXP)) * 100));
+        return {
+            level,
+            currentLevelXP,
+            nextLevelXP,
+            isMaxLevel,
+            progress,
+            xpToNext: isMaxLevel ? 0 : Math.max(0, nextLevelXP - safeXP)
+        };
+    };
+
+    /**
      * Add XP and check for level up
      */
     const addXP = (amount) => {
@@ -627,6 +651,7 @@ const AppState = (() => {
         resetState,
         addXP,
         calculateLevel,
+        getLevelInfo,
         unlockAchievement,
         hasAchievement,
         updateNavStats,

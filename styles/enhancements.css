@@ -1,0 +1,495 @@
+/* =====================================================================
+   enhancements.css - loaded LAST, after main.css and games.css.
+   Phone layout fixes, alignment fixes and small polish.
+   To undo all of it: delete this file and its <link> in index.html.
+   (ID selectors + !important are deliberate: main.css redefines the
+   header in ~10 separate media queries, many with !important.)
+   ===================================================================== */
+
+/* ---------- Header numbers (XP / level) ----------
+   An older rule hid "every span except the first" inside each stat,
+   which hid the numbers and left bare "XP" / "Lvl" labels. */
+#main-nav .nav-stats .stat-item span[id] {
+    display: inline !important;
+}
+
+/* ---------- Compact one-row header on phones & small tablets ---------- */
+@media (max-width: 768px) {
+    #main-nav {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        padding: 8px 12px !important;
+        min-height: 60px;
+        position: sticky !important;
+        top: 0;
+        z-index: 1000 !important;
+    }
+
+    #main-nav .hamburger-menu {
+        order: 0 !important;
+        display: flex !important;
+        flex: 0 0 auto;
+        width: 42px;
+        height: 42px;
+        margin: 0 !important;
+    }
+
+    #main-nav .nav-brand {
+        order: 1 !important;
+        flex: 1 1 auto !important;
+        min-width: 0;
+        gap: 8px !important;
+        margin: 0 !important;
+        justify-content: flex-start !important;
+    }
+
+    #main-nav .brand-logo svg {
+        width: 34px;
+        height: 34px;
+    }
+
+    #main-nav .brand-text {
+        display: inline !important;
+        font-size: 1.05rem !important;
+        white-space: nowrap;
+    }
+
+    #main-nav .brand-badge,
+    #main-nav .nav-stats .sound-toggle {
+        display: none !important;
+    }
+
+    #main-nav .nav-stats {
+        order: 2 !important;
+        flex: 0 0 auto !important;
+        display: flex !important;
+        gap: 6px !important;
+        margin: 0 !important;
+        width: auto !important;
+        justify-content: flex-end !important;
+    }
+
+    #main-nav .nav-stats .stat-item {
+        display: inline-flex !important;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 10px !important;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        font-size: 0.8125rem !important;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    #main-nav .nav-user {
+        order: 3 !important;
+        flex: 0 0 auto !important;
+        margin: 0 !important;
+        width: auto !important;
+    }
+
+    #main-nav .nav-user .user-name,
+    #main-nav .nav-user .user-menu-btn .fa-chevron-down {
+        display: none !important;
+    }
+
+    #main-nav .nav-user .btn {
+        padding: 8px 12px !important;
+        font-size: 0.875rem !important;
+        white-space: nowrap;
+        width: auto !important;
+    }
+
+    /* The menu: a floating panel under the header, two columns of big targets */
+    #main-nav .nav-links {
+        order: 4 !important;
+        position: absolute !important;
+        top: calc(100% + 6px) !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        z-index: 1001;
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px !important;
+        background: rgba(22, 27, 34, 0.98) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+        max-height: 0;
+        opacity: 0;
+        visibility: hidden;
+        overflow: hidden;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        transform: translateY(-6px);
+        transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s, max-height 0.25s ease;
+    }
+
+    #main-nav .nav-links.mobile-open {
+        max-height: 80vh !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        overflow-y: auto;
+        padding: 8px !important;
+        border: 1px solid var(--border) !important;
+        transform: none;
+    }
+
+    #main-nav .nav-links .nav-link {
+        display: flex !important;
+        width: 100%;
+        min-height: 52px;
+        justify-content: flex-start !important;
+        padding: 14px !important;
+        font-size: 1rem !important;
+        border-radius: 12px !important;
+    }
+
+    #main-nav .nav-links .nav-link span {
+        display: inline !important;
+    }
+
+    /* Dim the page behind the open menu; tapping it closes the menu */
+    body.mobile-menu-open::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 999;
+    }
+}
+
+@media (max-width: 480px) {
+    /* The level is on the dashboard; keep the header to one row */
+    #main-nav .nav-stats .stat-item:last-child {
+        display: none !important;
+    }
+}
+
+@media (max-width: 380px) {
+    #main-nav .brand-text {
+        display: none !important;
+    }
+}
+
+/* ---------- Learn: topic sidebar ---------- */
+/* Left-aligned names that wrap instead of being cut off ("Data Representat...") */
+.learn-sidebar .topic-item {
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+.learn-sidebar .topic-item .topic-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25;
+}
+
+/* On phones the topic list becomes one swipeable row of chips,
+   so the notes start right away instead of after a full screen of topics */
+@media (max-width: 768px) {
+    .learn-view .learn-sidebar {
+        position: static !important;
+        max-height: none !important;
+        height: auto !important;
+        padding: 12px !important;
+        overflow: visible !important;
+    }
+
+    .learn-view .learn-sidebar .sidebar-header {
+        margin-bottom: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    .learn-view .topic-list {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        padding: 2px 2px 6px !important;
+        max-height: none !important;
+    }
+
+    .learn-view .topic-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .learn-view .topic-list .topic-item {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 8px 14px !important;
+        gap: 6px !important;
+        border-radius: 999px !important;
+        scroll-snap-align: start;
+    }
+
+    .learn-view .topic-list .topic-item .topic-name {
+        white-space: nowrap !important;
+    }
+
+    .learn-view .topic-list .topic-count {
+        display: none !important;
+    }
+}
+
+/* ---------- Home: study topic rows ----------
+   These rows share the .topic-item class with the Learn sidebar,
+   which centred the titles while the details stayed left. */
+.topics-list-new .topic-item {
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+
+.topics-list-new .topic-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 2px;
+    text-align: left !important;
+}
+
+.topics-list-new .topic-text .topic-name {
+    text-align: left !important;
+    width: auto !important;
+    white-space: normal !important;
+}
+
+/* Finished daily goals read as done, not "28/15" */
+.daily-goal-item.complete .goal-count {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* Keep the swipeable topic row from stretching the page wider than the phone:
+   grid/flex children default to min-width:auto, so a long nowrap row widens
+   the whole column. */
+@media (max-width: 768px) {
+    .learn-view {
+        grid-template-columns: minmax(0, 1fr) !important;
+        max-width: 100%;
+    }
+
+    .learn-view > *,
+    .learn-view .learn-sidebar,
+    .learn-view .learn-content,
+    .learn-view .notes-container {
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .learn-view .notes-container pre,
+    .learn-view .notes-container table {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+/* ---------- Desktop header: room for a logged-in user ----------
+   With the user menu showing, the header ran out of space and
+   "CS Master" broke over two lines. */
+#main-nav .brand-text {
+    white-space: nowrap;
+}
+
+@media (min-width: 769px) and (max-width: 1500px) {
+    #main-nav .nav-links {
+        gap: 2px !important;
+    }
+
+    #main-nav .nav-link {
+        padding: 8px 12px !important;
+    }
+
+    #main-nav .nav-stats {
+        gap: 10px !important;
+    }
+
+    #main-nav .brand-badge {
+        display: none !important;
+    }
+
+    #main-nav .nav-user .user-name {
+        display: none !important;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+    /* Icons only for the section links; the title attribute-free links keep
+       their accessible names via the hidden text */
+    #main-nav .nav-link span {
+        position: absolute !important;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    #main-nav .nav-link {
+        padding: 10px !important;
+    }
+}
+
+/* ---------- Landing: guest option right under the main buttons ---------- */
+.landing-hero .landing-guest-link {
+    display: inline-flex;
+    margin-top: 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: rgba(16, 185, 129, 0.5);
+}
+
+/* ---------- Cookie banner: compact on phones ---------- */
+@media (max-width: 600px) {
+    #cookie-consent.cookie-consent {
+        padding: 10px 12px !important;
+        padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
+    }
+
+    #cookie-consent .cookie-consent-content {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 10px !important;
+        text-align: left !important;
+    }
+
+    #cookie-consent .cookie-consent-content p {
+        min-width: 0 !important;
+        margin: 0 !important;
+        font-size: 0.78rem !important;
+        line-height: 1.4 !important;
+        flex: 1 1 auto;
+    }
+
+    #cookie-consent .cookie-consent-buttons {
+        width: auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        flex: 0 0 auto;
+        margin: 0 !important;
+    }
+
+    #cookie-consent .cookie-consent-buttons .btn {
+        padding: 7px 12px !important;
+        font-size: 0.8rem !important;
+        min-height: 0 !important;
+        width: auto !important;
+    }
+}
+
+/* ---------- Past Papers header ----------
+   Title and description now sit together on the left with the exam
+   badges on the right; on phones everything stacks. */
+.past-paper-view .pp-header {
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.past-paper-view .pp-header-text {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.past-paper-view .pp-exam-info {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .past-paper-view .pp-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .past-paper-view .pp-header h1 {
+        font-size: 1.6rem !important;
+    }
+
+    .past-paper-view .pp-header-text {
+        flex: 0 0 auto;
+    }
+}
+
+/* ---------- Demo badge: small and out of the way on phones ---------- */
+@media (max-width: 768px) {
+    body .demo-mode-badge {
+        top: auto !important;
+        bottom: 12px !important;
+        right: 12px !important;
+        left: auto !important;
+        transform: scale(0.75);
+        transform-origin: bottom right;
+        opacity: 0.85;
+    }
+}
+
+/* ---------- Quit button for games without a visible ✕ (GameExit.js) ---------- */
+.game-exit-btn {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(13, 17, 23, 0.85);
+    color: #e6edf3;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.game-exit-btn.visible {
+    display: inline-flex;
+}
+
+.game-exit-btn:hover,
+.game-exit-btn:focus-visible {
+    background: rgba(239, 68, 68, 0.9);
+    border-color: transparent;
+}
+
+.game-exit-btn.armed {
+    background: #ef4444;
+    border-color: transparent;
+}
+
+@media (max-width: 480px) {
+    .game-exit-btn {
+        top: 8px;
+        right: 8px;
+        padding: 7px 12px;
+    }
+}

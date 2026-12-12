@@ -191,13 +191,12 @@ const BattleMode = {
                 return;
             }
             
-            if (typeof shuffleArray !== 'function') {
-                console.error('shuffleArray function not found');
-                Toast?.show?.('Game initialization error', 'error');
-                return;
-            }
+            // Use shuffleArray or fallback to inline shuffle
+            const shuffle = typeof shuffleArray === 'function' 
+                ? shuffleArray 
+                : (arr) => [...arr].sort(() => Math.random() - 0.5);
             
-            BattleMode.questions = shuffleArray([...QUESTIONS]).slice(0, BattleMode.maxRounds);
+            BattleMode.questions = shuffle([...QUESTIONS]).slice(0, BattleMode.maxRounds);
             
             if (BattleMode.questions.length === 0) {
                 Toast?.show?.('Not enough questions available', 'error');

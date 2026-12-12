@@ -473,9 +473,11 @@ const ProfileView = {
         const badge = ProfileView.getBadge(user.xp);
         const nextBadge = ProfileView.getNextBadge(user.xp);
         const accuracy = ProfileView.getAccuracy(user.totalCorrect, user.totalAnswered);
-        const xpForNext = ProfileView.getXPForLevel(user.level + 1);
-        const xpForCurrent = ProfileView.getXPForLevel(user.level);
-        const levelProgress = ((user.xp - xpForCurrent) / (xpForNext - xpForCurrent)) * 100;
+        const levelInfo = (typeof AppState !== 'undefined' && typeof AppState.getLevelInfo === 'function')
+            ? AppState.getLevelInfo(user.xp, user.level)
+            : { nextLevelXP: null, isMaxLevel: true, progress: 100, xpToNext: 0 };
+        const xpForNext = levelInfo.nextLevelXP;
+        const levelProgress = levelInfo.progress;
         const unlockedCount = user.achievements?.length || 0;
         const totalAchievements = Object.keys(ProfileView.ACHIEVEMENTS).length;
         
@@ -557,8 +559,8 @@ const ProfileView = {
                                         <div class="level-number">${user.level}</div>
                                     </div>
                                     <div class="level-info">
-                                        <p class="xp-text">${user.xp.toLocaleString()} / ${xpForNext.toLocaleString()} XP</p>
-                                        <p class="xp-needed">${(xpForNext - user.xp).toLocaleString()} XP to Level ${user.level + 1}</p>
+                                        <p class="xp-text">${levelInfo.isMaxLevel ? `${user.xp.toLocaleString()} XP` : `${user.xp.toLocaleString()} / ${xpForNext.toLocaleString()} XP`}</p>
+                                        <p class="xp-needed">${levelInfo.isMaxLevel ? 'Top level reached 🏆' : `${levelInfo.xpToNext.toLocaleString()} XP to Level ${user.level + 1}`}</p>
                                     </div>
                                 </div>
                             </div>

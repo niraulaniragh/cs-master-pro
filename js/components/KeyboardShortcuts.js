@@ -144,10 +144,12 @@ const KeyboardShortcuts = {
                 return;
             }
 
-            // Ignore if modal is open (except for Escape and Ctrl shortcuts)
+            // Ignore if modal is open (except for Escape and Ctrl shortcuts).
+            // Games count too: their letter keys (D, S...) must not open other pages mid-game.
             const modalOpen = document.querySelector('.modal-overlay.show') ||
                 document.querySelector('.auth-modal-overlay') ||
-                document.querySelector('.search-overlay');
+                document.querySelector('.search-overlay') ||
+                [...document.querySelectorAll('.game-modal')].some(m => m.getClientRects().length > 0);
 
             if (modalOpen && e.key !== 'Escape' && !(e.ctrlKey || e.metaKey)) {
                 return;
