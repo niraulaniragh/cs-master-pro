@@ -15,8 +15,10 @@ const Auth = {
     LOCKOUT_DURATION: 15 * 60 * 1000, // 15 minutes in milliseconds
     
     // Session config
-    SESSION_DURATION: 12 * 60 * 60 * 1000, // 12 hours in milliseconds
-    SESSION_REFRESH_THRESHOLD: 30 * 60 * 1000, // Refresh if less than 30 min remaining
+    // Stay logged in for 30 days after your last visit. It used to be 12 hours,
+    // which logged students out every day.
+    SESSION_DURATION: 30 * 24 * 60 * 60 * 1000,
+    SESSION_REFRESH_THRESHOLD: 29 * 24 * 60 * 60 * 1000, // extend at most once a day
     
     /**
      * Initialize auth module
@@ -273,6 +275,15 @@ const Auth = {
             data[normalizedEmail] = { attempts: 0, lastAttempt: null, lockedUntil: null };
         }
         
+        // Failed attempts are forgotten after the lockout period, so a few
+        // typos spread over weeks no longer lock the account
+        const rec = data[normalizedEmail];
+        const stillLocked = rec.lockedUntil && Date.now() < rec.lockedUntil;
+        if (!stillLocked && rec.lastAttempt && Date.now() - rec.lastAttempt > Auth.LOCKOUT_DURATION) {
+            rec.attempts = 0;
+            rec.lockedUntil = null;
+        }
+        
         data[normalizedEmail].attempts++;
         data[normalizedEmail].lastAttempt = Date.now();
         
@@ -318,12 +329,14 @@ const Auth = {
      */
     register: async (username, email, password, accountType = 'student') => {
         try {
-            // Sanitize username
-            const sanitizedUsername = Auth.sanitizeUsername(username);
-            
-            // Validation
-            if (!Auth.isValidUsername(sanitizedUsername)) {
-                return { success: false, error: 'Username must be 3-20 characters, alphanumeric and underscores only' };
+            // Don't quietly change the name people typed: they would later try to
+            // log in with a name that doesn't exist ("Sam Lee" used to become "SamLee").
+            const typedUsername = (username || '').toString().trim();
+            const sanitizedUsername = Auth.sanitizeUsername(typedUsername);
+            if (sanitizedUsername !== typedUsername || !Auth.isValidUsername(sanitizedUsername)) {
+                const suggestion = Auth.sanitizeUsername(typedUsername.replace(/[\s.\-]+/g, '_'));
+                const hint = suggestion.length >= 3 && suggestion !== typedUsername ? ` Try "${suggestion}".` : '';
+                return { success: false, error: 'Usernames must be 3–20 characters and use only letters, numbers and _ (no spaces).' + hint };
             }
             
             if (!Auth.isValidEmail(email)) {
@@ -418,9 +431,12 @@ const Auth = {
             let userEmail = input;
             
             if (!user) {
-                // Try to find by username
+                // Try to find by username. Older versions removed spaces and symbols
+                // from usernames at sign-up, so also try the input without them.
+                const cleaned = Auth.sanitizeUsername(input).toLowerCase();
                 for (const [email, u] of Object.entries(users)) {
-                    if (u.username && u.username.toLowerCase() === input) {
+                    const name = u && u.username ? String(u.username).toLowerCase() : '';
+                    if (name && (name === input || (cleaned.length >= 3 && name === cleaned))) {
                         user = u;
                         userEmail = email;
                         break;
@@ -436,7 +452,11 @@ const Auth = {
 
             if (!user) {
                 Auth.recordFailedAttempt(input);
-                return { success: false, error: 'No account found with this email or username' };
+                return {
+                    success: false,
+                    code: 'not_found',
+                    error: 'There is no account with that email or username on this device. Accounts are saved in the browser where you signed up: log in there, or bring your account here with a backup file.'
+                };
             }
 
             // Verify password - support both old and new hash formats
@@ -468,7 +488,7 @@ const Auth = {
                 const attempts = Auth.recordFailedAttempt(userEmail);
                 const remaining = Auth.MAX_FAILED_ATTEMPTS - attempts;
                 if (remaining > 0) {
-                    return { success: false, error: `Incorrect password. ${remaining} attempt(s) remaining.` };
+                    return { success: false, code: 'wrong_password', error: `Incorrect password. ${remaining} attempt(s) left before a 15-minute pause.` };
                 } else {
                     const lockoutMins = Math.ceil(Auth.LOCKOUT_DURATION / 60000);
                     return { success: false, error: `Too many failed attempts. Account locked for ${lockoutMins} minutes.` };
@@ -572,8 +592,8 @@ const Auth = {
             if (session.email && session.sessionToken) {
                 const users = Auth.getUsers();
                 const user = users[session.email];
-                if (!user || user.activeSessionToken !== session.sessionToken) {
-                    console.log('🔐 Session token invalid (possibly logged in elsewhere)');
+                if (!user) {
+                    console.log('🔐 Session account no longer exists');
                     Auth.clearSessionData();
                     // Show user-friendly message
                     if (typeof Toast !== 'undefined' && Toast.show) {
@@ -585,6 +605,13 @@ const Auth = {
                         }
                     }, 500);
                     return null;
+                }
+                if (user.activeSessionToken !== session.sessionToken) {
+                    // Something saved an older copy of the account list. Everything
+                    // lives in this browser, so re-attach the session instead of
+                    // logging the student out at random.
+                    user.activeSessionToken = session.sessionToken;
+                    Auth.saveUsers(users);
                 }
             }
             
@@ -728,7 +755,7 @@ const Auth = {
     /**
      * Save user progress (syncs with AppState)
      */
-    saveProgress: (state) => {
+    saveProgress: (state, options = {}) => {
         if (!state || typeof state !== 'object') return false;
         
         const session = Auth.getSession();
@@ -740,13 +767,28 @@ const Auth = {
             
             if (!user) return false;
 
+            // Merge into the saved profile instead of replacing it (replacing it
+            // dropped goals, topic progress and settings). XP and totals never go
+            // down here, so an out-of-date copy of the page can't wipe progress,
+            // unless progress is being reset on purpose (options.allowDecrease).
+            const prev = user.profile && typeof user.profile === 'object' ? user.profile : {};
+            const keepHigher = (key, fallback) => {
+                const now = typeof state[key] === 'number' ? state[key] : fallback;
+                const before = typeof prev[key] === 'number' ? prev[key] : fallback;
+                return options.allowDecrease ? now : Math.max(now, before);
+            };
+            const achievements = Array.isArray(state.achievements) ? state.achievements : [];
+            const prevAchievements = Array.isArray(prev.achievements) ? prev.achievements : [];
             user.profile = {
-                xp: state.xp || 0,
-                level: state.level || 1,
-                totalCorrect: state.totalCorrect || 0,
-                totalAnswered: state.totalAnswered || 0,
-                achievements: Array.isArray(state.achievements) ? state.achievements : [],
-                streak: state.streak || 0,
+                ...prev,
+                xp: keepHigher('xp', 0),
+                level: keepHigher('level', 1),
+                totalCorrect: keepHigher('totalCorrect', 0),
+                totalAnswered: keepHigher('totalAnswered', 0),
+                achievements: options.allowDecrease ? achievements : Array.from(new Set([...prevAchievements, ...achievements])),
+                streak: typeof state.streak === 'number' ? state.streak : (prev.streak || 0),
+                topicProgress: state.topicProgress && typeof state.topicProgress === 'object' ? state.topicProgress : (prev.topicProgress || {}),
+                settings: state.settings && typeof state.settings === 'object' ? state.settings : (prev.settings || {}),
                 lastActive: new Date().toISOString()
             };
 
@@ -754,6 +796,41 @@ const Auth = {
         } catch (error) {
             console.error('Error saving progress:', error);
             return false;
+        }
+    },
+
+    /**
+     * Forgotten password. Accounts live in this browser, so a student can set a
+     * new password here by confirming the account's email and username together.
+     * Teacher accounts are excluded because they hold class data.
+     */
+    resetPasswordOnDevice: async (email, username, newPassword) => {
+        try {
+            const key = (email || '').toString().toLowerCase().trim();
+            const typed = (username || '').toString().trim().toLowerCase();
+            const user = Auth.getUsers()[key];
+            const name = user && user.username ? String(user.username).toLowerCase() : '';
+            if (!user || !typed || (name !== typed && name !== Auth.sanitizeUsername(typed).toLowerCase())) {
+                return { success: false, error: "That email and username don't belong to the same account on this device." };
+            }
+            if (user.accountType === 'teacher') {
+                return { success: false, error: "For safety, teacher passwords can't be reset here. Import your account backup file instead, or create a new account." };
+            }
+            if (!Auth.isValidPassword(newPassword)) {
+                return { success: false, error: 'Your new password needs at least 8 characters, including a number.' };
+            }
+            const { hash, salt } = await Auth.hashPassword(newPassword);
+            const users = Auth.getUsers(); // read again after the await
+            if (!users[key]) return { success: false, error: 'Account not found' };
+            users[key].passwordHash = hash;
+            users[key].passwordSalt = salt;
+            Auth.saveUsers(users);
+            Auth.clearFailedAttempts(key);
+            Auth.createSession(users[key]);
+            return { success: true, user: users[key] };
+        } catch (error) {
+            console.error('Password reset error:', error);
+            return { success: false, error: 'Something went wrong. Please try again.' };
         }
     },
 

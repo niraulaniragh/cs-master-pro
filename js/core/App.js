@@ -60,6 +60,17 @@ const App = (() => {
                 } else {
                     handleGuestUser();
                 }
+                // Welcome message from the login window (the page reloads after logging in)
+                const welcome = sessionStorage.getItem('csmaster_welcome');
+                if (welcome) {
+                    sessionStorage.removeItem('csmaster_welcome');
+                    setTimeout(() => {
+                        if (typeof Toast !== 'undefined') {
+                            const safe = typeof Helpers !== 'undefined' && Helpers.escapeHtml ? Helpers.escapeHtml(welcome) : welcome;
+                            Toast.show(safe, 'success');
+                        }
+                    }, 600);
+                }
             } catch (sessionError) {
                 console.error('❌ Session handling failed:', sessionError);
                 // Fallback to guest mode on any session error
@@ -158,6 +169,11 @@ const App = (() => {
                 // AppState already initialized in init(), just load profile if available
                 if (profile && typeof AppState !== 'undefined' && typeof AppState.initWithProfile === 'function') {
                     AppState.initWithProfile(profile);
+                    // Use this account's own theme and display settings from the start,
+                    // instead of switching only when the Settings page is opened.
+                    if (typeof SettingsView !== 'undefined' && typeof SettingsView.applyAllSettings === 'function') {
+                        try { SettingsView.applyAllSettings(); } catch (e) { console.warn('Could not apply settings:', e); }
+                    }
                 }
                 
                 // Update last active

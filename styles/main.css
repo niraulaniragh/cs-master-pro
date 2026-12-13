@@ -115,16 +115,21 @@ body {
     min-height: 100vh;
 }
 
-/* Ensure all text is WHITE/LIGHT - never black */
-* {
+/* Dark theme: force light text everywhere, so nothing is ever black on the dark
+   background. :where() adds no weight, so these rules behave exactly as before
+   in the dark theme. The light theme skips them: text there takes its
+   container's colour, and buttons keep their own colours (white on coloured
+   buttons) instead of being overruled. */
+:where(html:not(.light-mode)) * {
     color: var(--text-primary);
 }
 
-h1, h2, h3, h4, h5, h6 {
+:where(html:not(.light-mode)) :is(h1, h2, h3, h4, h5, h6) {
     color: var(--text-primary) !important;
 }
 
-p, span, label, li, td, th {
+p, li, td, th,
+:where(html:not(.light-mode)) :is(span, label) {
     color: var(--text-secondary);
 }
 
@@ -133,12 +138,16 @@ a {
 }
 
 input, textarea, select, button {
-    color: var(--text-primary) !important;
+    color: var(--text-primary);
     background-color: var(--bg-elevated);
 }
 
-option {
+:where(html:not(.light-mode)) :is(input, textarea, select, button, option) {
     color: var(--text-primary) !important;
+}
+
+option {
+    color: var(--text-primary);
     background: var(--bg-card);
 }
 

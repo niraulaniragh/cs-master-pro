@@ -192,7 +192,13 @@ const SettingsView = {
         
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-            metaTheme.setAttribute('content', isDark ? '#1a1a2e' : '#ffffff');
+            metaTheme.setAttribute('content', isDark ? '#060913' : '#f3f5fb');
+        }
+
+        // Colour themes use darker shades on the light background, so work them out again.
+        const root = document.documentElement;
+        if (root.hasAttribute('data-color-theme')) {
+            SettingsView.applyColorTheme(root.getAttribute('data-color-theme'));
         }
     },
 
@@ -214,12 +220,17 @@ const SettingsView = {
                 return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
             };
             const mix = (hex, target, k) => '#' + rgb(hex).map(c => Math.round(c + (target - c) * k).toString(16).padStart(2, '0')).join('');
-            root.style.setProperty('--primary', theme.primary);
-            root.style.setProperty('--primary-light', mix(theme.primary, 255, 0.3));
-            root.style.setProperty('--primary-dark', mix(theme.primary, 0, 0.2));
-            root.style.setProperty('--primary-rgb', rgb(theme.primary).join(', '));
-            root.style.setProperty('--accent', theme.accent);
-            root.style.setProperty('--accent-rgb', rgb(theme.accent).join(', '));
+            // On the light background the bright theme colours are too pale to read,
+            // so light mode uses darker shades of the same colours.
+            const light = root.classList.contains('light-mode');
+            const primary = light ? mix(theme.primary, 0, 0.3) : theme.primary;
+            const accent = light ? mix(theme.accent, 0, 0.3) : theme.accent;
+            root.style.setProperty('--primary', primary);
+            root.style.setProperty('--primary-light', light ? mix(theme.primary, 0, 0.38) : mix(theme.primary, 255, 0.3));
+            root.style.setProperty('--primary-dark', mix(theme.primary, 0, light ? 0.45 : 0.2));
+            root.style.setProperty('--primary-rgb', rgb(primary).join(', '));
+            root.style.setProperty('--accent', accent);
+            root.style.setProperty('--accent-rgb', rgb(accent).join(', '));
             root.style.setProperty('--grad-brand', `linear-gradient(135deg, ${mix(theme.primary, 0, 0.25)}, ${mix(theme.accent, 0, 0.2)})`);
             root.style.setProperty('--grad-brand-hover', `linear-gradient(135deg, ${mix(theme.primary, 0, 0.1)}, ${mix(theme.accent, 0, 0.05)})`);
         }
@@ -288,64 +299,11 @@ const SettingsView = {
      * Export all user data as JSON
      */
     exportData: () => {
-        try {
-            const exportObj = {
-                version: '2.0',
-                exportDate: new Date().toISOString(),
-                settings: SettingsView.getSettings()
-            };
-            
-            if (typeof Storage !== 'undefined' && typeof Storage.exportAll === 'function') {
-                exportObj.data = Storage.exportAll();
-            } else {
-                exportObj.data = {};
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key && key.startsWith('csmaster_')) {
-                        const shortKey = key.substring(9);
-                        try {
-                            exportObj.data[shortKey] = JSON.parse(localStorage.getItem(key));
-                        } catch (e) {
-                            exportObj.data[shortKey] = localStorage.getItem(key);
-                        }
-                    }
-                }
-            }
-            
-            if (typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function') {
-                const user = Auth.getCurrentUser();
-                if (user) {
-                    exportObj.userProfile = {
-                        username: user.username,
-                        email: user.email,
-                        accountType: user.accountType,
-                        profile: user.profile
-                    };
-                }
-            }
-            
-            const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `cs-master-pro-backup-${new Date().toISOString().split('T')[0]}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            
-            if (typeof Toast !== 'undefined') {
-                Toast.show('Data exported successfully!', 'success');
-            }
-            
-            return true;
-        } catch (error) {
-            console.error('SettingsView: Export error:', error);
-            if (typeof Toast !== 'undefined') {
-                Toast.show('Failed to export data', 'error');
-            }
-            return false;
-        }
+        // Backs up only the logged-in account and its progress. The old export
+        // copied every account on the device, including other students'.
+        if (typeof AccountTransfer !== 'undefined') return AccountTransfer.download();
+        if (typeof Toast !== 'undefined') Toast.show('Backups are not available right now', 'error');
+        return false;
     },
 
     /**
@@ -357,76 +315,28 @@ const SettingsView = {
                 reject(new Error('No file provided'));
                 return;
             }
-            
             const reader = new FileReader();
-            
             reader.onload = (e) => {
                 try {
-                    const content = e.target.result;
-                    const importObj = JSON.parse(content);
-                    
-                    if (!importObj || typeof importObj !== 'object') {
-                        throw new Error('Invalid import file format');
-                    }
-                    
-                    const supportedVersions = ['1.0', '2.0'];
-                    if (importObj.version && !supportedVersions.includes(importObj.version)) {
-                        throw new Error(`Unsupported backup version: ${importObj.version}`);
-                    }
-                    
-                    if (importObj.settings && typeof importObj.settings === 'object') {
-                        const validSettings = {};
-                        const allowedKeys = Object.keys(SettingsView.defaults);
-                        for (const [key, value] of Object.entries(importObj.settings)) {
-                            if (allowedKeys.includes(key)) {
-                                validSettings[key] = value;
-                            }
-                        }
-                        SettingsView.saveSettings(validSettings, { _skipThemeCheck: true });
-                    }
-                    
-                    if (importObj.data && typeof importObj.data === 'object') {
-                        if (typeof Storage !== 'undefined' && typeof Storage.importAll === 'function') {
-                            Storage.importAll(importObj.data, true);
-                        } else {
-                            for (const [key, value] of Object.entries(importObj.data)) {
-                                if (key === SettingsView.STORAGE_KEY) continue;
-                                try {
-                                    localStorage.setItem('csmaster_' + key, JSON.stringify(value));
-                                } catch (e) {
-                                    console.warn('SettingsView: Failed to import key:', key);
-                                }
-                            }
-                        }
-                    }
-                    
-                    if (typeof AppState !== 'undefined' && typeof AppState.init === 'function') {
-                        AppState.init();
-                    }
-                    
+                    let backup;
+                    try { backup = JSON.parse(e.target.result); }
+                    catch (err) { throw new Error("That file isn't a CS Master Pro backup."); }
+                    const result = AccountTransfer.restore(backup);
                     if (typeof Toast !== 'undefined') {
-                        Toast.show('Data imported successfully! Refreshing...', 'success');
+                        Toast.show(`${result.username}'s account and progress are on this device now. Refreshing...`, 'success');
                     }
-                    
                     setTimeout(() => window.location.reload(), 1500);
                     resolve(true);
                 } catch (error) {
                     console.error('SettingsView: Import error:', error);
-                    if (typeof Toast !== 'undefined') {
-                        Toast.show('Failed to import data: ' + error.message, 'error');
-                    }
+                    if (typeof Toast !== 'undefined') Toast.show(error.message || 'Import failed', 'error');
                     reject(error);
                 }
             };
-            
             reader.onerror = () => {
-                const error = new Error('Failed to read file');
-                if (typeof Toast !== 'undefined') {
-                    Toast.show('Failed to read file', 'error');
-                }
-                reject(error);
+                if (typeof Toast !== 'undefined') Toast.show('Failed to read file', 'error');
+                reject(new Error('Failed to read file'));
             };
-            
             reader.readAsText(file);
         });
     },
@@ -457,22 +367,22 @@ const SettingsView = {
     clearAllData: () => {
         if (typeof Modal !== 'undefined' && typeof Modal.show === 'function') {
             Modal.show({
-                title: '⚠️ Clear All Data',
+                title: '⚠️ Reset my progress',
                 content: `
                     <div class="warning-modal">
-                        <p><strong>This will permanently delete:</strong></p>
+                        <p><strong>This permanently deletes your own:</strong></p>
                         <ul>
-                            <li>All your progress and XP</li>
-                            <li>Quiz history and scores</li>
-                            <li>Bookmarks and notes</li>
-                            <li>All saved settings</li>
+                            <li>XP, level, streak and achievements</li>
+                            <li>Review history, quiz and game scores</li>
+                            <li>Bookmarks, highlights and goals</li>
                         </ul>
-                        <p class="danger-text">This action cannot be undone!</p>
+                        <p>Your account and other people's accounts on this device are kept. Tip: download a backup first.</p>
+                        <p class="danger-text">This can't be undone.</p>
                     </div>
                 `,
                 footer: `
                     <button class="btn btn-secondary" onclick="Modal.close()">Cancel</button>
-                    <button class="btn btn-danger" onclick="SettingsView.confirmClearData()">Delete Everything</button>
+                    <button class="btn btn-danger" onclick="SettingsView.confirmClearData()">Reset my progress</button>
                 `
             });
         } else {
@@ -487,26 +397,30 @@ const SettingsView = {
      */
     confirmClearData: () => {
         try {
-            if (typeof Storage !== 'undefined' && typeof Storage.clear === 'function') {
-                Storage.clear();
-            }
-            
-            const keysToRemove = [];
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
-                if (key && key.startsWith('csmaster_')) {
-                    keysToRemove.push(key);
+            // Only this student's data. This used to delete every saved item on the
+            // device, including all other accounts.
+            const user = typeof Auth !== 'undefined' ? Auth.getCurrentUser() : null;
+            if (user && typeof UserStorage !== 'undefined') {
+                UserStorage.removeAllFor(user.email, user.username);
+                const fresh = { xp: 0, level: 1, streak: 0, totalCorrect: 0, totalAnswered: 0, achievements: [], topicProgress: {} };
+                Auth.saveProgress({ ...fresh, settings: (AppState.getState('user') || {}).settings }, { allowDecrease: true });
+                const users = Auth.getUsers();
+                if (users[user.email] && users[user.email].profile) {
+                    delete users[user.email].profile.goals;
+                    delete users[user.email].profile.gamesPlayed;
+                    Auth.saveUsers(users);
                 }
+            } else if (typeof UserStorage !== 'undefined') {
+                UserStorage.guestKeys().forEach(k => UserStorage.raw.remove(k));
             }
-            keysToRemove.forEach(key => localStorage.removeItem(key));
-            sessionStorage.clear();
+            if (typeof AppState !== 'undefined' && typeof AppState.reset === 'function') AppState.reset();
             
             if (typeof Modal !== 'undefined' && typeof Modal.close === 'function') {
                 Modal.close();
             }
             
             if (typeof Toast !== 'undefined') {
-                Toast.show('All data cleared. Refreshing...', 'info');
+                Toast.show('Your progress was reset. Refreshing...', 'info');
             }
             
             setTimeout(() => window.location.reload(), 1000);
@@ -850,8 +764,8 @@ const SettingsView = {
                             <div class="settings-list">
                                 <div class="setting-item">
                                     <div class="setting-info">
-                                        <span class="setting-label">Export Data</span>
-                                        <span class="setting-desc">Download all your data as a backup</span>
+                                        <span class="setting-label">Back up my account</span>
+                                        <span class="setting-desc">Download a file with your account and progress. Open it on another device to log in there.</span>
                                     </div>
                                     <button class="btn btn-secondary btn-small" onclick="SettingsView.exportData()">
                                         📥 Export
@@ -860,8 +774,8 @@ const SettingsView = {
                                 
                                 <div class="setting-item">
                                     <div class="setting-info">
-                                        <span class="setting-label">Import Data</span>
-                                        <span class="setting-desc">Restore from a previous backup</span>
+                                        <span class="setting-label">Restore a backup</span>
+                                        <span class="setting-desc">Add an account from a backup file to this device</span>
                                     </div>
                                     <button class="btn btn-secondary btn-small" onclick="SettingsView.triggerImport()">
                                         📤 Import
@@ -880,8 +794,8 @@ const SettingsView = {
                                 
                                 <div class="setting-item danger">
                                     <div class="setting-info">
-                                        <span class="setting-label">Clear All Data</span>
-                                        <span class="setting-desc">Delete all saved progress and settings</span>
+                                        <span class="setting-label">Reset my progress</span>
+                                        <span class="setting-desc">Start again from zero (your account is kept)</span>
                                     </div>
                                     <button class="btn btn-danger btn-small" onclick="SettingsView.clearAllData()">
                                         🗑️ Clear

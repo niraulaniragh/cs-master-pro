@@ -82,6 +82,7 @@ const PlaygroundView = {
                     </div>
                     <div class="code-editor-container">
                         <div class="line-numbers" id="line-numbers">1</div>
+                        <div class="editor-wrapper">
                         <textarea id="code-editor" spellcheck="false"
                             oninput="PlaygroundView.updateLineNumbers()"
                             onkeydown="PlaygroundView.handleTab(event)"
@@ -93,6 +94,7 @@ print("Hello, World!")
 
 for i in range(1, 6):
     print(f"Count: {i}")</textarea>
+                        </div>
                     </div>
                 </div>
                 

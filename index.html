@@ -64,7 +64,7 @@
     <script>
         // Generate version from current deploy time (this file's last modified)
         // When you push to GitHub, this timestamp changes automatically
-        window.APP_VERSION = '20261212213131';
+        window.APP_VERSION = '20261213120635';
         
         // Helper to add version to URLs
         window.versioned = function(url) {
@@ -73,11 +73,11 @@
     </script>
 
     <!-- Our Styles -->
-    <link rel="stylesheet" href="styles/main.css?v=20261212213131">
-    <link rel="stylesheet" href="styles/games.css?v=20261212213131">
-    <link rel="stylesheet" href="styles/enhancements.css?v=20261212213131">
-    <link rel="stylesheet" href="styles/theme.css?v=20261212213131">
-    <link rel="stylesheet" href="styles/arcade.css?v=20261212213131">
+    <link rel="stylesheet" href="styles/main.css?v=20261213120635">
+    <link rel="stylesheet" href="styles/games.css?v=20261213120635">
+    <link rel="stylesheet" href="styles/enhancements.css?v=20261213120635">
+    <link rel="stylesheet" href="styles/theme.css?v=20261213120635">
+    <link rel="stylesheet" href="styles/arcade.css?v=20261213120635">
 </head>
 <body>
     <!-- Loading Screen -->
@@ -209,10 +209,9 @@
     <!-- Cookie Consent Banner -->
     <div id="cookie-consent" class="cookie-consent" style="display: none;">
         <div class="cookie-consent-content">
-            <p>🍪 We use browser storage to save your progress and preferences. By continuing to use this site, you agree to our <a href="cookies.html">Cookie Policy</a>.</p>
+            <p>🍪 This site saves your account and progress in this browser so you can pick up where you left off. No ads, no tracking. <a href="cookies.html">Cookie policy</a></p>
             <div class="cookie-consent-buttons">
-                <button class="btn btn-small btn-secondary" onclick="CookieConsent.decline()">Decline</button>
-                <button class="btn btn-small btn-primary" onclick="CookieConsent.accept()">Accept</button>
+                <button class="btn btn-small btn-primary" onclick="CookieConsent.accept()">Got it</button>
             </div>
         </div>
     </div>
@@ -230,73 +229,77 @@
 
     <!-- Scripts - Auto-versioned with deployment timestamp -->
     <!-- Data files -->
-    <script src="js/data/topics.js?v=20261212213131"></script>
-    <script src="js/data/questions.js?v=20261212213131"></script>
-    <script src="js/data/notes.js?v=20261212213131"></script>
+    <!-- Must load first: keeps each account's saved data separate -->
+    <script src="js/core/UserStorage.js?v=20261213120635"></script>
+    <script src="js/data/topics.js?v=20261213120635"></script>
+    <script src="js/data/questions.js?v=20261213120635"></script>
+    <script src="js/data/notes.js?v=20261213120635"></script>
+    <script src="js/data/notes-4cp0.js?v=20261213120635"></script>
     
     <!-- Utilities -->
-    <script src="js/utils/helpers.js?v=20261212213131"></script>
-    <script src="js/utils/storage.js?v=20261212213131"></script>
+    <script src="js/utils/helpers.js?v=20261213120635"></script>
+    <script src="js/utils/storage.js?v=20261213120635"></script>
     
     <!-- Components -->
-    <script src="js/components/Toast.js?v=20261212213131"></script>
-    <script src="js/components/Modal.js?v=20261212213131"></script>
-    <script src="js/components/AuthModal.js?v=20261212213131"></script>
-    <script src="js/components/SoundEffects.js?v=20261212213131"></script>
-    <script src="js/components/DailyChallenge.js?v=20261212213131"></script>
-    <script src="js/components/StudyTimer.js?v=20261212213131"></script>
-    <script src="js/components/Leaderboard.js?v=20261212213131"></script>
-    <script src="js/components/SearchNotes.js?v=20261212213131"></script>
-    <script src="js/components/KeyboardShortcuts.js?v=20261212213131"></script>
-    <script src="js/components/BookmarkSystem.js?v=20261212213131"></script>
-    <script src="js/components/PWAUtils.js?v=20261212213131"></script>
+    <script src="js/components/Toast.js?v=20261213120635"></script>
+    <script src="js/components/Modal.js?v=20261213120635"></script>
+    <script src="js/components/AuthModal.js?v=20261213120635"></script>
+    <script src="js/components/SoundEffects.js?v=20261213120635"></script>
+    <script src="js/components/DailyChallenge.js?v=20261213120635"></script>
+    <script src="js/components/StudyTimer.js?v=20261213120635"></script>
+    <script src="js/components/Leaderboard.js?v=20261213120635"></script>
+    <script src="js/components/SearchNotes.js?v=20261213120635"></script>
+    <script src="js/components/KeyboardShortcuts.js?v=20261213120635"></script>
+    <script src="js/components/BookmarkSystem.js?v=20261213120635"></script>
+    <script src="js/components/PWAUtils.js?v=20261213120635"></script>
     
     <!-- Views -->
-    <script src="js/views/LandingView.js?v=20261212213131"></script>
-    <script src="js/views/HomeView.js?v=20261212213131"></script>
-    <script src="js/views/LearnView.js?v=20261212213131"></script>
-    <script src="js/views/PracticeView.js?v=20261212213131"></script>
-    <script src="js/views/ToolsView.js?v=20261212213131"></script>
-    <script src="js/views/PlaygroundView.js?v=20261212213131"></script>
-    <script src="js/views/GamesView.js?v=20261212213131"></script>
-    <script src="js/views/TeacherView.js?v=20261212213131"></script>
-    <script src="js/views/AssignmentView.js?v=20261212213131"></script>
-    <script src="js/views/AnalyticsView.js?v=20261212213131"></script>
-    <script src="js/views/PastPaperView.js?v=20261212213131"></script>
-    <script src="js/views/ProfileView.js?v=20261212213131"></script>
-    <script src="js/views/SettingsView.js?v=20261212213131"></script>
+    <script src="js/views/LandingView.js?v=20261213120635"></script>
+    <script src="js/views/HomeView.js?v=20261213120635"></script>
+    <script src="js/views/LearnView.js?v=20261213120635"></script>
+    <script src="js/views/PracticeView.js?v=20261213120635"></script>
+    <script src="js/views/ToolsView.js?v=20261213120635"></script>
+    <script src="js/views/PlaygroundView.js?v=20261213120635"></script>
+    <script src="js/views/GamesView.js?v=20261213120635"></script>
+    <script src="js/views/TeacherView.js?v=20261213120635"></script>
+    <script src="js/views/AssignmentView.js?v=20261213120635"></script>
+    <script src="js/views/AnalyticsView.js?v=20261213120635"></script>
+    <script src="js/views/PastPaperView.js?v=20261213120635"></script>
+    <script src="js/views/ProfileView.js?v=20261213120635"></script>
+    <script src="js/views/SettingsView.js?v=20261213120635"></script>
     
     <!-- Games -->
-    <script src="js/games/SpeedRun.js?v=20261212213131"></script>
-    <script src="js/games/BattleMode.js?v=20261212213131"></script>
-    <script src="js/games/MemoryMatch.js?v=20261212213131"></script>
-    <script src="js/games/TypeRacer.js?v=20261212213131"></script>
-    <script src="js/games/Millionaire.js?v=20261212213131"></script>
-    <script src="js/games/FillCode.js?v=20261212213131"></script>
-    <script src="js/games/BossBattle.js?v=20261212213131"></script>
-    <script src="js/games/CarRace.js?v=20261212213131"></script>
-    <script src="js/games/CryptoHack.js?v=20261212213131"></script>
-    <script src="js/games/TowerDefense.js?v=20261212213131"></script>
-    <script src="js/games/Factory.js?v=20261212213131"></script>
-    <script src="js/games/GoldQuest.js?v=20261212213131"></script>
-    <script src="js/games/ArcadeKit.js?v=20261212213131"></script>
-    <script src="js/games/PacketRunner.js?v=20261212213131"></script>
-    <script src="js/games/ByteSnake.js?v=20261212213131"></script>
-    <script src="js/games/BugBlaster.js?v=20261212213131"></script>
-    <script src="js/components/GameExit.js?v=20261212213131"></script>
+    <script src="js/games/SpeedRun.js?v=20261213120635"></script>
+    <script src="js/games/BattleMode.js?v=20261213120635"></script>
+    <script src="js/games/MemoryMatch.js?v=20261213120635"></script>
+    <script src="js/games/TypeRacer.js?v=20261213120635"></script>
+    <script src="js/games/Millionaire.js?v=20261213120635"></script>
+    <script src="js/games/FillCode.js?v=20261213120635"></script>
+    <script src="js/games/BossBattle.js?v=20261213120635"></script>
+    <script src="js/games/CarRace.js?v=20261213120635"></script>
+    <script src="js/games/CryptoHack.js?v=20261213120635"></script>
+    <script src="js/games/TowerDefense.js?v=20261213120635"></script>
+    <script src="js/games/Factory.js?v=20261213120635"></script>
+    <script src="js/games/GoldQuest.js?v=20261213120635"></script>
+    <script src="js/games/ArcadeKit.js?v=20261213120635"></script>
+    <script src="js/games/PacketRunner.js?v=20261213120635"></script>
+    <script src="js/games/ByteSnake.js?v=20261213120635"></script>
+    <script src="js/games/BugBlaster.js?v=20261213120635"></script>
+    <script src="js/components/GameExit.js?v=20261213120635"></script>
     
     <!-- Core (must be last) -->
-    <script src="js/core/EventBus.js?v=20261212213131"></script>
-    <script src="js/core/Classroom.js?v=20261212213131"></script>
-    <script src="js/core/Assignment.js?v=20261212213131"></script>
-    <script src="js/core/Auth.js?v=20261212213131"></script>
-    <script src="js/core/State.js?v=20261212213131"></script>
-    <script src="js/core/StreakSystem.js?v=20261212213131"></script>
-    <script src="js/core/SRSSystem.js?v=20261212213131"></script>
-    <script src="js/core/GuestLimiter.js?v=20261212213131"></script>
-    <script src="js/core/Router.js?v=20261212213131"></script>
-    <script src="js/core/DemoMode.js?v=20261212213131"></script>
-    <script src="js/core/App.js?v=20261212213131"></script>
+    <script src="js/core/EventBus.js?v=20261213120635"></script>
+    <script src="js/core/Classroom.js?v=20261213120635"></script>
+    <script src="js/core/Assignment.js?v=20261213120635"></script>
+    <script src="js/core/Auth.js?v=20261213120635"></script>
+    <script src="js/core/AccountTransfer.js?v=20261213120635"></script>
+    <script src="js/core/State.js?v=20261213120635"></script>
+    <script src="js/core/StreakSystem.js?v=20261213120635"></script>
+    <script src="js/core/SRSSystem.js?v=20261213120635"></script>
+    <script src="js/core/GuestLimiter.js?v=20261213120635"></script>
+    <script src="js/core/Router.js?v=20261213120635"></script>
+    <script src="js/core/DemoMode.js?v=20261213120635"></script>
+    <script src="js/core/App.js?v=20261213120635"></script>
     
     <!-- PWA functionality has been removed -->
     
@@ -324,19 +327,11 @@
                 this.hideBanner();
             },
             
+            // The site only stores what it needs to work (your account and progress),
+            // so there is nothing optional to turn off. "Decline" used to delete
+            // streaks, review history, bookmarks and teachers' classrooms.
             decline: function() {
-                localStorage.setItem(this.CONSENT_KEY, JSON.stringify({
-                    accepted: false,
-                    timestamp: new Date().toISOString()
-                }));
-                this.hideBanner();
-                // Clear non-essential storage
-                const essentialKeys = ['csmaster_session', 'csmaster_users', 'csmaster_cookie_consent'];
-                Object.keys(localStorage).forEach(key => {
-                    if (key.startsWith('csmaster_') && !essentialKeys.includes(key)) {
-                        localStorage.removeItem(key);
-                    }
-                });
+                this.accept();
             },
             
             hideBanner: function() {

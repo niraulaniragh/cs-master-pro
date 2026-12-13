@@ -1,6 +1,6 @@
 /**
  * DemoMode.js - Pre-populated demo data for presentations
- * Activates with ?demo=true URL parameter or localStorage flag
+ * Starts with the ?demo=true URL parameter and stays on while the demo account is signed in
  * Shows demo badge and provides quick reset functionality
  */
 
@@ -13,9 +13,16 @@ const DemoMode = {
     // Check if demo mode should be active
     isActive: () => {
         const urlParams = new URLSearchParams(window.location.search);
-        const urlDemo = urlParams.get('demo') === 'true';
-        const storageDemo = localStorage.getItem('csmaster_demo_mode') === 'true';
-        return urlDemo || storageDemo;
+        if (urlParams.get('demo') === 'true') return true;
+        // Stay in demo mode (badge, Exit button, no welcome questions) while the
+        // demo account is the one signed in, even once ?demo=true is gone from
+        // the address. Logging out ends it, so nobody is pulled back into the demo.
+        try {
+            const session = JSON.parse(localStorage.getItem('csmaster_session') || 'null');
+            return !!session && session.email === DemoMode.DEMO_EMAIL;
+        } catch (e) {
+            return false;
+        }
     },
     
     // Initialize demo mode on page load
@@ -191,36 +198,42 @@ const DemoMode = {
         document.body.appendChild(overlay);
     },
     
+    // Remove only the demo account and its data. This used to delete every
+    // account, classroom, leaderboard and review history on the device.
+    removeDemoData: () => {
+        try {
+            const users = JSON.parse(localStorage.getItem('csmaster_users') || '{}');
+            const demo = users[DemoMode.DEMO_EMAIL];
+            if (demo) {
+                delete users[DemoMode.DEMO_EMAIL];
+                localStorage.setItem('csmaster_users', JSON.stringify(users));
+            }
+            if (typeof UserStorage !== 'undefined') {
+                UserStorage.removeAllFor(DemoMode.DEMO_EMAIL, demo ? demo.username : DemoMode.DEMO_USERNAME);
+            }
+            const session = JSON.parse(localStorage.getItem('csmaster_session') || 'null');
+            if (!session || session.email === DemoMode.DEMO_EMAIL) {
+                localStorage.removeItem('csmaster_session');
+                // The saved copy of the demo's progress shouldn't greet the next visitor
+                localStorage.removeItem('csmaster_user');
+                localStorage.removeItem('cs_user');
+            }
+        } catch (error) {
+            console.warn('DemoMode: could not remove demo data', error);
+        }
+        localStorage.removeItem('csmaster_demo_mode');
+    },
+
     // Reset demo to fresh state
     resetDemo: () => {
-        // Clear demo-specific data
-        const keysToRemove = [
-            'csmaster_users', 'csmaster_session', 'csmaster_streaks',
-            'csmaster_leaderboard', 'csmaster_speedrun_leaderboard',
-            'csmaster_millionaire_leaderboard', 'csmaster_bossbattle_stats',
-            'csmaster_daily_challenge', 'csmaster_classrooms', 'cs_user',
-            'csmaster_srs'
-        ];
-        keysToRemove.forEach(key => localStorage.removeItem(key));
-        
+        DemoMode.removeDemoData();
         // Redirect to demo-accounts page
         window.location.href = 'demo-accounts.html';
     },
     
     // Exit demo mode
     exitDemo: () => {
-        localStorage.removeItem('csmaster_demo_mode');
-        
-        // Clear demo data
-        const keysToRemove = [
-            'csmaster_users', 'csmaster_session', 'csmaster_streaks',
-            'csmaster_leaderboard', 'csmaster_speedrun_leaderboard',
-            'csmaster_millionaire_leaderboard', 'csmaster_bossbattle_stats',
-            'csmaster_daily_challenge', 'csmaster_classrooms', 'cs_user',
-            'csmaster_srs'
-        ];
-        keysToRemove.forEach(key => localStorage.removeItem(key));
-        
+        DemoMode.removeDemoData();
         // Redirect to landing page
         window.location.href = 'index.html';
     },

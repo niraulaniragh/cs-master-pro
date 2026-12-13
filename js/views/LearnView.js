@@ -6,6 +6,7 @@
 const LearnView = {
     currentTopic: 'problem-solving',
     currentSubtopic: null,
+    pendingSubtopic: null,
 
     render: () => {
         try {
@@ -29,7 +30,7 @@ const LearnView = {
                                      onclick="LearnView.selectTopic('${topic.id}')">
                                     <span class="topic-icon">${topic.icon || '📚'}</span>
                                     <span class="topic-name">${topic.name || 'Unnamed'}</span>
-                                    <span class="topic-count">${Array.isArray(topic.subtopics) ? topic.subtopics.length : 0}</span>
+                                    <span class="topic-count">${(typeof NOTES !== 'undefined' && NOTES[topic.id]) ? Object.keys(NOTES[topic.id]).length : (Array.isArray(topic.subtopics) ? topic.subtopics.length : 0)}</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -60,9 +61,13 @@ const LearnView = {
         }
     },
 
-    init: () => {
+    init: (params = {}) => {
         console.log('📚 Learn view initialized');
         try {
+            // Search results (and links) can ask for a topic and a section:
+            // Router.navigate('learn', { topic, subtopic })
+            if (params && params.topic) LearnView.currentTopic = params.topic;
+            if (params && params.subtopic) LearnView.pendingSubtopic = params.subtopic;
             if (LearnView.currentTopic) {
                 LearnView.selectTopic(LearnView.currentTopic);
             }
@@ -132,16 +137,18 @@ const LearnView = {
                     </div>
                     <div class="subtopic-tabs">
                         ${subtopics.map((sub, i) => `
-                            <button class="subtopic-tab ${i === 0 ? 'active' : ''}" 
-                                    onclick="LearnView.selectSubtopic('${sub}')">${sub}</button>
+                            <button class="subtopic-tab ${i === 0 ? 'active' : ''}" data-sub="${sub.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"
+                                    onclick="LearnView.selectSubtopic(this.dataset.sub)">${sub.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</button>
                         `).join('')}
                     </div>
                 `;
             }
 
-            // Show first subtopic or placeholder
+            // Show the requested section (from a search result), else the first one
             if (subtopics.length > 0) {
-                LearnView.selectSubtopic(subtopics[0]);
+                const wanted = LearnView.pendingSubtopic;
+                LearnView.pendingSubtopic = null;
+                LearnView.selectSubtopic(subtopics.includes(wanted) ? wanted : subtopics[0]);
             } else {
                 const notesContainer = document.getElementById('notes-container');
                 if (notesContainer) {
@@ -172,7 +179,7 @@ const LearnView = {
 
             // Update active tab
             document.querySelectorAll('.subtopic-tab').forEach(tab => {
-                tab.classList.toggle('active', tab.textContent === subtopic);
+                tab.classList.toggle('active', (tab.dataset.sub || tab.textContent.trim()) === subtopic);
             });
 
             // Get notes and container
@@ -189,9 +196,14 @@ const LearnView = {
                         <div class="notes-breadcrumb">
                             <span style="color: ${topic?.color || '#6b46c1'}">${topic?.icon || '📚'} ${topic?.name || 'Topic'}</span>
                             <span class="breadcrumb-sep">›</span>
-                            <span>${subtopic}</span>
+                            <span>${String(subtopic).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
                         </div>
                         ${notes.content}
+                        ${Array.isArray(notes.keyPoints) && notes.keyPoints.length ? `
+                            <div class="key-points-box">
+                                <h3>Key points to remember</h3>
+                                <ul>${notes.keyPoints.map(point => `<li>${point}</li>`).join('')}</ul>
+                            </div>` : ''}
                     </article>
                     <div class="notes-actions">
                         <button class="btn btn-secondary" onclick="LearnView.prevSubtopic()">

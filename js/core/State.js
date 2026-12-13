@@ -177,6 +177,22 @@ const AppState = (() => {
         }
     };
 
+    // Saves wait half a second so quick changes are written once. If the tab is
+    // closed or hidden in that half second, save straight away instead, so the
+    // last answer or setting change is not lost.
+    const flushPendingSave = () => {
+        if (!saveTimer) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        saveUserProgressImmediate();
+    };
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+        window.addEventListener('pagehide', flushPendingSave);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushPendingSave();
+        });
+    }
+
     /**
      * Update state (merge objects)
      */
@@ -628,10 +644,16 @@ const AppState = (() => {
             
             state.user = getDefaultState().user;
             
-            if (typeof Storage !== 'undefined' && Storage !== null && typeof Storage.clear === 'function') {
-                Storage.clear();
-            } else if (typeof localStorage !== 'undefined') {
+            // Only forget the in-memory copy of the current student's progress.
+            // This used to call Storage.clear(), which deleted every account on
+            // the device whenever anyone logged out.
+            try {
+                if (typeof Storage !== 'undefined' && Storage !== null && typeof Storage.remove === 'function') {
+                    Storage.remove('user');
+                }
                 localStorage.removeItem('cs_user');
+            } catch (e) {
+                console.warn('Could not clear the saved state copy:', e);
             }
             
             updateNavStats();

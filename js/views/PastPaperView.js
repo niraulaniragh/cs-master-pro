@@ -328,7 +328,7 @@ const PastPaperView = {
                             <span class="pp-paper-type-icon">📖</span>
                             <div class="pp-paper-type-info">
                                 <h3>Paper 1 - Principles of Computer Science</h3>
-                                <p>Written exam covering all theory topics • 1hr 30min • 50% of IGCSE</p>
+                                <p>Written exam on all six topics • 2 hours • 50% of the qualification</p>
                             </div>
                         </div>
                         <div class="pp-papers-list">
@@ -357,7 +357,7 @@ const PastPaperView = {
                             <span class="pp-paper-type-icon">💻</span>
                             <div class="pp-paper-type-info">
                                 <h3>Paper 2 - Application of Computational Thinking</h3>
-                                <p>Problem solving, algorithms & programming • 1hr 30min • 50% of IGCSE</p>
+                                <p>On-screen practical: problem solving and programming in Python, C# or Java • 3 hours • 50%</p>
                             </div>
                         </div>
                         <div class="pp-papers-list">

@@ -422,29 +422,12 @@ const SearchNotes = {
 
             SearchNotes.close();
 
-            // Navigate to learn page
+            // Open the Learn page straight on the matching topic and section.
+            // (It used to pick them on timers, which ran before the page had
+            // finished drawing, so the first section opened instead.)
             if (typeof Router !== 'undefined' && Router.navigate) {
-                Router.navigate('learn');
+                Router.navigate('learn', { topic: result.topicId, subtopic: result.subtopic || null });
             }
-
-            // Select topic and subtopic after navigation
-            setTimeout(() => {
-                try {
-                    if (typeof LearnView !== 'undefined') {
-                        if (LearnView.selectTopic) {
-                            LearnView.selectTopic(result.topicId);
-                        }
-
-                        setTimeout(() => {
-                            if (LearnView.selectSubtopic && result.subtopic) {
-                                LearnView.selectSubtopic(result.subtopic);
-                            }
-                        }, 100);
-                    }
-                } catch (e) {
-                    console.warn('SearchNotes: Error navigating to result', e);
-                }
-            }, 100);
 
         } catch (error) {
             console.error('SearchNotes: Error going to result', error);

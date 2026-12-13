@@ -751,3 +751,287 @@ input:focus, select:focus, textarea:focus {
 /* Settings: drop-downs shouldn't squeeze their label into a narrow column */
 .setting-item .setting-info { flex: 1 1 auto; min-width: 0; }
 .setting-item .setting-select { flex: 0 0 auto; width: auto; min-width: 170px; max-width: 46%; }
+
+/* Login window: password reset, account import and notices */
+.auth-forgot-link { display: inline-block; margin-top: 8px; font-size: 0.85rem; color: var(--primary-light); text-decoration: none; }
+.auth-forgot-link:hover, .auth-import-link:hover { text-decoration: underline; }
+.auth-device-note { margin-top: 6px; font-size: 0.82rem; color: var(--text-secondary); }
+.auth-import-link { color: var(--primary-light); font-weight: 600; }
+.auth-error.is-notice {
+    background: rgba(var(--success-rgb), 0.1) !important;
+    border-color: rgba(var(--success-rgb), 0.35) !important;
+    color: var(--success-light) !important;
+}
+
+/* Notes: key points summary and specification references */
+.notes-content .key-points-box {
+    margin-top: 28px;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.12), rgba(var(--accent-rgb), 0.06));
+    border: 1px solid rgba(var(--primary-rgb), 0.3);
+}
+.notes-content .key-points-box h3 { margin: 0 0 10px; font-size: 1.05rem; color: var(--primary-light); }
+.notes-content .key-points-box ul { margin: 0; padding-left: 20px; }
+.notes-content .key-points-box li { margin: 6px 0; line-height: 1.55; }
+.notes-content .spec-ref {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--primary-light);
+    background: rgba(var(--primary-rgb), 0.12);
+    border: 1px solid rgba(var(--primary-rgb), 0.28);
+}
+.notes-content .extra-note {
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: var(--text-primary);
+}
+
+/* ---------- 9. Variables the older stylesheets use but never defined ----------
+   Settings rows, past-paper cards, the trace-table and cipher tools and the
+   classroom pages read these. Without them those boxes had no background or
+   border at all. */
+:root {
+    --bg-tertiary: #131a30;
+    --border-primary: var(--border-light);
+    --border-color: var(--border);
+    --card-bg: var(--bg-card);
+    --text: var(--text-primary);
+}
+
+/* ---------- 10. Light theme (Settings > Appearance > Dark Mode off) ----------
+   The switch has always added .light-mode, but nothing styled it. */
+html.light-mode {
+    color-scheme: light;
+    --bg-primary: #f3f5fb;
+    --bg-secondary: #eaeef7;
+    --bg-card: #ffffff;
+    --bg-elevated: #f5f7fc;
+    --bg-hover: #e8ecf8;
+    --bg-input: #ffffff;
+    --bg-tertiary: #f0f3fa;
+
+    --primary: #4f46e5;
+    --primary-light: #4f46e5;
+    --primary-dark: #4338ca;
+    --primary-rgb: 79, 70, 229;
+    --accent: #0891b2;
+    --accent-light: #0e7490;
+    --accent-rgb: 8, 145, 178;
+    --violet: #7c3aed;
+    --cyan: #0891b2;
+    --blue: #2563eb;
+
+    --success: #059669;
+    --success-light: #047857;
+    --success-dark: #065f46;
+    --success-rgb: 5, 150, 105;
+    --green: #059669;
+    --error: #dc2626;
+    --error-light: #b91c1c;
+    --error-dark: #991b1b;
+    --error-rgb: 220, 38, 38;
+    --red: #dc2626;
+    --warning: #b45309;
+    --yellow: #d97706;
+    --orange: #ea580c;
+    --info: #0891b2;
+
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #526079;
+    --text-dim: #687591;
+
+    --border: #e0e5ef;
+    --border-light: #d3dae7;
+    --border-focus: #4f46e5;
+    --hairline: rgba(15, 23, 42, 0.09);
+    --hairline-strong: rgba(15, 23, 42, 0.16);
+
+    --grad-text: linear-gradient(92deg, #1e1b4b 0%, #4338ca 42%, #6d28d9 66%, #0e7490 100%);
+    --grad-surface: linear-gradient(180deg, #ffffff, #fafbfe);
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 10px 26px -14px rgba(15, 23, 42, 0.22);
+    --shadow-lg: 0 26px 50px -22px rgba(15, 23, 42, 0.28);
+    --shadow-glow: 0 0 0 1px rgba(79, 70, 229, 0.18), 0 14px 34px -16px rgba(79, 70, 229, 0.4);
+    --shadow-brand: 0 12px 26px -14px rgba(79, 70, 229, 0.7);
+}
+
+html.light-mode body::before {
+    background:
+        radial-gradient(60rem 34rem at 8% -6%, rgba(99, 102, 241, 0.10), transparent 62%),
+        radial-gradient(44rem 28rem at 96% 2%, rgba(34, 211, 238, 0.08), transparent 60%),
+        radial-gradient(56rem 38rem at 55% 118%, rgba(168, 85, 247, 0.07), transparent 62%),
+        radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px) 0 0 / 26px 26px !important;
+}
+html.light-mode ::selection { background: rgba(79, 70, 229, 0.18); color: inherit; }
+html.light-mode * { scrollbar-color: #c3cad9 transparent; }
+html.light-mode ::-webkit-scrollbar-thumb { background: #c9d0de; }
+html.light-mode ::-webkit-scrollbar-thumb:hover { background: #aeb7c9; }
+
+/* Header */
+html.light-mode #main-nav {
+    background: rgba(255, 255, 255, 0.84) !important;
+    box-shadow: 0 10px 30px -22px rgba(15, 23, 42, 0.35);
+}
+html.light-mode #main-nav .brand-logo polygon { fill: #eef0fb; }
+html.light-mode #main-nav .nav-link:hover { background: rgba(79, 70, 229, 0.07); }
+html.light-mode #main-nav .nav-stats .stat-item,
+html.light-mode #main-nav .sound-toggle,
+html.light-mode .user-menu-btn { background: rgba(15, 23, 42, 0.035) !important; }
+
+/* Shared pieces */
+html.light-mode .landing-btn.secondary { background: #ffffff !important; }
+html.light-mode .landing-btn.secondary:hover { background: #f1f3fb !important; }
+html.light-mode .hero-new .hero-tag { background: rgba(15, 23, 42, 0.04) !important; }
+html.light-mode .mode-tabs,
+html.light-mode .practice-tabs { background: rgba(15, 23, 42, 0.03); }
+html.light-mode .toast { background: rgba(255, 255, 255, 0.96) !important; color: var(--text-primary) !important; }
+html.light-mode #cookie-consent { background: rgba(255, 255, 255, 0.95) !important; color: var(--text-secondary); }
+html.light-mode .profile-hero [class*="hero-stat"] { background: rgba(255, 255, 255, 0.16); }
+
+/* Landing page */
+html.light-mode .lp-eyebrow b,
+html.light-mode .lp-guest:hover { color: var(--text-primary); }
+html.light-mode .lp-chip { background: rgba(255, 255, 255, 0.96); box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.35); }
+html.light-mode .lp-stats { background: #ffffff; }
+html.light-mode .lp-step { background: #ffffff; border-color: rgba(79, 70, 229, 0.25); }
+html.light-mode .lp-topic { background: #ffffff; }
+
+/* Games hub: the cover art stays dark on purpose, like a picture */
+html.light-mode .gc-tags span { background: rgba(15, 23, 42, 0.04); }
+html.light-mode .games-view .gc .game-play-btn { background: rgba(15, 23, 42, 0.05) !important; }
+
+/* Notes */
+html.light-mode .notes-content .extra-note { background: #fffbeb; border-color: #fcd34d; }
+
+/* ---------- 11. High contrast (Settings > Accessibility) ----------
+   The old rule lost to the palette above, so it did nothing. */
+html.high-contrast {
+    --text-primary: #ffffff;
+    --text-secondary: #f1f3fa;
+    --text-muted: #dde2f0;
+    --text-dim: #c9cfe0;
+    --border: #6b7699;
+    --border-light: #8792b5;
+    --hairline: rgba(255, 255, 255, 0.35);
+    --hairline-strong: rgba(255, 255, 255, 0.55);
+    --primary-light: #c7d2fe;
+}
+html.high-contrast.light-mode {
+    --text-primary: #000000;
+    --text-secondary: #111827;
+    --text-muted: #1f2937;
+    --text-dim: #374151;
+    --border: #6b7280;
+    --border-light: #4b5563;
+    --hairline: rgba(0, 0, 0, 0.45);
+    --hairline-strong: rgba(0, 0, 0, 0.65);
+    --primary: #3730a3;
+    --primary-light: #3730a3;
+}
+html.high-contrast a:not([class]) { text-decoration: underline; }
+
+/* ---------- 12. Dyslexia-friendly font: keep icons and code readable ---------- */
+html.dyslexia-font :is(.fa, .fas, .far, .fa-solid, .fa-regular) { font-family: "Font Awesome 6 Free" !important; }
+html.dyslexia-font :is(.fab, .fa-brands) { font-family: "Font Awesome 6 Brands" !important; }
+html.dyslexia-font :is(pre, code, kbd, pre *, code *) { font-family: var(--font-mono) !important; }
+html.dyslexia-font body { letter-spacing: 0.02em; word-spacing: 0.08em; line-height: 1.7; }
+
+/* ---------- 13. Light theme: banners and labels ----------
+   (main.css now applies its "force light text" rules to the dark theme only.) */
+/* Home welcome banner: light in light mode */
+html.light-mode .hero-new {
+    background:
+        radial-gradient(40rem 18rem at 100% 0%, rgba(124, 58, 237, 0.12), transparent 60%),
+        radial-gradient(30rem 16rem at 0% 100%, rgba(34, 211, 238, 0.10), transparent 60%),
+        linear-gradient(135deg, #ffffff, #f3f4ff) !important;
+    box-shadow: 0 24px 60px -36px rgba(79, 70, 229, 0.4);
+}
+html.light-mode .hero-new .hero-tag.accent { background: rgba(79, 70, 229, 0.08) !important; border-color: rgba(79, 70, 229, 0.3) !important; }
+
+/* Profile banner keeps its deep colours, so its text stays white */
+html.light-mode .profile-hero { color: #ffffff; }
+html.light-mode .profile-hero :is(h1, h2, h3, p, .profile-username, .profile-meta, .profile-meta span) { color: #ffffff; }
+html.light-mode .profile-hero .profile-meta { opacity: 0.85; }
+
+/* Streak milestone */
+html.light-mode .next-milestone { background: #fffbeb; border-color: #fde68a; }
+html.light-mode .milestone-text { color: #92400e; }
+
+/* Coloured labels need deeper shades on white */
+html.light-mode .challenge-diff.easy,
+html.light-mode .challenge-difficulty.Easy { color: #047857; }
+html.light-mode .challenge-diff.medium,
+html.light-mode .challenge-difficulty.Medium { color: #b45309; }
+html.light-mode .challenge-diff.hard,
+html.light-mode .challenge-difficulty.Hard { color: #b91c1c; }
+
+/* Leaderboard medals: dark numbers on light metal read better than white (both themes) */
+.lb-rank.gold { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #422006; }
+.lb-rank.silver { background: linear-gradient(135deg, #f1f5f9, #94a3b8); color: #1e293b; }
+.lb-rank.bronze { background: linear-gradient(135deg, #fed7aa, #ea580c); color: #431407; }
+
+/* ---------- 14. Small contrast fixes (both themes) ---------- */
+.demo-mode-badge .demo-badge-text { color: #1c1917; }
+#main-nav .nav-link.active span,
+.settings-nav-item.active :is(.nav-text, .nav-icon) { color: inherit; }
+/* Rank card: white text needs a deeper blue than the pale theme colours */
+.stats-overview .stat-card.primary,
+.stats-overview .stat-card.primary .stat-icon-wrap { background: linear-gradient(135deg, #4f46e5, #0e7490); }
+.stats-overview .stat-card.primary .stat-icon-wrap { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.stats-overview .stat-card.primary .stat-icon-inner { color: #ffffff; }
+
+/* Code boxes stay dark in light mode (easier to read code), so their text must stay light.
+   main.css colours all code with the theme colour using !important. */
+html.light-mode pre,
+html.light-mode pre code { color: #e2e8f0 !important; }
+
+/* Login box close button: it had no styling, so it showed as a tiny × in the corner */
+.auth-modal { position: relative; }
+.auth-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.auth-modal-close:hover { background: var(--bg-hover); color: var(--text-primary); }
+:where(html:not(.light-mode)) .auth-modal-close { color: var(--text-muted) !important; }
+:where(html:not(.light-mode)) .auth-modal-close:hover { color: var(--text-primary) !important; }
+
+/* Quiz topic label: white on the brand colour (it was grey on indigo) */
+.question-topic { color: #ffffff !important; }
+
+/* Settings in light mode: white rows on the panel, instead of grey rows with a white strip behind the title */
+html.light-mode .settings-section { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+html.light-mode .settings-section .setting-item { background: #ffffff; border: 1px solid var(--border); }
+
+/* Show code exactly as typed. The code font joins pairs such as != and <= into
+   single symbols (≠, ≤), which students could copy into their own code. */
+code, pre, kbd, samp, textarea#code-editor, #challenge-editor, .code-input, [class*="code-editor"] {
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+}

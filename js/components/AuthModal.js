@@ -64,7 +64,7 @@ const AuthModal = {
         if (!password) {
             return { isValid: false, message: 'Password is required' };
         }
-        if (password.length < 8) {
+        if (isSignup && password.length < 8) {
             return { isValid: false, message: 'Password must be at least 8 characters long' };
         }
         if (password.length > 128) {
@@ -97,11 +97,12 @@ const AuthModal = {
         if (trimmed.length < 3) {
             return { isValid: false, message: 'Username must be at least 3 characters' };
         }
-        if (trimmed.length > 30) {
-            return { isValid: false, message: 'Username must be less than 30 characters' };
+        if (trimmed.length > 20) {
+            return { isValid: false, message: 'Usernames can be at most 20 characters' };
         }
-        if (!/^[a-zA-Z0-9_-]+$/.test(trimmed)) {
-            return { isValid: false, message: 'Username can only contain letters, numbers, underscores, and hyphens' };
+        if (!/^[a-zA-Z0-9_]+$/.test(trimmed)) {
+            const suggestion = trimmed.replace(/[\s.\-]+/g, '_').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20);
+            return { isValid: false, message: 'Use only letters, numbers and _ (no spaces or symbols).' + (suggestion.length >= 3 ? ` Try "${suggestion}".` : '') };
         }
         return { isValid: true, message: '' };
     },
@@ -168,7 +169,7 @@ const AuthModal = {
      * @param {string} mode - Mode: 'login' or 'signup'
      */
     switchMode: (mode) => {
-        if (mode !== 'login' && mode !== 'signup') {
+        if (mode !== 'login' && mode !== 'signup' && mode !== 'reset') {
             console.warn('AuthModal: Invalid mode', mode);
             return;
         }
@@ -208,7 +209,7 @@ const AuthModal = {
             const isLogin = AuthModal.mode === 'login';
             const isStudentSelected = AuthModal.selectedAccountType === 'student';
 
-            const modalHTML = `
+            const modalHTML = AuthModal.mode === 'reset' ? AuthModal.resetTemplate() : `
                 <div class="auth-modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
                     <div class="auth-modal">
                         <button class="auth-modal-close" aria-label="Close" type="button">&times;</button>
@@ -252,9 +253,9 @@ const AuthModal = {
                                 <div class="auth-field">
                                     <label for="auth-username">Username</label>
                                     <input type="text" id="auth-username" name="username" 
-                                           placeholder="Choose a username" required minlength="3" maxlength="30"
-                                           autocomplete="username" pattern="[a-zA-Z0-9_\\-]+">
-                                    <span class="field-hint">3-30 characters, letters, numbers, underscores</span>
+                                           placeholder="e.g. sam_lee" required minlength="3" maxlength="20"
+                                           autocomplete="username" pattern="[a-zA-Z0-9_]+" autocapitalize="off" spellcheck="false">
+                                    <span class="field-hint">3–20 characters: letters, numbers and _ (no spaces). You can log in with this or your email.</span>
                                 </div>
                             ` : ''}
                             
@@ -276,7 +277,7 @@ const AuthModal = {
                                         👁️
                                     </button>
                                 </div>
-                                ${!isLogin ? '<span class="field-hint">At least 8 characters with uppercase, lowercase, and number</span>' : ''}
+                                ${!isLogin ? '<span class="field-hint">At least 8 characters with uppercase, lowercase, and number</span>' : '<a href="#" class="auth-forgot-link">Forgot password?</a>'}
                             </div>
                             
                             ${!isLogin ? `
@@ -298,6 +299,7 @@ const AuthModal = {
                         <div class="auth-footer">
                             ${isLogin ? `
                                 <p>Don't have an account? <a href="#" class="auth-switch-link" data-mode="signup">Sign up</a></p>
+                                <p class="auth-device-note">On a new device? <a href="#" class="auth-import-link">Bring your account here</a> with your backup file.</p>
                             ` : `
                                 <p>Already have an account? <a href="#" class="auth-switch-link" data-mode="login">Log in</a></p>
                             `}
@@ -398,6 +400,21 @@ const AuthModal = {
                 form.addEventListener('submit', AuthModal.handleSubmit);
             }
 
+            const forgotLink = modal.querySelector('.auth-forgot-link');
+            if (forgotLink) {
+                forgotLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    AuthModal.switchMode('reset');
+                });
+            }
+            const importLink = modal.querySelector('.auth-import-link');
+            if (importLink) {
+                importLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    AuthModal.importAccount();
+                });
+            }
+
             // Real-time field validation
             AuthModal.attachFieldValidation();
 
@@ -432,10 +449,126 @@ const AuthModal = {
      * @param {string} message - Error message to display
      * @param {string} [fieldId] - Optional field ID to highlight
      */
+    /**
+     * Forgotten-password form (accounts are saved in this browser)
+     */
+    resetTemplate: () => `
+        <div class="auth-modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+            <div class="auth-modal">
+                <button class="auth-modal-close" aria-label="Close" type="button">&times;</button>
+                <div class="auth-header">
+                    <div class="auth-logo">🔑</div>
+                    <h2 id="auth-modal-title">Reset your password</h2>
+                    <p class="auth-subtitle">Your account is saved in this browser. Confirm its email and username, then choose a new password.</p>
+                </div>
+                <form class="auth-form" id="auth-form" novalidate>
+                    <div class="auth-field">
+                        <label for="auth-email">Account email</label>
+                        <input type="email" id="auth-email" name="email" required maxlength="254" autocomplete="email" placeholder="The email you signed up with">
+                    </div>
+                    <div class="auth-field">
+                        <label for="auth-reset-username">Username</label>
+                        <input type="text" id="auth-reset-username" name="username" required maxlength="30" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Your username">
+                    </div>
+                    <div class="auth-field">
+                        <label for="auth-password">New password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="auth-password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" placeholder="At least 8 characters, including a number">
+                            <button type="button" class="toggle-password" aria-label="Show or hide password">👁️</button>
+                        </div>
+                    </div>
+                    <div class="auth-field">
+                        <label for="auth-confirm-password">Confirm new password</label>
+                        <input type="password" id="auth-confirm-password" name="confirmPassword" required minlength="8" maxlength="128" autocomplete="new-password">
+                    </div>
+                    <div class="auth-error hidden" id="auth-error" role="alert" aria-live="assertive"></div>
+                    <button type="submit" class="auth-submit-btn">Set new password</button>
+                </form>
+                <div class="auth-footer">
+                    <p><a href="#" class="auth-switch-link" data-mode="login">← Back to log in</a></p>
+                </div>
+            </div>
+        </div>`,
+
+    handleReset: async (form, submitBtn) => {
+        const email = (form.email?.value || '').trim();
+        const username = (form.username?.value || '').trim();
+        const password = form.password?.value || '';
+        const confirmPassword = form.confirmPassword?.value || '';
+        if (!email || !username) {
+            AuthModal.showError('Enter the email and the username of your account.');
+            return;
+        }
+        if (password !== confirmPassword) {
+            AuthModal.showError('The two passwords are different. Please type them again.');
+            return;
+        }
+        AuthModal.setSubmitting(true, submitBtn);
+        const result = await Auth.resetPasswordOnDevice(email, username, password);
+        if (result && result.success) {
+            AuthModal.finishLogin(`Password changed. Welcome back, ${result.user.username}! 👋`);
+        } else {
+            AuthModal.showError(result && result.error ? result.error : "The password couldn't be reset.");
+        }
+    },
+
+    /**
+     * After logging in or signing up, reload so every part of the site loads this
+     * account's saved progress. Without it the page kept showing 0 XP and the next
+     * answer saved over the account's real progress.
+     */
+    finishLogin: (message) => {
+        try { sessionStorage.setItem('csmaster_welcome', message); } catch (e) { /* no welcome toast then */ }
+        AuthModal.hide();
+        try { history.replaceState(null, '', location.pathname + location.search + '#home'); } catch (e) { /* ignore */ }
+        location.reload();
+    },
+
+    /** Copy progress earned as a guest into the account that was just created. */
+    keepGuestProgress: () => {
+        try {
+            if (typeof AppState === 'undefined' || typeof Auth === 'undefined') return;
+            const guest = AppState.getState('user');
+            if (guest && ((guest.xp || 0) > 0 || (guest.totalAnswered || 0) > 0)) {
+                Auth.saveProgress(guest);
+            }
+        } catch (e) {
+            console.warn('AuthModal: could not keep guest progress', e);
+        }
+    },
+
+    /** Add an account from a backup file made on another device. */
+    importAccount: async () => {
+        if (typeof AccountTransfer === 'undefined') return;
+        try {
+            const backup = await AccountTransfer.pickFile();
+            const result = AccountTransfer.restore(backup);
+            AuthModal.mode = 'login';
+            AuthModal.render();
+            const field = document.getElementById('auth-email');
+            if (field) field.value = result.username || result.email || '';
+            AuthModal.showNotice(`${result.username}'s account is now on this device. Enter your password to log in.`);
+            const pw = document.getElementById('auth-password');
+            if (pw) pw.focus();
+        } catch (error) {
+            AuthModal.showError(error && error.message ? error.message : "That file couldn't be imported.");
+        }
+    },
+
+    showNotice: (message) => {
+        const el = document.getElementById('auth-error');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('is-notice');
+        el.classList.remove('hidden');
+    },
+
     showError: (message, fieldId) => {
         const errorEl = document.getElementById('auth-error');
         if (errorEl) {
-            errorEl.textContent = AuthModal.escapeHtml(message || 'An error occurred');
+            // textContent is already safe; escaping here showed codes like &quot; on screen
+            errorEl.textContent = message || 'An error occurred';
+            errorEl.classList.remove('is-notice');
             errorEl.classList.remove('hidden');
             // Scroll error into view for better UX
             errorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -545,6 +678,10 @@ const AuthModal = {
         try {
             const form = event.target;
             if (!form) return;
+            if (AuthModal.mode === 'reset') {
+                await AuthModal.handleReset(form, submitBtn);
+                return;
+            }
 
             const email = (form.email?.value || '').trim();
             const password = form.password?.value || '';
@@ -604,27 +741,16 @@ const AuthModal = {
                 // Set loading state
                 AuthModal.setSubmitting(true, submitBtn);
 
+                const wasLoggedIn = Auth.isLoggedIn();
                 const result = await Auth.register(username, email, password, AuthModal.selectedAccountType);
 
                 if (result && result.success) {
-                    AuthModal.hide();
-                    const displayName = (typeof Helpers !== 'undefined' && Helpers.escapeHtml) 
-                        ? Helpers.escapeHtml(result.user?.username || username)
-                        : AuthModal.escapeHtml(result.user?.username || username);
-                    const welcome = AuthModal.selectedAccountType === 'teacher'
-                        ? `Welcome, ${displayName}! 👩‍🏫 You can now create classrooms!`
-                        : `Welcome, ${displayName}! 🎉`;
-                    
-                    if (typeof Toast !== 'undefined') {
-                        Toast.show(welcome, 'success');
-                    }
-                    
-                    // Navigate to home page
-                    if (typeof Router !== 'undefined' && Router.navigate) {
-                        Router.navigate('home');
-                    } else {
-                        window.location.reload();
-                    }
+                    // Keep anything earned while trying the site as a guest
+                    if (!wasLoggedIn) AuthModal.keepGuestProgress();
+                    const name = result.user?.username || username;
+                    AuthModal.finishLogin(AuthModal.selectedAccountType === 'teacher'
+                        ? `Welcome, ${name}! 👩‍🏫 You can now create classrooms.`
+                        : `Welcome, ${name}! 🎉`);
                 } else {
                     AuthModal.showError(AuthModal.formatApiError(result?.error, 'Registration failed'));
                 }
@@ -641,24 +767,11 @@ const AuthModal = {
                 const result = await Auth.login(email, password);
 
                 if (result && result.success) {
-                    AuthModal.hide();
-                    const displayName = (typeof Helpers !== 'undefined' && Helpers.escapeHtml)
-                        ? Helpers.escapeHtml(result.user?.username || 'User')
-                        : AuthModal.escapeHtml(result.user?.username || 'User');
-                    
-                    if (typeof Toast !== 'undefined') {
-                        Toast.show(`Welcome back, ${displayName}! 👋`, 'success');
-                    }
-                    
-                    // Navigate to home page
-                    if (typeof Router !== 'undefined' && Router.navigate) {
-                        Router.navigate('home');
-                    } else {
-                        window.location.reload();
-                    }
+                    AuthModal.finishLogin(`Welcome back, ${result.user?.username || 'there'}! 👋`);
                 } else {
-                    // Generic message for login failures (security: don't reveal if email exists)
-                    AuthModal.showError('Invalid email or password. Please check your credentials and try again.');
+                    // Accounts are saved in this browser, so a vague message only hid
+                    // useful information (wrong password vs. no account on this device).
+                    AuthModal.showError(result && result.error ? result.error : 'Invalid email or password.');
                 }
             }
         } catch (error) {
