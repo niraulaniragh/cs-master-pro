@@ -36,8 +36,9 @@ const LandingView = {
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
     },
 
-    // The brand mark: a chip with a pink core
-    logo: () => `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#8fd3ff"/><rect x="9" y="9" width="14" height="14" rx="2.5" fill="none" stroke="#0a2540" stroke-width="2.2"/><path d="M13 5.5v3.5M19 5.5v3.5M13 23v3.5M19 23v3.5M5.5 13h3.5M5.5 19h3.5M23 13h3.5M23 19h3.5" stroke="#0a2540" stroke-width="2.2" stroke-linecap="round"/><rect x="13" y="13" width="6" height="6" rx="1" fill="#ff5c8a"/></svg>`,
+    // The brand mark: the CS Master hexagon with a terminal cursor, as in the header.
+    // Each copy gets its own gradient id, so it never depends on another copy.
+    logo: (id = 'lxLogo') => `<svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="50%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient><filter id="${id}Glow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0b1020" stroke="url(#${id})" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#${id})" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#${id})" stroke-width="1.5" filter="url(#${id}Glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#${id})">_</text><circle cx="22" cy="10" r="1.5" fill="url(#${id})"/><circle cx="22" cy="34" r="1.5" fill="url(#${id})"/></svg>`,
 
     // Three sample questions for the "try one" card
     samples: [
@@ -138,7 +139,7 @@ const LandingView = {
             <div class="lx landing-page">
                 <header class="lx-top">
                     <div class="lx-in">
-                        <button type="button" class="lx-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="CS Master Pro, back to top">${LandingView.logo()}<span>CS Master Pro</span></button>
+                        <button type="button" class="lx-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="CS Master Pro, back to top">${LandingView.logo('lxLogoTop')}<span class="lx-word">CS Master</span></button>
                         <nav class="lx-nav" aria-label="Page sections">
                             <button type="button" onclick="LandingView.scrollTo('lx-inside')">What's inside</button>
                             <button type="button" onclick="LandingView.scrollTo('lx-how')">How it works</button>
@@ -246,7 +247,7 @@ const LandingView = {
                 <footer class="lx-foot">
                     <div class="lx-in">
                         <div>
-                            <span class="lx-brand" aria-hidden="true">${LandingView.logo()}<span>CS Master Pro</span></span>
+                            <span class="lx-brand" aria-hidden="true">${LandingView.logo('lxLogoFoot')}<span class="lx-word">CS Master</span></span>
                             <p>Revision notes, practice questions and games for Edexcel International GCSE Computer Science (4CP0). An independent revision site, not affiliated with Pearson Edexcel.</p>
                         </div>
                         <nav aria-label="Legal">

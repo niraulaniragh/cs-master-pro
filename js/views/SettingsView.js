@@ -62,7 +62,7 @@ const SettingsView = {
     THEMES: {
         // fill: buttons and selected tabs (white text on it); tint: text and icons on the dark background.
         // Every pair keeps text readable (at least 4.5:1) in both light and dark mode.
-        default: { name: 'Deep sea', fill: '#1b6fd8', tint: '#8fd3ff' },
+        default: { name: 'Default', fill: '#5855eb', tint: '#818cf8' },
         ocean: { name: 'Teal', fill: '#0f766e', tint: '#5eead4' },
         sunset: { name: 'Amber', fill: '#b45309', tint: '#fcd34d' },
         forest: { name: 'Green', fill: '#15803d', tint: '#86efac' },
@@ -194,7 +194,7 @@ const SettingsView = {
         
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-            metaTheme.setAttribute('content', isDark ? '#0a2540' : '#ffffff');
+            metaTheme.setAttribute('content', isDark ? '#060913' : '#ffffff');
         }
 
         // Colour themes use darker shades on the light background, so work them out again.
@@ -214,7 +214,7 @@ const SettingsView = {
         const props = ['--primary', '--primary-light', '--primary-dark', '--primary-rgb', '--accent', '--accent-rgb',
             '--grad-brand', '--grad-brand-hover', '--icon', '--icon-well', '--link', '--border-focus',
             '--btn-bg', '--btn-bg-hover', '--violet', '--cyan', '--blue'];
-        // The default look (deep sea) is defined in styles/pro.css
+        // The default look (indigo) is defined in styles/pro.css
         props.forEach(p => root.style.removeProperty(p));
 
         if (name !== 'default') {
@@ -235,11 +235,9 @@ const SettingsView = {
             set('--grad-brand-hover', `linear-gradient(${mix(theme.fill, 0, 0.12)}, ${mix(theme.fill, 0, 0.12)})`);
             ['--icon', '--link', '--border-focus', '--violet', '--cyan', '--blue'].forEach(k => set(k, text));
             set('--icon-well', `rgba(${rgb(text).join(', ')}, ${light ? 0.09 : 0.1})`);
-            if (!light) {
-                // Main buttons are the tint with navy text; in light mode they stay navy
-                set('--btn-bg', theme.tint);
-                set('--btn-bg-hover', mix(theme.tint, 255, 0.3));
-            }
+            // Main buttons are the theme's fill with white text, in both modes
+            set('--btn-bg', theme.fill);
+            set('--btn-bg-hover', mix(theme.fill, 0, 0.12));
         }
         root.setAttribute('data-color-theme', name);
     },
