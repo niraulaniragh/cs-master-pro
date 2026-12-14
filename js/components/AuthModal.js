@@ -222,11 +222,11 @@ const AuthModal = {
                         <div class="auth-tabs" role="tablist">
                             <button class="auth-tab ${isLogin ? 'active' : ''}" 
                                     role="tab" aria-selected="${isLogin}" data-mode="login" type="button">
-                                Log In
+                                Log in
                             </button>
                             <button class="auth-tab ${!isLogin ? 'active' : ''}"
                                     role="tab" aria-selected="${!isLogin}" data-mode="signup" type="button">
-                                Sign Up
+                                Create account
                             </button>
                         </div>
                         
@@ -292,7 +292,7 @@ const AuthModal = {
                             <div class="auth-error hidden" id="auth-error" role="alert" aria-live="assertive"></div>
                             
                             <button type="submit" class="auth-submit-btn">
-                                ${isLogin ? 'Log In' : 'Create Account'}
+                                ${isLogin ? 'Log in' : 'Create account'}
                             </button>
                         </form>
                         
@@ -796,7 +796,7 @@ const AuthModal = {
                 submitBtn.textContent = 'Please wait...';
                 submitBtn.classList.add('loading');
             } else {
-                submitBtn.textContent = submitBtn.dataset.originalText || (AuthModal.mode === 'login' ? 'Log In' : 'Create Account');
+                submitBtn.textContent = submitBtn.dataset.originalText || (AuthModal.mode === 'login' ? 'Log in' : 'Create account');
                 submitBtn.classList.remove('loading');
             }
         }

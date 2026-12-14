@@ -1,13 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>CS Master Pro - Demo Setup</title>
+    <meta name="theme-color" content="#0a2540">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fd3ff'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2.5' fill='none' stroke='%230a2540' stroke-width='2.2'/%3E%3Cpath d='M13 5.5v3.5M19 5.5v3.5M13 23v3.5M19 23v3.5M5.5 13h3.5M5.5 19h3.5M23 13h3.5M23 19h3.5' stroke='%230a2540' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='13' y='13' width='6' height='6' rx='1' fill='%23ff5c8a'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238fd3ff'/%3E%3Crect x='9' y='9' width='14' height='14' rx='2.5' fill='none' stroke='%230a2540' stroke-width='2.2'/%3E%3Cpath d='M13 5.5v3.5M19 5.5v3.5M13 23v3.5M19 23v3.5M5.5 13h3.5M5.5 19h3.5M23 13h3.5M23 19h3.5' stroke='%230a2540' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='13' y='13' width='6' height='6' rx='1' fill='%23ff5c8a'/%3E%3C/svg%3E">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
         body { 
-            font-family: 'Plus Jakarta Sans', Arial, sans-serif; 
+            font-family: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; 
             max-width: 800px; 
             margin: 0 auto; 
             padding: 40px 20px;
@@ -186,19 +190,41 @@
             text-transform: uppercase;
             margin-left: 10px;
         }
+        /* New design, matching the main site: deep sea, sky blue, one pink accent */
+        body { background: #0a2540; color: #ffffff; }
+        .container { background: #0e2e50; border: 1px solid rgba(143, 211, 255, 0.16); box-shadow: 0 24px 48px -20px rgba(2, 12, 27, 0.75); }
+        h1 { color: #ffffff; font-weight: 300; font-size: clamp(1.9rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
+        .subtitle, .card-desc, .stat-label, .credentials h3, .cred-label { color: #a9bdd1; }
+        .card, .card.student, .card.teacher { background: #0c2a49; border: 1px solid rgba(143, 211, 255, 0.2); }
+        .card:hover, .card.student:hover, .card.teacher:hover { transform: none; box-shadow: none; background: #10325a; border-color: rgba(143, 211, 255, 0.5); }
+        .card-icon { color: #8fd3ff; margin-bottom: 14px; }
+        .card-icon svg { width: 44px; height: 44px; }
+        .card-title { font-weight: 600; }
+        .stat-value, .card.teacher .stat-value { color: #8fd3ff; font-weight: 500; }
+        .stat-label { text-transform: none; font-size: 0.82rem; }
+        .btn, .btn.teacher { background: #8fd3ff; color: #0a2540; }
+        .btn:hover, .btn.teacher:hover { transform: none; box-shadow: none; background: #b9e4ff; }
+        .btn:focus-visible { outline: 2px solid #8fd3ff; outline-offset: 2px; }
+        .feature { background: rgba(143, 211, 255, 0.1); color: #d5e2ef; }
+        .success { color: #2fd08a; background: rgba(47, 208, 138, 0.1); border: 1px solid rgba(47, 208, 138, 0.3); }
+        .credentials { background: rgba(143, 211, 255, 0.06); }
+        .cred-row { border-bottom-color: rgba(143, 211, 255, 0.12); }
+        .cred-value { color: #8fd3ff; }
+        .spinner { border-color: rgba(143, 211, 255, 0.2); border-top-color: #8fd3ff; }
+        .demo-badge { background: none; color: #ff5c8a; border: 1px solid rgba(255, 92, 138, 0.55); text-transform: none; font-weight: 600; vertical-align: middle; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <div class="logo">🎓</div>
+            <div class="logo"><svg viewBox="0 0 32 32" width="56" height="56" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#8fd3ff"/><rect x="9" y="9" width="14" height="14" rx="2.5" fill="none" stroke="#0a2540" stroke-width="2.2"/><path d="M13 5.5v3.5M19 5.5v3.5M13 23v3.5M19 23v3.5M5.5 13h3.5M5.5 19h3.5M23 13h3.5M23 19h3.5" stroke="#0a2540" stroke-width="2.2" stroke-linecap="round"/><rect x="13" y="13" width="6" height="6" rx="1" fill="#ff5c8a"/></svg></div>
             <h1>CS Master Pro <span class="demo-badge">Demo</span></h1>
             <p class="subtitle">Select an account type to instantly create and login</p>
         </div>
         
         <div class="cards">
             <div class="card student" onclick="setupStudent()">
-                <div class="card-icon">🎒</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></div>
                 <div class="card-title">Student Account</div>
                 <div class="card-desc">Full student experience with impressive stats, achievements, and leaderboard position</div>
                 <div class="card-stats">
@@ -211,7 +237,7 @@
                         <span class="stat-label">XP</span>
                     </div>
                     <div class="stat">
-                        <span class="stat-value">21🔥</span>
+                        <span class="stat-value">21</span>
                         <span class="stat-label">Streak</span>
                     </div>
                     <div class="stat">
@@ -220,16 +246,16 @@
                     </div>
                 </div>
                 <div class="features">
-                    <span class="feature">📊 Full Stats</span>
-                    <span class="feature">🏆 25 Achievements</span>
-                    <span class="feature">🎮 All Games</span>
-                    <span class="feature">🌍 Global Leaderboard</span>
+                    <span class="feature">Full stats</span>
+                    <span class="feature">25 achievements</span>
+                    <span class="feature">All games</span>
+                    <span class="feature">Leaderboard</span>
                 </div>
                 <button class="btn">Launch Student Demo →</button>
             </div>
             
             <div class="card teacher" onclick="setupTeacher()">
-                <div class="card-icon">👩‍🏫</div>
+                <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 2 2 4-4"/></svg></div>
                 <div class="card-title">Teacher Account</div>
                 <div class="card-desc">Teacher dashboard with classroom management and live game hosting</div>
                 <div class="card-stats">
@@ -251,10 +277,10 @@
                     </div>
                 </div>
                 <div class="features">
-                    <span class="feature">📚 Classroom</span>
-                    <span class="feature">🎮 Live Games</span>
-                    <span class="feature">📈 Analytics</span>
-                    <span class="feature">📝 Assignments</span>
+                    <span class="feature">Classroom</span>
+                    <span class="feature">Live games</span>
+                    <span class="feature">Analytics</span>
+                    <span class="feature">Assignments</span>
                 </div>
                 <button class="btn teacher">Launch Teacher Demo →</button>
             </div>
@@ -268,7 +294,7 @@
         <div id="status"></div>
         
         <div class="credentials">
-            <h3>🔑 Demo Credentials (for manual login)</h3>
+            <h3>Demo sign-in details (to log in by hand)</h3>
             <div class="cred-row">
                 <span class="cred-label">Student Email:</span>
                 <span class="cred-value">demo@csmaster.pro</span>
@@ -531,7 +557,7 @@
             settings: { sound: true, animations: true, darkMode: true }
         }));
         
-        document.getElementById('status').innerHTML = '<span class="success">✅ Student demo ready! Redirecting to dashboard...</span>';
+        document.getElementById('status').innerHTML = '<span class="success">Student demo ready. Opening your dashboard…</span>';
         document.getElementById('loading').style.display = 'none';
         setTimeout(() => window.location.href = 'index.html?demo=true', 1200);
     }
@@ -628,7 +654,7 @@
             }))
         ));
         
-        document.getElementById('status').innerHTML = '<span class="success">✅ Teacher demo ready! Redirecting to dashboard...</span>';
+        document.getElementById('status').innerHTML = '<span class="success">Teacher demo ready. Opening your dashboard…</span>';
         document.getElementById('loading').style.display = 'none';
         setTimeout(() => window.location.href = 'index.html?demo=true', 1200);
     }

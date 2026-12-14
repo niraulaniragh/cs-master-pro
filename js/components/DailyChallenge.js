@@ -370,6 +370,7 @@ const DailyChallenge = {
             DailyChallenge.currentIndex = 0;
             DailyChallenge.score = 0;
             DailyChallenge.answers = [];
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('daily-challenge');
             DailyChallenge.questions = questions;
 
             // Navigate to practice and show challenge
@@ -534,6 +535,10 @@ const DailyChallenge = {
             }
 
             if (isCorrect) DailyChallenge.score++;
+            if (typeof GameJuice !== 'undefined') {
+                // the challenge explains every answer itself
+                GameJuice.answered(q, isCorrect, { quiet: true, el: btn, noFx: !isCorrect, chosen: (q.options || [])[answerIndex] });
+            }
 
             DailyChallenge.answers.push({
                 question: q,
@@ -586,6 +591,7 @@ const DailyChallenge = {
         try {
             const total = DailyChallenge.questions.length || DailyChallenge.QUESTIONS_PER_DAY;
             const result = DailyChallenge.complete(DailyChallenge.score, total);
+            if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: DailyChallenge.score, quietBest: true });
 
             // Award XP
             if (typeof AppState !== 'undefined' && AppState.addXP) {

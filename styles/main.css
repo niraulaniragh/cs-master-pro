@@ -1939,7 +1939,7 @@ label {
 .stat-number {
     font-size: 2.5rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .stat-label {
@@ -2290,7 +2290,7 @@ label {
 
 .pp-marks {
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
     font-size: 1.125rem;
 }
 
@@ -3060,7 +3060,7 @@ label {
     font-family: var(--font-mono);
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 /* Binary Addition */
@@ -3254,7 +3254,7 @@ label {
 }
 
 .history-arrow {
-    color: var(--primary);
+    color: var(--primary-light);
     font-weight: 600;
 }
 
@@ -4173,7 +4173,7 @@ label {
     padding: 2px 6px;
     border-radius: var(--radius-sm);
     font-size: 0.9em;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .code-example,
@@ -4795,7 +4795,7 @@ label {
 .profile-stat .stat-value {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .profile-stat .stat-label {
@@ -5175,7 +5175,7 @@ body.modal-open {
 .dc-score-circle .score-value {
     font-size: 4rem;
     font-weight: 800;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .dc-score-circle .score-total {
@@ -5820,7 +5820,7 @@ body.modal-open {
 }
 
 .you-tag {
-    color: var(--primary);
+    color: var(--primary-light);
     font-size: 0.75rem;
 }
 
@@ -6576,7 +6576,7 @@ textarea:focus {
 
 .search-mini-btn:hover {
     border-color: var(--primary);
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .topic-count {
@@ -6807,7 +6807,7 @@ textarea:focus {
 }
 
 .output-section .tab-btn.active {
-    color: var(--primary);
+    color: var(--primary-light);
     border-bottom-color: var(--primary);
 }
 
@@ -7058,7 +7058,7 @@ textarea:focus {
 
 .challenge-xp {
     font-size: 0.75rem;
-    color: var(--primary);
+    color: var(--primary-light);
     font-weight: 600;
 }
 
@@ -7119,7 +7119,7 @@ textarea:focus {
 .ch-difficulty.hard { background: rgba(var(--error-rgb), 0.2); color: var(--red); }
 
 .ch-xp {
-    color: var(--primary);
+    color: var(--primary-light);
     font-weight: 600;
 }
 
@@ -7275,7 +7275,7 @@ textarea:focus {
 .tip-item code {
     display: block;
     margin-bottom: var(--space-1);
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .tip-item span {
@@ -7660,7 +7660,7 @@ textarea:focus {
     display: block;
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .challenge-stat .stat-label {
@@ -9371,7 +9371,7 @@ textarea:focus {
 }
 
 .alphabet-row.shifted {
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
     font-weight: 600;
 }
 
@@ -9396,7 +9396,7 @@ textarea:focus {
 
 .key-display {
     font-family: var(--font-mono);
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
     font-weight: 600;
 }
 
@@ -9708,7 +9708,7 @@ textarea:focus {
     display: block;
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
 }
 
 .classroom-stats .stat-label {
@@ -9795,7 +9795,7 @@ textarea:focus {
     font-family: var(--font-mono);
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
     letter-spacing: 0.2em;
 }
 
@@ -10192,7 +10192,7 @@ textarea:focus {
     display: block;
     font-family: var(--font-mono);
     font-size: 1.5rem;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
     letter-spacing: 0.2em;
     margin-top: var(--space-1);
 }
@@ -10253,7 +10253,7 @@ textarea:focus {
 
 .question-number {
     font-weight: 600;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
 }
 
 .question-topic {
@@ -10302,7 +10302,7 @@ textarea:focus {
     background: var(--bg-secondary);
     border-radius: 50%;
     font-weight: 600;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
     flex-shrink: 0;
 }
 
@@ -10405,7 +10405,7 @@ textarea:focus {
     padding: var(--space-2);
     background: rgba(var(--primary-rgb), 0.2);
     border-radius: var(--radius-md);
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
     text-align: center;
     font-size: 0.9rem;
 }
@@ -10445,7 +10445,7 @@ textarea:focus {
 .lb-pos {
     width: 24px;
     font-weight: 700;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
 }
 
 .lb-name {
@@ -10487,7 +10487,7 @@ textarea:focus {
     display: block;
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
 }
 
 .progress-stats .stat-label {
@@ -10521,7 +10521,7 @@ textarea:focus {
 .standing-pos {
     width: 24px;
     font-weight: 700;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
 }
 
 .standing-car {
@@ -11058,7 +11058,7 @@ textarea:focus {
     display: block;
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary) !important;
+    color: var(--primary-light) !important;
 }
 
 .submissions-view .stat-label {
@@ -11664,7 +11664,7 @@ textarea:focus {
 
 .switch-note {
     font-size: 0.85rem;
-    color: var(--primary);
+    color: var(--primary-light);
     background: rgba(var(--primary-rgb), 0.1);
     padding: 10px;
     border-radius: 8px;
@@ -11852,7 +11852,7 @@ textarea:focus {
 
 .join-url {
     font-size: 1.2rem;
-    color: var(--primary);
+    color: var(--primary-light);
     font-family: var(--font-mono);
     margin-bottom: 40px;
 }
@@ -11922,7 +11922,7 @@ textarea:focus {
 .player-count .count-number {
     font-size: 3rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .player-count .count-label {
@@ -12598,7 +12598,7 @@ textarea:focus {
     font-family: var(--font-mono);
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
     letter-spacing: 0.1em;
 }
 
@@ -12752,7 +12752,7 @@ textarea:focus {
 .hero-tag.accent {
     background: rgba(var(--primary-rgb), 0.15);
     border-color: rgba(var(--primary-rgb), 0.3);
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .hero-right {
@@ -12947,7 +12947,7 @@ textarea:focus {
 .link-btn {
     background: none;
     border: none;
-    color: var(--primary);
+    color: var(--primary-light);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -13230,7 +13230,7 @@ textarea:focus {
 .lb-xp-new {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 /* Achievements Grid */
@@ -13732,7 +13732,7 @@ textarea:focus {
 .lb-xp {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--primary);
+    color: var(--primary-light);
     flex-shrink: 0; /* Don't shrink */
 }
 
@@ -13740,7 +13740,7 @@ textarea:focus {
 .live-badge {
     padding: 4px 10px;
     background: rgba(var(--primary-rgb), 0.15);
-    color: var(--primary);
+    color: var(--primary-light);
     border-radius: var(--radius-full);
     font-size: 0.7rem;
     font-weight: 600;
@@ -14305,7 +14305,7 @@ textarea:focus {
 }
 
 .reward-xp {
-    color: var(--primary);
+    color: var(--primary-light);
     font-weight: 600;
 }
 
@@ -14447,7 +14447,7 @@ textarea:focus {
 
 .bar-accuracy {
     font-size: 10px;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .chart-legend {
@@ -14521,7 +14521,7 @@ textarea:focus {
 
 .mastery-value {
     font-weight: 600;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 /* Time Chart */
@@ -14834,7 +14834,7 @@ textarea:focus {
 .gq-stat span:nth-child(2), .f-stat span:nth-child(2), .td-stat span:nth-child(2) {
     font-size: 28px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
     display: block;
 }
 
@@ -15015,7 +15015,7 @@ textarea:focus {
 .result-value {
     font-size: 24px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .results-actions {
@@ -15183,7 +15183,7 @@ textarea:focus {
 }
 
 .bookmark-btn:hover {
-    color: var(--primary);
+    color: var(--primary-light);
     transform: scale(1.1);
 }
 
@@ -15222,7 +15222,7 @@ textarea:focus {
 
 .bookmark-topic {
     font-size: 14px;
-    color: var(--primary);
+    color: var(--primary-light);
     margin-bottom: 10px;
     padding-bottom: 5px;
     border-bottom: 1px solid var(--border);
@@ -15244,7 +15244,7 @@ textarea:focus {
 }
 
 .bookmark-info:hover {
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .bookmark-title {
@@ -15404,7 +15404,7 @@ textarea:focus {
 
 .pp-year {
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
     display: block;
 }
 
@@ -15420,7 +15420,7 @@ textarea:focus {
 
 .pp-score {
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
     font-size: 18px;
 }
 
@@ -15459,7 +15459,7 @@ textarea:focus {
     display: block;
     font-size: 28px;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .pp-stat-label {
@@ -15517,7 +15517,7 @@ textarea:focus {
 
 .pp-topic-badge {
     background: rgba(var(--primary-rgb), 0.2);
-    color: var(--primary);
+    color: var(--primary-light);
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 12px;
@@ -15728,7 +15728,7 @@ textarea:focus {
 }
 
 #pp-total-marks, #pp-percentage {
-    color: var(--primary);
+    color: var(--primary-light);
     font-weight: 700;
 }
 
@@ -15764,7 +15764,7 @@ textarea:focus {
 
 .pyodide-status.ready {
     background: rgba(var(--primary-rgb), 0.2);
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .pyodide-status.error {
@@ -15941,7 +15941,7 @@ textarea:focus {
 
 .lesson-content h3 {
     margin-bottom: 20px;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .lesson-section {
@@ -16787,7 +16787,7 @@ textarea:focus-visible,
 }
 
 .game-card:hover .game-card-title {
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 /* Game card entrance animations */
@@ -17008,7 +17008,7 @@ textarea:focus-visible,
 }
 
 .footer-links a:hover {
-    color: var(--primary);
+    color: var(--primary-light);
     text-decoration: underline;
 }
 
@@ -17057,7 +17057,7 @@ textarea:focus-visible,
 }
 
 .cookie-consent-content a {
-    color: var(--primary);
+    color: var(--primary-light);
     text-decoration: underline;
 }
 
@@ -17099,7 +17099,7 @@ textarea:focus-visible,
 .landing-eyebrow {
     display: inline-block;
     background: rgba(var(--primary-rgb), 0.1);
-    color: var(--primary);
+    color: var(--primary-light);
     padding: 8px 16px;
     border-radius: 20px;
     font-size: 0.9rem;
@@ -17143,7 +17143,7 @@ textarea:focus-visible,
     display: block;
     font-size: 1.75rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .stat-label {
@@ -17196,7 +17196,7 @@ textarea:focus-visible,
 }
 
 .landing-btn.ghost:hover {
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .landing-btn.large {
@@ -17705,7 +17705,7 @@ textarea:focus-visible,
 .pp-year {
     font-weight: 700;
     font-size: 1.1rem;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .pp-questions {
@@ -20753,7 +20753,7 @@ body.landing-mode #main-content {
 }
 
 .profile-tab.active {
-    color: var(--primary);
+    color: var(--primary-light);
     border-bottom-color: var(--primary);
 }
 
@@ -20831,7 +20831,7 @@ body.landing-mode #main-content {
     justify-content: center;
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .level-info {
@@ -20869,7 +20869,7 @@ body.landing-mode #main-content {
     display: block;
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .stat-item .stat-label {
@@ -20927,7 +20927,7 @@ body.landing-mode #main-content {
 }
 
 .max-badge {
-    color: var(--primary);
+    color: var(--primary-light);
     font-style: italic;
 }
 
@@ -21132,7 +21132,7 @@ body.landing-mode #main-content {
 .achievement-xp {
     display: block;
     font-size: 0.7rem;
-    color: var(--primary);
+    color: var(--primary-light);
     margin-top: 4px;
 }
 

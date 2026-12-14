@@ -175,6 +175,8 @@ const SRSSystem = {
      * Simple review (correct/incorrect)
      */
     recordAnswer: (questionId, isCorrect) => {
+        // Generated calculation drills are new every time: nothing to schedule for review
+        if (typeof questionId === 'string' && questionId.startsWith('gen-')) return null;
         const quality = isCorrect ? 4 : 1;
         return SRSSystem.reviewCard(questionId, quality);
     },

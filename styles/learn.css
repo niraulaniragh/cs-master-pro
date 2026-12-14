@@ -1,0 +1,245 @@
+/* ==========================================================================
+   learn.css - the learning layer on every notes section (NotesLearn.js):
+   "In simple words", common mistakes, quick checks and exam practice.
+   Dark is the default theme; html.light-mode overrides follow each block.
+   ========================================================================== */
+
+/* ---------- In simple words ---------- */
+.notes-content .nl-simple {
+    position: relative;
+    margin: 4px 0 26px;
+    padding: 18px 22px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.13), rgba(16, 185, 129, 0.08));
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.notes-content .nl-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #67e8f9;
+    margin-bottom: 8px;
+}
+.notes-content .nl-simple > p {
+    margin: 0;
+    font-size: 1.04rem;
+    line-height: 1.7;
+    color: var(--text-primary);
+}
+.notes-content .nl-simple b { color: #a5f3fc; }
+.notes-content .nl-picture {
+    margin: 12px 0 0 !important;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(34, 211, 238, 0.3);
+    font-size: 0.95rem !important;
+    color: var(--text-secondary) !important;
+}
+.notes-content .nl-picture span { font-weight: 700; color: var(--text-primary); }
+html.light-mode .notes-content .nl-simple {
+    background: linear-gradient(135deg, #ecfeff, #f0fdf4);
+    border-color: #a5f3fc;
+    box-shadow: 0 6px 18px rgba(8, 145, 178, 0.08);
+}
+html.light-mode .notes-content .nl-label { color: #0e7490; }
+html.light-mode .notes-content .nl-simple b { color: #155e75; }
+html.light-mode .notes-content .nl-picture { border-top-color: #a5f3fc; }
+
+/* ---------- shared box ---------- */
+.notes-content .nl-box {
+    margin-top: 22px;
+    padding: 18px 22px;
+    border-radius: 16px;
+    background: rgba(148, 163, 184, 0.06);
+    border: 1px solid var(--border);
+    border-left-width: 4px;
+}
+.notes-content .nl-box h3 {
+    margin: 0 0 10px;
+    font-size: 1.08rem;
+    color: var(--text-primary);
+}
+.notes-content .nl-box p { margin-bottom: 10px; }
+/* elements waiting to be shown (the retry button is a .btn, which sets its own display) */
+.notes-content .nl-box [hidden] { display: none !important; }
+.notes-content .nl-sub {
+    margin: -4px 0 14px !important;
+    font-size: 0.86rem;
+    color: var(--text-muted) !important;
+}
+
+/* ---------- common mistakes ---------- */
+.notes-content .nl-mistakes {
+    border-left-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.07);
+}
+.notes-content .nl-mistakes ul { margin: 0; padding-left: 20px; }
+.notes-content .nl-mistakes li { margin: 6px 0; line-height: 1.55; }
+.notes-content .nl-mistakes li::marker { color: #f59e0b; }
+html.light-mode .notes-content .nl-mistakes { background: #fffbeb; border-color: #fde68a; border-left-color: #f59e0b; }
+
+/* ---------- quick check ---------- */
+.notes-content .nl-check { border-left-color: #8b5cf6; background: rgba(139, 92, 246, 0.07); }
+.notes-content .nl-q + .nl-q { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.notes-content .nl-q-text { margin: 0 0 10px !important; font-weight: 600; color: var(--text-primary) !important; line-height: 1.5; }
+.notes-content .nl-opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.notes-content .nl-opt {
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    padding: 10px 14px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-elevated, rgba(255, 255, 255, 0.04));
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.notes-content .nl-opt:hover:not(:disabled) { border-color: #a78bfa; transform: translateY(-1px); }
+.notes-content .nl-opt:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+.notes-content .nl-opt:disabled { cursor: default; opacity: 0.6; }
+.notes-content .nl-opt.correct { opacity: 1; border-color: #10b981; background: rgba(16, 185, 129, 0.18); font-weight: 700; }
+.notes-content .nl-opt.wrong { opacity: 1; border-color: #ef4444; background: rgba(239, 68, 68, 0.16); text-decoration: line-through; }
+.notes-content .nl-why {
+    margin: 10px 0 0 !important;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--text-primary) !important;
+}
+.notes-content .nl-why.good { background: rgba(16, 185, 129, 0.12); }
+.notes-content .nl-retry { margin-top: 14px; }
+html.light-mode .notes-content .nl-check { background: #f5f3ff; border-color: #ddd6fe; border-left-color: #8b5cf6; }
+html.light-mode .notes-content .nl-opt { background: #ffffff; border-color: #d4d4d8; color: #1f2937; }
+html.light-mode .notes-content .nl-opt.correct { background: #d1fae5; border-color: #059669; color: #064e3b; }
+html.light-mode .notes-content .nl-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+html.light-mode .notes-content .nl-why { background: #fef2f2; color: #1f2937 !important; }
+html.light-mode .notes-content .nl-why.good { background: #ecfdf5; }
+
+/* ---------- exam practice ---------- */
+.notes-content .nl-exam { border-left-color: #10b981; background: rgba(16, 185, 129, 0.06); }
+.notes-content .nl-exam-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.notes-content .nl-exam-head h3 { margin: 0; }
+.notes-content .nl-marks {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #052e16;
+    background: #34d399;
+}
+.notes-content .nl-exam-q { font-size: 1.02rem; line-height: 1.6; color: var(--text-primary) !important; font-weight: 500; }
+.notes-content .nl-cmd {
+    color: #6ee7b7;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+.notes-content .nl-cmd-hint {
+    margin: 0 0 14px !important;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--text-secondary) !important;
+}
+.notes-content .nl-cmd-hint b { color: var(--text-primary); }
+.notes-content .nl-answer-label { display: block; margin-bottom: 6px; font-size: 0.86rem; font-weight: 700; color: var(--text-primary); }
+.notes-content .nl-answer-label span { font-weight: 500; color: var(--text-muted); }
+.notes-content .nl-answer {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 96px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background: var(--bg-input, rgba(0, 0, 0, 0.2));
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    resize: vertical;
+}
+.notes-content .nl-answer:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+.notes-content .nl-scheme { margin-top: 16px; }
+.notes-content .nl-scheme-intro { font-size: 0.9rem; color: var(--text-secondary) !important; }
+.notes-content .nl-points { display: grid; gap: 8px; }
+.notes-content .nl-point {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(148, 163, 184, 0.05);
+    cursor: pointer;
+    line-height: 1.5;
+    color: var(--text-primary);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.notes-content .nl-point input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; accent-color: #10b981; cursor: pointer; }
+.notes-content .nl-point:has(input:checked) { border-color: #10b981; background: rgba(16, 185, 129, 0.12); }
+.notes-content .nl-score { margin: 14px 0 !important; font-size: 1.05rem; color: var(--text-primary) !important; }
+.notes-content .nl-score b { font-size: 1.5rem; color: #34d399; }
+.notes-content .nl-model {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px solid var(--border);
+}
+.notes-content .nl-model .nl-label { color: #6ee7b7; }
+.notes-content .nl-model p { margin: 0 !important; color: var(--text-primary) !important; line-height: 1.65; }
+.notes-content .nl-tip { margin: 12px 0 0 !important; font-size: 0.92rem; }
+.notes-content .nl-tip span { font-weight: 700; color: #fbbf24; }
+.notes-content .nl-code {
+    margin: 10px 0 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #0b1020;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #e2e8f0;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    white-space: pre;
+    overflow-x: auto;
+}
+html.light-mode .notes-content .nl-exam { background: #f0fdf4; border-color: #bbf7d0; border-left-color: #10b981; }
+html.light-mode .notes-content .nl-marks { background: #059669; color: #ffffff; }
+html.light-mode .notes-content .nl-cmd { color: #047857; }
+html.light-mode .notes-content .nl-cmd-hint { background: #dcfce7; color: #374151 !important; }
+html.light-mode .notes-content .nl-answer { background: #ffffff; border-color: #d4d4d8; color: #111827; }
+html.light-mode .notes-content .nl-point { background: #ffffff; border-color: #e5e7eb; color: #1f2937; }
+html.light-mode .notes-content .nl-point:has(input:checked) { background: #d1fae5; border-color: #059669; }
+html.light-mode .notes-content .nl-score b { color: #047857; }
+html.light-mode .notes-content .nl-model { background: #ffffff; border-color: #d1fae5; }
+html.light-mode .notes-content .nl-model .nl-label { color: #047857; }
+html.light-mode .notes-content .nl-tip span { color: #b45309; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 640px) {
+    .notes-content .nl-simple,
+    .notes-content .nl-box { padding: 14px 14px; border-radius: 14px; }
+    .notes-content .nl-opts { grid-template-columns: 1fr; }
+    .notes-content .nl-simple > p { font-size: 1rem; }
+}
+
+/* ---------- printing: keep the explanations, drop the interactive parts ---------- */
+@media print {
+    .notes-content .nl-check,
+    .notes-content .nl-answer-label,
+    .notes-content .nl-answer,
+    .notes-content .nl-reveal { display: none !important; }
+    .notes-content .nl-exam .nl-scheme[hidden] { display: block !important; }
+}

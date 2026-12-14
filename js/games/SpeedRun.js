@@ -67,6 +67,11 @@ const SpeedRun = {
         const topScores = SpeedRun.getLeaderboard();
         const personalBest = SpeedRun.getPersonalBest();
         const topics = typeof TOPICS !== 'undefined' && Array.isArray(TOPICS) ? TOPICS : [];
+        const juice = typeof GameJuice !== 'undefined';
+        if (juice) SpeedRun.selectedTopic = GameJuice.topic();
+        const choices = juice
+            ? GameJuice.topicChoices()
+            : [{ id: 'all', label: '🎯 All Topics (Mixed)' }, ...topics.map(t => ({ id: t.id, label: `${t.icon} ${t.name}` }))];
         
         return `
             <div class="game-container speed-run-container">
@@ -96,11 +101,8 @@ const SpeedRun = {
                     
                     <div class="sr-topic-select">
                         <label>Select Topic:</label>
-                        <select id="sr-topic" onchange="SpeedRun.selectedTopic = this.value">
-                            <option value="all">🎯 All Topics (Mixed)</option>
-                            ${topics.map(t => `
-                                <option value="${t.id}">${t.icon} ${t.name}</option>
-                            `).join('')}
+                        <select id="sr-topic" onchange="SpeedRun.selectedTopic = this.value; if (typeof GameJuice !== 'undefined') GameJuice.setTopic(this.value);">
+                            ${choices.map(c => `<option value="${c.id}" ${c.id === SpeedRun.selectedTopic ? 'selected' : ''}>${c.label}</option>`).join('')}
                         </select>
                     </div>
                     
@@ -156,6 +158,7 @@ const SpeedRun = {
             SpeedRun.questionStartTime = null;
             SpeedRun.currentShuffled = null;
             SpeedRun.closeCallCount = 0;
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('speed-run');
             
             SoundFX?.play?.('start');
             
@@ -184,6 +187,12 @@ const SpeedRun = {
         if (typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) {
             console.error('QUESTIONS not defined or not an array');
             return [];
+        }
+        
+        if (typeof GameJuice !== 'undefined') {
+            const list = GameJuice.pool({ topic: SpeedRun.selectedTopic, count, min: 20 });
+            const mixed = typeof shuffleArray === 'function' ? shuffleArray(list) : list.sort(() => Math.random() - 0.5);
+            return mixed.slice(0, count);
         }
         
         let pool = [];
@@ -306,6 +315,13 @@ const SpeedRun = {
         
         // Use shuffled.answer for checking correct answer
         const isCorrect = index === shuffled.answer;
+        const optionButtons = document.querySelectorAll('.sr-option');
+        const clicked = optionButtons[index];
+        optionButtons.forEach((btn, i) => {
+            btn.disabled = true;
+            if (i === shuffled.answer) btn.classList.add('correct');
+            else if (i === index) btn.classList.add('wrong');
+        });
         const answerTime = SpeedRun.questionStartTime 
             ? (Date.now() - SpeedRun.questionStartTime) / 1000 
             : 0;
@@ -379,9 +395,18 @@ const SpeedRun = {
         
         SpeedRun.updateComboDisplay();
         
-        // Next question after brief delay
+        if (typeof GameJuice !== 'undefined') {
+            GameJuice.answered(SpeedRun.questions[SpeedRun.currentIndex], isCorrect, {
+                el: clicked,
+                chosen: shuffled.options[index],
+                points: isCorrect ? points : 0,
+                quiet: false
+            });
+        }
+        
+        // Next question after a short pause (longer after a mistake, to see the right answer)
         SpeedRun.currentIndex++;
-        setTimeout(() => SpeedRun.showQuestion(), 400);
+        setTimeout(() => SpeedRun.showQuestion(), isCorrect ? 400 : 1000);
     },
     
     updateComboDisplay: () => {
@@ -580,6 +605,7 @@ const SpeedRun = {
         
         // Save score
         SpeedRun.saveScore();
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: SpeedRun.score, quietBest: true });
         
         // Award XP
         const xpEarned = Math.floor(SpeedRun.score / 10);
@@ -655,6 +681,8 @@ const SpeedRun = {
                         <span class="sr-ri-label">XP Earned</span>
                     </div>
                 </div>
+                
+                ${typeof GameJuice !== 'undefined' ? GameJuice.reviewHTML() : ''}
                 
                 <div class="sr-results-actions">
                     <button class="btn btn-primary" onclick="SpeedRun.startGame()">

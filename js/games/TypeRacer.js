@@ -539,6 +539,7 @@ const TypeRacer = {
             TypeRacer.accuracy = 100;
             TypeRacer.startTime = null;
             TypeRacer.isPlaying = true;
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('type-racer');
             TypeRacer.speedBoostActive = false;
             TypeRacer.consecutiveFastChars = 0;
             TypeRacer.ghostProgress = 0;
@@ -643,9 +644,7 @@ const TypeRacer = {
                 </div>
                 
                 <!-- Text Display -->
-                <div class="tr-text-display" id="tr-text-display" ${TypeRacer.isMobile ? 'onclick="TypeRacer.focusInput()"' : ''}>
-                    ${displayText}
-                </div>
+                <div class="tr-text-display" id="tr-text-display" ${TypeRacer.isMobile ? 'onclick="TypeRacer.focusInput()"' : ''}>${displayText}</div>
                 
                 <!-- Input Area -->
                 <div class="tr-input-area">
@@ -1036,6 +1035,7 @@ const TypeRacer = {
         
         // Save stats
         TypeRacer.saveStats(finalWpm, TypeRacer.accuracy);
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: finalWpm, won: true, quietBest: true });
         
         // Award XP
         let xpEarned = Math.floor(finalWpm / 2);

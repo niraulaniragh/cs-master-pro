@@ -23,8 +23,7 @@ const GameExit = (() => {
         'fillcode-modal': 'FillCode',
         'boss-battle-modal': 'BossBattle',
         'goldquest-modal': 'GoldQuest',
-        'factory-modal': 'Factory',
-        'td-modal': 'TowerDefense'
+        'factory-modal': 'Factory'
     };
 
     // Top-level consts in classic scripts are not properties of window,
@@ -66,7 +65,9 @@ const GameExit = (() => {
         if (disarmTimer) { clearTimeout(disarmTimer); disarmTimer = null; }
         if (button) {
             button.classList.remove('armed');
-            label.textContent = 'Quit';
+            // Only write when it changes: writing the same text still counts as a
+            // page change, which re-ran this check every frame and kept the page busy
+            if (label.textContent !== 'Quit') label.textContent = 'Quit';
         }
     };
 
@@ -100,11 +101,18 @@ const GameExit = (() => {
 
     let pollTimer = null;
 
+    // When each game window was first seen. A window that has only just opened
+    // is still fading in, so its own ✕ can't be measured yet: waiting a moment
+    // stops Quit flashing up for half a second every time a game opens.
+    const seenAt = new WeakMap();
+    const SETTLE_MS = 450;
+
     const update = () => {
         updateScheduled = false;
         if (!button) return;
         const modal = topGame();
-        const show = !!modal && !hasVisibleClose(modal);
+        if (modal && !seenAt.has(modal)) seenAt.set(modal, Date.now());
+        const show = !!modal && !hasVisibleClose(modal) && Date.now() - seenAt.get(modal) > SETTLE_MS;
         button.classList.toggle('visible', show);
         if (!show) disarm();
         // Game windows fade in and swap screens with CSS classes, which the

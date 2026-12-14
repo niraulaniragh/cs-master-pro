@@ -140,7 +140,7 @@
     display: block;
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
     /* Fix: Prevent text overflow */
     white-space: nowrap;
     overflow: hidden;
@@ -216,7 +216,7 @@
 
 .sr-lb-rank { width: 30px; }
 .sr-lb-name { flex: 1; }
-.sr-lb-score { font-weight: 700; color: var(--primary); }
+.sr-lb-score { font-weight: 700; color: var(--primary-light); }
 
 /* Speed Run Game View */
 .sr-game-view {
@@ -700,7 +700,7 @@
 .bp-score {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .battle-vs {
@@ -914,7 +914,7 @@
     display: block;
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .bf-hp {
@@ -966,7 +966,7 @@
 
 .mm-si-score {
     display: block;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .mm-si-time {
@@ -1209,7 +1209,7 @@
     display: block;
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .tr-ls-label {
@@ -1701,7 +1701,7 @@
 
 .fc-score {
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .fc-challenge {
@@ -1756,7 +1756,7 @@
     border-radius: var(--radius-sm);
     font-family: 'Fira Code', monospace;
     font-size: 1rem;
-    color: var(--primary);
+    color: var(--primary-light);
     text-align: center;
     /* Fix: Ensure minimum height for touch */
     min-height: 36px;
@@ -2222,7 +2222,7 @@
     display: block;
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .brs-label {
@@ -2273,7 +2273,7 @@
     display: block;
     font-size: 2rem;
     font-weight: 700;
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .gqs-label {
@@ -2326,7 +2326,7 @@
 .game-difficulty.medium { background: rgba(251, 191, 36, 0.2); color: var(--yellow); }
 .game-difficulty.hard { background: rgba(239, 68, 68, 0.2); color: var(--red); }
 .game-difficulty.variable { background: rgba(59, 130, 246, 0.2); color: var(--blue); }
-.game-difficulty.easyhard { background: rgba(168, 85, 247, 0.2); color: var(--primary); }
+.game-difficulty.easyhard { background: rgba(168, 85, 247, 0.2); color: var(--primary-light); }
 
 .game-card-title {
     font-size: 1.25rem;
@@ -2393,7 +2393,7 @@
 }
 
 .mini-lb-table tr.current-user-row td {
-    color: var(--primary);
+    color: var(--primary-light);
     font-weight: 600;
 }
 
@@ -2994,7 +2994,7 @@
 }
 
 .games-view .game-card:hover .game-card-title {
-    color: var(--primary);
+    color: var(--primary-light);
 }
 
 .games-view .game-card-header,

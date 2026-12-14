@@ -1,649 +1,637 @@
 /**
- * TowerDefense.js - Knowledge Tower Defense Game
- * Defend your base by answering questions to power your towers
+ * TowerDefense.js - "Firewall Defense", a tower defence game built on ArcadeKit.
+ *
+ * Malware (bugs, viruses, worms, trojans, and a ransomware boss every fifth
+ * wave) crawls along the data cable towards your server. Build firewalls,
+ * scanners, encryptors and patch cannons beside the cable to stop it.
+ * Towers cost gold, and gold comes from answering the questions above the map:
+ * every right answer pays, and three in a row overclocks every tower.
+ * The waves never stop: the score is how long you keep the server safe.
+ *
+ * The simulation works in grid cells on a 14 x 8 map. On tall phone screens
+ * the map is drawn turned on its side; only drawing and tapping change.
  */
+const TowerDefense = (() => {
+    const COLS = 14;
+    const ROWS = 8;
+    const FONT = (typeof ArcadeKit !== 'undefined' && ArcadeKit.FONT) || 'system-ui, sans-serif';
+    // The cable, as cell-centre waypoints (x = column, y = row); the last cell is the server
+    const WAYPOINTS = [[-0.6, 1.5], [3.5, 1.5], [3.5, 5.5], [7.5, 5.5], [7.5, 2.5], [10.5, 2.5], [10.5, 6.5], [13.5, 6.5]];
 
-const TowerDefense = {
-    isPlaying: false,
-    health: 100,
-    gold: 50,
-    wave: 1,
-    score: 0,
-    questions: [],
-    currentQuestion: null,
-    currentQuestionIndex: 0,
-    towers: [],
-    enemies: [],
-    waveInProgress: false,
-    questionActive: false,
-    waveLoopTimer: null,
-    animationFrameId: null, // Track animation frame for cleanup
-    lastAttackTime: {}, // Track per-tower attack cooldowns
-    attackCooldown: 500, // ms between tower attacks
-    
-    towerTypes: {
-        basic: { name: 'Code Tower', cost: 25, damage: 10, range: 100, icon: '🗼', color: '#3b82f6' },
-        fire: { name: 'Bug Blaster', cost: 50, damage: 20, range: 100, icon: '🔥', color: '#ef4444' },
-        ice: { name: 'Freeze Ray', cost: 50, damage: 15, range: 100, icon: '❄️', color: '#06b6d4', slow: 0.5 },
-        lightning: { name: 'Logic Zapper', cost: 75, damage: 30, range: 100, icon: '⚡', color: '#eab308' }
-    },
-    
-    enemyTypes: {
-        bug: { name: 'Bug', health: 30, speed: 1, icon: '🐛', reward: 10 },
-        virus: { name: 'Virus', health: 50, speed: 1.5, icon: '🦠', reward: 15 },
-        trojan: { name: 'Trojan', health: 80, speed: 0.8, icon: '🐴', reward: 25 },
-        worm: { name: 'Worm', health: 100, speed: 1.2, icon: '🪱', reward: 30 },
-        boss: { name: 'Malware Boss', health: 200, speed: 0.5, icon: '👾', reward: 100 }
-    },
-
-    open: () => {
-        const modal = document.createElement('div');
-        modal.id = 'td-modal';
-        modal.className = 'game-modal active';
-        modal.innerHTML = `<div class="game-container td-container">${TowerDefense.renderMenu()}</div>`;
-        document.body.appendChild(modal);
-    },
-    
-    startAsHost: (game) => { TowerDefense.open(); },
-    startAsPlayer: (game) => { TowerDefense.open(); },
-
-    close: () => {
-        TowerDefense.cleanup();
-        const modal = document.getElementById('td-modal');
-        if (modal) {
-            modal.classList.remove('active');
-            setTimeout(() => modal.remove(), 300);
+    const SEGS = [];
+    let PATH_LEN = 0;
+    for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+        const [x1, y1] = WAYPOINTS[i];
+        const [x2, y2] = WAYPOINTS[i + 1];
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        SEGS.push({ x1, y1, x2, y2, len, start: PATH_LEN });
+        PATH_LEN += len;
+    }
+    const pointAt = (dist) => {
+        for (const s of SEGS) {
+            if (dist <= s.start + s.len) {
+                const k = Math.max(0, (dist - s.start) / s.len);
+                return { x: s.x1 + (s.x2 - s.x1) * k, y: s.y1 + (s.y2 - s.y1) * k };
+            }
         }
-    },
+        const last = SEGS[SEGS.length - 1];
+        return { x: last.x2, y: last.y2 };
+    };
+    // Cells the cable runs through (nothing can be built there)
+    const PATH_CELLS = new Set();
+    for (const s of SEGS) {
+        const steps = Math.ceil(s.len * 4);
+        for (let k = 0; k <= steps; k++) {
+            const x = s.x1 + (s.x2 - s.x1) * (k / steps);
+            const y = s.y1 + (s.y2 - s.y1) * (k / steps);
+            const c = Math.floor(x), r = Math.floor(y);
+            if (c >= 0 && c < COLS && r >= 0 && r < ROWS) PATH_CELLS.add(`${c},${r}`);
+        }
+    }
 
-    renderMenu: () => {
-        const stats = TowerDefense.getStats();
-        return `
-            <div class="game-header">
-                <h2>🏰 Tower Defense</h2>
-                <button class="close-btn" onclick="TowerDefense.close()">✕</button>
-            </div>
-            <div class="td-menu">
-                <div class="td-hero">
-                    <div class="td-graphic">
-                        <span class="tower-icon">🏰</span>
-                        <span class="enemy-icon">🐛</span>
-                        <span class="enemy-icon">🦠</span>
-                    </div>
-                    <h3>Defend Your Knowledge Base!</h3>
-                    <p>Answer questions to power your towers and defeat the bugs!</p>
-                </div>
-                <div class="td-stats">
-                    <div class="td-stat"><span>🏆</span><span>${stats.highScore || 0}</span><span>High Score</span></div>
-                    <div class="td-stat"><span>🌊</span><span>${stats.highestWave || 0}</span><span>Best Wave</span></div>
-                    <div class="td-stat"><span>🐛</span><span>${stats.totalKills || 0}</span><span>Bugs Killed</span></div>
-                </div>
-                <div class="td-start">
-                    <h4>Select Difficulty</h4>
-                    <div class="td-difficulties">
-                        <button class="td-diff-btn" onclick="TowerDefense.start('easy')">
-                            <span>🟢</span><span>Easy</span><span>More gold, weaker enemies</span>
-                        </button>
-                        <button class="td-diff-btn" onclick="TowerDefense.start('normal')">
-                            <span>🟡</span><span>Normal</span><span>Balanced challenge</span>
-                        </button>
-                        <button class="td-diff-btn" onclick="TowerDefense.start('hard')">
-                            <span>🔴</span><span>Hard</span><span>Less gold, stronger enemies</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-    },
-    
-    start: (difficulty) => {
-        TowerDefense.isPlaying = true;
-        TowerDefense.health = 100;
-        TowerDefense.gold = difficulty === 'easy' ? 75 : difficulty === 'normal' ? 50 : 35;
-        TowerDefense.wave = 1;
-        TowerDefense.score = 0;
-        TowerDefense.towers = [];
-        TowerDefense.enemies = [];
-        TowerDefense.currentQuestionIndex = 0;
-        TowerDefense.difficulty = difficulty;
-        TowerDefense.lastAttackTime = {};
-        TowerDefense.waveInProgress = false;
-        TowerDefense.questionActive = false;
-        
-        if (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) && QUESTIONS.length > 0) {
-            TowerDefense.questions = [...QUESTIONS].sort(() => Math.random() - 0.5);
+    const TOWERS = {
+        firewall: { name: 'Firewall', icon: '🔥', color: '#f97316', cost: 40, range: 2.2, rate: 1.6, damage: 12, speed: 10 },
+        scanner: { name: 'Scanner', icon: '📡', color: '#22d3ee', cost: 60, range: 1.8, rate: 0.8, damage: 15, speed: 8, splash: 1.0 },
+        encrypt: { name: 'Encryptor', icon: '🔒', color: '#a78bfa', cost: 50, range: 2.0, rate: 1.0, damage: 5, speed: 9, slow: 1.6 },
+        patch: { name: 'Patch cannon', icon: '🎯', color: '#facc15', cost: 90, range: 3.4, rate: 0.45, damage: 55, speed: 14, strongest: true }
+    };
+    const ORDER = ['firewall', 'scanner', 'encrypt', 'patch'];
+    const ENEMIES = {
+        bug: { icon: '🐛', color: '#a3e635', hp: 30, speed: 1.55, reward: 6 },
+        virus: { icon: '🦠', color: '#f472b6', hp: 62, speed: 1.15, reward: 9 },
+        worm: { icon: '🪱', color: '#fb923c', hp: 42, speed: 2.2, reward: 10 },
+        trojan: { icon: '🐴', color: '#facc15', hp: 150, speed: 0.85, reward: 18 },
+        ransom: { icon: '💀', color: '#ef4444', hp: 650, speed: 0.62, reward: 90, boss: true, breach: 3 }
+    };
+
+    const stats = (t) => {
+        const T = TOWERS[t.type];
+        const k = t.level - 1;
+        return { range: T.range * (1 + 0.12 * k), rate: T.rate * (1 + 0.15 * k), damage: T.damage * (1 + 0.5 * k) };
+    };
+    const upgradeCost = (t) => Math.round(TOWERS[t.type].cost * 0.8 * t.level);
+    const hpScale = (n) => 1 + 0.2 * (n - 1) + 0.012 * (n - 1) * (n - 1);
+
+    const waveList = (n) => {
+        const list = [];
+        const add = (type, k) => { for (let i = 0; i < k; i++) list.push(type); };
+        if (n % 5 === 0) {
+            add('bug', 3 + n);
+            add('virus', Math.floor(n / 2));
         } else {
-            TowerDefense.questions = [
-                { id: 'td1', question: 'What is an algorithm?', options: ['A set of instructions', 'A type of computer', 'A programming language', 'A data type'], answer: 0 },
-                { id: 'td2', question: 'What does RAM store?', options: ['Permanent data', 'Temporary data', 'Programs only', 'Nothing'], answer: 1 }
-            ];
+            add('bug', 4 + Math.ceil(n * 0.8));
+            if (n >= 2) add('virus', Math.ceil(n * 0.7));
+            if (n >= 3) add('worm', Math.ceil((n - 2) * 0.8));
+            if (n >= 4) add('trojan', Math.ceil((n - 3) * 0.5));
         }
-        
-        TowerDefense.showGame();
-    },
-    
-    showGame: () => {
-        const container = document.querySelector('.td-container');
-        if (!container) return;
-        
-        container.innerHTML = `
-            <div class="game-header">
-                <h2>🏰 Wave ${TowerDefense.wave}</h2>
-                <button class="close-btn" onclick="TowerDefense.close()">✕</button>
-            </div>
-            <div class="td-game">
-                <div class="td-hud">
-                    <div class="hud-item"><span>❤️</span><span id="td-health">${TowerDefense.health}</span></div>
-                    <div class="hud-item"><span>🪙</span><span id="td-gold">${TowerDefense.gold}</span></div>
-                    <div class="hud-item"><span>🌊</span><span id="td-wave">${TowerDefense.wave}</span></div>
-                    <div class="hud-item"><span>🎯</span><span id="td-score">${TowerDefense.score}</span></div>
-                </div>
-                
-                <div class="td-battlefield" id="td-battlefield">
-                    <div class="td-path">
-                        <div class="td-spawn">🚪</div>
-                        <div class="td-track" id="td-track"></div>
-                        <div class="td-base">🏰</div>
-                    </div>
-                    <div class="td-towers" id="td-towers"></div>
-                </div>
-                
-                <div class="td-controls">
-                    <div class="td-shop">
-                        <span class="shop-label">Build Tower:</span>
-                        ${Object.entries(TowerDefense.towerTypes).map(([key, tower]) => `
-                            <button class="tower-btn" onclick="TowerDefense.buildTower('${key}')" title="${tower.name} - ${tower.cost} gold">
-                                <span class="tower-icon">${tower.icon}</span>
-                                <span class="tower-cost">${tower.cost}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                    <button class="btn btn-primary" id="start-wave-btn" onclick="TowerDefense.startWave()">
-                        ▶️ Start Wave ${TowerDefense.wave}
-                    </button>
-                </div>
-                
-                <div class="td-question-area" id="td-question" style="display: none;"></div>
-            </div>
-        `;
-        
-        TowerDefense.renderTowers();
-    },
-    
-    buildTower: (type) => {
-        const tower = TowerDefense.towerTypes[type];
-        if (!tower) {
-            TowerDefense.showToast('Invalid tower type!', 'error');
-            return;
+        for (let i = list.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [list[i], list[j]] = [list[j], list[i]];
         }
-        
-        if (TowerDefense.gold < tower.cost) {
-            TowerDefense.showToast('Not enough gold!', 'error');
-            return;
-        }
-        
-        if (TowerDefense.towers.length >= 6) {
-            TowerDefense.showToast('Maximum towers reached!', 'warning');
-            return;
-        }
-        
-        TowerDefense.gold -= tower.cost;
-        const towerId = Date.now() + '_' + Math.random().toString(36).substr(2, 9);
-        TowerDefense.towers.push({ type, ...tower, id: towerId });
-        TowerDefense.lastAttackTime[towerId] = 0;
-        
-        TowerDefense.updateHUD('gold', TowerDefense.gold);
-        TowerDefense.renderTowers();
-        
-        if (typeof SoundFX !== 'undefined' && SoundFX.play) SoundFX.play('click');
-    },
-    
-    renderTowers: () => {
-        const container = document.getElementById('td-towers');
-        if (!container) return;
-        
-        container.innerHTML = TowerDefense.towers.map((tower, i) => `
-            <div class="td-tower" style="--tower-color: ${tower.color}; left: ${10 + i * 15}%;">
-                <span class="tower-sprite">${tower.icon}</span>
-                <span class="tower-name">${tower.name}</span>
-            </div>
-        `).join('');
-    },
-    
-    startWave: () => {
-        if (TowerDefense.waveInProgress || !TowerDefense.isPlaying) return;
-        TowerDefense.waveInProgress = true;
-        
-        const btn = document.getElementById('start-wave-btn');
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = '⚔️ Wave in Progress...';
-        }
-        
-        // Generate enemies for this wave
-        TowerDefense.generateEnemies();
-        
-        // Start the wave loop
-        TowerDefense.waveLoop();
-    },
-    
-    generateEnemies: () => {
-        TowerDefense.enemies = [];
-        const wave = TowerDefense.wave;
-        const diffMult = TowerDefense.difficulty === 'easy' ? 0.8 : TowerDefense.difficulty === 'hard' ? 1.3 : 1;
-        
-        // More enemies each wave with caps
-        const bugCount = Math.min(3 + wave, 10);
-        const virusCount = wave >= 2 ? Math.min(wave - 1, 5) : 0;
-        const trojanCount = wave >= 4 ? Math.min(wave - 3, 3) : 0;
-        const wormCount = wave >= 6 ? Math.min(wave - 5, 2) : 0;
-        const bossCount = wave % 5 === 0 ? 1 : 0;
-        
-        const addEnemy = (type, count) => {
-            const base = TowerDefense.enemyTypes[type];
-            if (!base) return;
-            
-            for (let i = 0; i < count; i++) {
-                const scaledHealth = Math.round(base.health * diffMult * (1 + wave * 0.1));
-                TowerDefense.enemies.push({
-                    ...base,
-                    type,
-                    health: scaledHealth,
-                    maxHealth: scaledHealth,
-                    baseSpeed: base.speed,
-                    position: -10 - (TowerDefense.enemies.length * 12), // Staggered spawn based on total count
-                    slowedUntil: 0,
-                    id: Date.now() + '_' + Math.random().toString(36).substr(2, 9)
-                });
-            }
+        if (n % 5 === 0) for (let b = 0; b < 1 + Math.floor(n / 10); b++) list.push('ransom');
+        return list;
+    };
+
+    // ---------- screen layout ----------
+    const layout = (g) => {
+        const portrait = g.h > g.w * 1.05;
+        const cols = portrait ? ROWS : COLS;
+        const rows = portrait ? COLS : ROWS;
+        const barH = Math.round(Math.max(56, Math.min(80, g.h * 0.14)));
+        const cell = Math.max(8, Math.floor(Math.min(g.w / cols, (g.h - barH - 6) / rows)));
+        const ox = Math.round((g.w - cell * cols) / 2);
+        const oy = Math.round(Math.max(3, (g.h - barH - cell * rows) / 2));
+        const toScreen = (x, y) => (portrait ? { x: ox + y * cell, y: oy + x * cell } : { x: ox + x * cell, y: oy + y * cell });
+        const cellAt = (px, py) => {
+            const gx = portrait ? (py - oy) / cell : (px - ox) / cell;
+            const gy = portrait ? (px - ox) / cell : (py - oy) / cell;
+            const c = Math.floor(gx), r = Math.floor(gy);
+            return c >= 0 && c < COLS && r >= 0 && r < ROWS ? { c, r } : null;
         };
-        
-        addEnemy('bug', bugCount);
-        addEnemy('virus', virusCount);
-        addEnemy('trojan', trojanCount);
-        addEnemy('worm', wormCount);
-        if (bossCount) addEnemy('boss', bossCount);
-        
-        // Shuffle enemies for varied spawn order
-        TowerDefense.enemies.sort(() => Math.random() - 0.5);
-        
-        // Re-stagger positions after shuffle
-        TowerDefense.enemies.forEach((enemy, i) => {
-            enemy.position = -10 - (i * 12);
-        });
-    },
-    
-    waveLoop: () => {
-        if (!TowerDefense.isPlaying || !TowerDefense.waveInProgress) return;
-        
-        const now = Date.now();
-        let allDead = true;
-        let reachedBase = false;
-        
-        // Move enemies
-        for (let i = 0; i < TowerDefense.enemies.length; i++) {
-            const enemy = TowerDefense.enemies[i];
-            if (enemy.health <= 0) continue;
-            
-            allDead = false;
-            
-            // Calculate speed (check for slow effect)
-            let speed = enemy.baseSpeed;
-            if (enemy.slowedUntil && now < enemy.slowedUntil) {
-                speed *= 0.5;
-            }
-            enemy.speed = speed;
-            
-            enemy.position += speed;
-            
-            // Check if reached base
-            if (enemy.position >= 100) {
-                TowerDefense.health -= 10;
-                enemy.health = 0;
-                reachedBase = true;
-            }
+        // build bar: four towers and the "next wave" button
+        const barY = g.h - barH;
+        const pad = 6, gap = 6;
+        const waveW = Math.min(170, Math.max(84, g.w * 0.22));
+        const towerW = Math.max(40, (g.w - pad * 2 - waveW - gap * 4) / 4);
+        const buttons = ORDER.map((type, i) => ({ kind: 'tower', type, x: pad + i * (towerW + gap), y: barY + 6, w: towerW, h: barH - 12 }));
+        buttons.push({ kind: 'wave', x: g.w - pad - waveW, y: barY + 6, w: waveW, h: barH - 12 });
+        return { portrait, cell, ox, oy, barH, barY, toScreen, cellAt, buttons };
+    };
+
+    const sound = (type) => { try { if (typeof SoundFX !== 'undefined' && SoundFX.play) SoundFX.play(type); } catch (e) { /* optional */ } };
+
+    // ---------- game rules ----------
+    const startWave = (g, early = false) => {
+        const d = g.data;
+        if (d.phase !== 'build') return;
+        if (early && d.timer > 1) {
+            const bonus = Math.floor(d.timer) * 3;
+            d.gold += bonus;
+            d.note = { text: `+${bonus} 🪙 for starting early`, left: 1.6 };
         }
-        
-        // Update health display if enemies reached base
-        if (reachedBase) {
-            TowerDefense.updateHUD('health', TowerDefense.health);
-            
-            if (TowerDefense.health <= 0) {
-                TowerDefense.gameOver();
+        d.wave++;
+        d.phase = 'wave';
+        d.spawn = waveList(d.wave);
+        d.spawnTimer = 0.4;
+        d.banner = { text: d.wave % 5 === 0 ? `Wave ${d.wave}: RANSOMWARE BOSS!` : `Wave ${d.wave}`, left: 1.8 };
+        sound(d.wave % 5 === 0 ? 'powerup' : 'whoosh');
+    };
+
+    const waveCleared = (g) => {
+        const d = g.data;
+        d.phase = 'build';
+        d.timer = Math.max(6, 11 - d.wave * 0.25);
+        const bonus = 20 + d.wave * 5;
+        d.gold += bonus;
+        g.addScore(50 * d.wave);
+        d.banner = { text: `Wave ${d.wave} cleared! +${bonus} 🪙`, left: 2 };
+        sound('success');
+    };
+
+    const hurt = (g, e, dmg) => {
+        if (e.hp <= 0) return;
+        e.hp -= dmg;
+        e.hit = 0.1;
+        if (e.hp > 0) return;
+        const d = g.data;
+        const base = ENEMIES[e.type];
+        d.gold += base.reward;
+        d.killed++;
+        const L = layout(g);
+        const p = pointAt(e.d);
+        const sp = L.toScreen(p.x, p.y);
+        g.addScore(base.reward * 2, sp.x, sp.y - L.cell * 0.4, '#fde68a');
+        g.fx.burst(sp.x, sp.y, base.color, base.boss ? 44 : 14, base.boss ? 280 : 160);
+        if (base.boss) {
+            g.fx.shake = 0.5;
+            g.fx.float('Ransomware destroyed!', sp.x, sp.y - L.cell, '#fca5a5', 20);
+            sound('victory');
+        } else if (d.t - d.lastPop > 0.12) {
+            d.lastPop = d.t;
+            sound('pop');
+        }
+    };
+
+    const impact = (g, sh, p) => {
+        const d = g.data;
+        const T = TOWERS[sh.type];
+        const sp = layout(g).toScreen(p.x, p.y);
+        if (T.splash) {
+            for (const e of d.enemies) {
+                const q = pointAt(e.d);
+                if (Math.hypot(q.x - p.x, q.y - p.y) <= T.splash) hurt(g, e, sh.damage);
+            }
+            g.fx.burst(sp.x, sp.y, T.color, 10, 150);
+        } else if (sh.target && sh.target.hp > 0) {
+            if (T.slow) sh.target.slowFor = T.slow;
+            hurt(g, sh.target, sh.damage);
+            g.fx.burst(sp.x, sp.y, T.color, 5, 90);
+        }
+    };
+
+    // Tap hints ("Build beside the cable", "Need 50 🪙"...): only the newest one
+    // stays on screen, so quick taps don't pile up overlapping messages
+    const hint = (g, text, x, y) => {
+        const list = g.fx.floats;
+        if (Array.isArray(list)) {
+            for (let i = list.length - 1; i >= 0; i--) if (list[i].hint) list.splice(i, 1);
+        }
+        g.fx.float(text, x, y, text === 'Fully upgraded' ? '#cbd5e1' : '#fca5a5', 14);
+        if (Array.isArray(list) && list.length) list[list.length - 1].hint = true;
+    };
+
+    const upgrade = (g, t, sp) => {
+        const d = g.data;
+        d.showRange = { c: t.c, r: t.r, left: 1.6 };
+        if (t.level >= 3) {
+            hint(g, 'Fully upgraded', sp.x, sp.y);
+            return;
+        }
+        const cost = upgradeCost(t);
+        if (d.gold < cost) {
+            hint(g, `Upgrade costs ${cost} 🪙`, sp.x, sp.y);
+            return;
+        }
+        d.gold -= cost;
+        t.level++;
+        g.fx.float(`Level ${t.level}!`, sp.x, sp.y - 10, '#fde68a', 16);
+        g.fx.burst(sp.x, sp.y, TOWERS[t.type].color, 18, 160);
+        sound('powerup');
+    };
+
+    // ---------- drawing helpers ----------
+    const rr = (ctx, x, y, w, h, r) => g_draw.roundRect(ctx, x, y, w, h, r);
+    let g_draw = null;
+    const text = (ctx, str, x, y, size, color, weight = 800, align = 'center') => {
+        ctx.font = `${weight} ${Math.max(9, Math.round(size))}px ${FONT}`;
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        ctx.fillText(str, x, y);
+    };
+
+    const def = {
+        key: 'tower-defense',
+        id: 'firewall-defense-modal',
+        title: 'Firewall Defense',
+        icon: '🛡️',
+        color: '#f97316',
+        tagline: 'Answer questions to earn gold, build defences and keep the malware away from your server.',
+        howTo: [
+            'Malware crawls along the cable to your <b>server</b>. Tap an empty square beside the cable to <b>build</b> the tower chosen in the bar below.',
+            '<b>Answer the questions above</b> to earn gold. Three right in a row <b>overclocks</b> every tower.',
+            'Tap a tower to <b>upgrade</b> it. A ransomware boss attacks every fifth wave. How many waves can you survive?'
+        ],
+        keys: '1-4 answer · ← → choose a tower · Space sends the next wave early · P to pause',
+        touch: 'Tap an answer above, then tap the map to build',
+        lives: 10,
+        tapAnswers: true,
+        showWhy: true,
+        wrongCostsLife: false,
+        nextDelay: 0.5,
+        wrongDelay: 3.4,
+
+        setup(g) {
+            g_draw = g.draw;
+            g.data = {
+                gold: 100, wave: 0, phase: 'build', timer: 12,
+                towers: [], enemies: [], shots: [], spawn: [], spawnTimer: 0,
+                selected: 'firewall', overclock: 0, showRange: null, banner: null, note: null,
+                killed: 0, t: 0, lastPop: 0
+            };
+        },
+
+        idle(g, dt) {
+            if (g.data) g.data.t = (g.data.t || 0) + dt;
+        },
+
+        onAnswer(g, q, ok) {
+            const d = g.data;
+            if (!ok) return;
+            const pay = 20 + 5 * Math.min(4, Math.max(0, g.streak - 1));
+            d.gold += pay;
+            d.note = { text: `+${pay} 🪙 for a right answer`, left: 1.5 };
+            if (g.streak > 0 && g.streak % 3 === 0) {
+                d.overclock = 6;
+                d.banner = { text: '⚡ OVERCLOCK! Towers fire twice as fast', left: 1.8 };
+                sound('powerup');
+            }
+        },
+
+        input(g, act, down) {
+            if (!down) return;
+            const d = g.data;
+            if (act.startsWith('pick')) {
+                if (g.q && !g.q.done) g.answer(Number(act.slice(4)));
+            } else if (act === 'left' || act === 'right') {
+                const i = ORDER.indexOf(d.selected);
+                d.selected = ORDER[(i + (act === 'left' ? ORDER.length - 1 : 1)) % ORDER.length];
+            } else if (act === 'fire') {
+                startWave(g, true);
+            }
+        },
+
+        tap(g, x, y) {
+            const d = g.data;
+            const L = layout(g);
+            if (y >= L.barY) {
+                const b = L.buttons.find(o => x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h);
+                if (!b) return;
+                if (b.kind === 'tower') d.selected = b.type;
+                else startWave(g, true);
                 return;
             }
-        }
-        
-        // Tower attacks with cooldown
-        TowerDefense.processTowerAttacks(now);
-        
-        // Render enemies (batched)
-        TowerDefense.renderEnemies();
-        
-        // Check wave complete
-        const allEnemiesDead = TowerDefense.enemies.every(e => e.health <= 0);
-        if (allDead || allEnemiesDead) {
-            TowerDefense.waveComplete();
-            return;
-        }
-        
-        // Show question periodically (reduced frequency, only when not already active)
-        if (!TowerDefense.questionActive && Math.random() < 0.05) {
-            TowerDefense.showQuestion();
-        }
-        
-        // Schedule next frame with proper timer tracking
-        TowerDefense.waveLoopTimer = setTimeout(() => {
-            if (TowerDefense.isPlaying && TowerDefense.waveInProgress) {
-                TowerDefense.animationFrameId = requestAnimationFrame(() => TowerDefense.waveLoop());
+            const cell = L.cellAt(x, y);
+            if (!cell) return;
+            const sp = L.toScreen(cell.c + 0.5, cell.r + 0.5);
+            const existing = d.towers.find(t => t.c === cell.c && t.r === cell.r);
+            if (existing) { upgrade(g, existing, sp); return; }
+            if (PATH_CELLS.has(`${cell.c},${cell.r}`)) {
+                hint(g, 'Build beside the cable', sp.x, sp.y);
+                return;
             }
-        }, 100);
-    },
-    
-    processTowerAttacks: (now) => {
-        // Find alive enemies in range, sorted by position (closest to base first)
-        const aliveEnemies = TowerDefense.enemies
-            .filter(e => e.health > 0 && e.position >= 0 && e.position <= 100)
-            .sort((a, b) => b.position - a.position);
-        
-        if (aliveEnemies.length === 0) return;
-        
-        let goldGained = 0;
-        let scoreGained = 0;
-        
-        TowerDefense.towers.forEach(tower => {
-            // Check cooldown
-            const lastAttack = TowerDefense.lastAttackTime[tower.id] || 0;
-            if (now - lastAttack < TowerDefense.attackCooldown) return;
-            
-            // Find target (prioritize closest to base)
-            const target = aliveEnemies.find(e => e.health > 0);
-            if (!target) return;
-            
-            // Attack
-            TowerDefense.lastAttackTime[tower.id] = now;
-            target.health -= tower.damage;
-            
-            // Apply slow effect for ice towers
-            if (tower.slow) {
-                target.slowedUntil = now + 2000; // 2 second slow
+            const T = TOWERS[d.selected];
+            if (d.gold < T.cost) {
+                hint(g, `Need ${T.cost} 🪙: answer questions!`, sp.x, sp.y);
+                return;
             }
-            
-            // Check if killed
-            if (target.health <= 0) {
-                goldGained += target.reward;
-                scoreGained += target.reward;
-            }
-        });
-        
-        // Batch update gold/score
-        if (goldGained > 0) {
-            TowerDefense.gold += goldGained;
-            TowerDefense.score += scoreGained;
-            TowerDefense.updateHUD('gold', TowerDefense.gold);
-            TowerDefense.updateHUD('score', TowerDefense.score);
-        }
-    },
-    
-    renderEnemies: () => {
-        const track = document.getElementById('td-track');
-        if (!track) return;
-        
-        // Build HTML in one pass
-        const html = [];
-        for (let i = 0; i < TowerDefense.enemies.length; i++) {
-            const e = TowerDefense.enemies[i];
-            if (e.health > 0 && e.position >= 0) {
-                const healthPct = Math.max(0, (e.health / e.maxHealth) * 100);
-                const isSlowed = e.slowedUntil && Date.now() < e.slowedUntil;
-                html.push(`
-                    <div class="td-enemy${isSlowed ? ' slowed' : ''}" style="left: ${Math.min(e.position, 100)}%">
-                        <div class="enemy-health" style="width: ${healthPct}%"></div>
-                        <span class="enemy-sprite">${e.icon}</span>
-                    </div>
-                `);
-            }
-        }
-        track.innerHTML = html.join('');
-    },
-    
-    showQuestion: () => {
-        if (!TowerDefense.questions || TowerDefense.questions.length === 0) return;
-        
-        if (TowerDefense.currentQuestionIndex >= TowerDefense.questions.length) {
-            TowerDefense.currentQuestionIndex = 0;
-        }
-        
-        let q = TowerDefense.questions[TowerDefense.currentQuestionIndex];
-        if (!q || !q.options || !Array.isArray(q.options)) return;
-        
-        // Shuffle options
-        if (typeof Helpers !== 'undefined' && Helpers.shuffleOptions) {
-            q = Helpers.shuffleOptions(q);
-        }
-        
-        TowerDefense.currentQuestion = q;
-        TowerDefense.questionActive = true;
-        
-        const questionArea = document.getElementById('td-question');
-        if (questionArea) {
-            questionArea.style.display = 'block';
-            questionArea.innerHTML = `
-                <div class="td-question-card">
-                    <p>${TowerDefense.escapeHtml(q.question)}</p>
-                    <div class="td-options">
-                        ${q.options.map((opt, i) => `<button class="td-option" onclick="TowerDefense.answer(${i})">${TowerDefense.escapeHtml(opt)}</button>`).join('')}
-                    </div>
-                </div>
-            `;
-        }
-    },
-    
-    answer: (index) => {
-        const q = TowerDefense.currentQuestion;
-        if (!q) return;
-        
-        TowerDefense.questionActive = false;
-        const isCorrect = index === q.answer;
-        
-        if (isCorrect) {
-            // Power up towers - deal bonus damage to all enemies
-            let goldGained = 0;
-            let scoreGained = 0;
-            
-            TowerDefense.enemies.forEach(e => {
-                if (e.health > 0) {
-                    e.health -= 20;
-                    if (e.health <= 0) {
-                        goldGained += e.reward;
-                        scoreGained += e.reward;
-                    }
-                }
-            });
-            
-            TowerDefense.gold += goldGained;
-            TowerDefense.score += scoreGained;
-            TowerDefense.updateHUD('gold', TowerDefense.gold);
-            TowerDefense.updateHUD('score', TowerDefense.score);
-            
-            TowerDefense.showToast('⚡ Towers powered up! Bonus damage dealt!', 'success');
-            if (typeof SRSSystem !== 'undefined' && SRSSystem.recordAnswer) SRSSystem.recordAnswer(q.id, true);
-        } else {
-            TowerDefense.showToast('❌ Wrong! Enemies advance faster!', 'error');
-            TowerDefense.enemies.forEach(e => {
-                if (e.health > 0) e.position += 10;
-            });
-            if (typeof SRSSystem !== 'undefined' && SRSSystem.recordAnswer) SRSSystem.recordAnswer(q.id, false);
-        }
-        
-        if (typeof StreakSystem !== 'undefined' && StreakSystem.recordActivity) {
-            StreakSystem.recordActivity('question');
-            if (isCorrect) StreakSystem.recordActivity('correct');
-        }
-        
-        TowerDefense.currentQuestionIndex++;
-        
-        const questionArea = document.getElementById('td-question');
-        if (questionArea) questionArea.style.display = 'none';
-    },
-    
-    waveComplete: () => {
-        TowerDefense.waveInProgress = false;
-        
-        // Clear any pending timer
-        if (TowerDefense.waveLoopTimer) {
-            clearTimeout(TowerDefense.waveLoopTimer);
-            TowerDefense.waveLoopTimer = null;
-        }
-        
-        // Cancel animation frame
-        if (TowerDefense.animationFrameId) {
-            cancelAnimationFrame(TowerDefense.animationFrameId);
-            TowerDefense.animationFrameId = null;
-        }
-        
-        TowerDefense.wave++;
-        
-        // Bonus gold scales with difficulty
-        const diffBonus = TowerDefense.difficulty === 'easy' ? 1.2 : TowerDefense.difficulty === 'hard' ? 0.8 : 1;
-        const waveBonus = Math.round(TowerDefense.wave * 10 * diffBonus);
-        TowerDefense.gold += waveBonus;
-        
-        TowerDefense.showToast(`🌊 Wave ${TowerDefense.wave - 1} Complete! +${waveBonus} gold`, 'success');
-        
-        // Update UI
-        TowerDefense.updateHUD('wave', TowerDefense.wave);
-        TowerDefense.updateHUD('gold', TowerDefense.gold);
-        
-        const btn = document.getElementById('start-wave-btn');
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = `▶️ Start Wave ${TowerDefense.wave}`;
-        }
-        
-        // Update header
-        const header = document.querySelector('.td-container .game-header h2');
-        if (header) header.textContent = `🏰 Wave ${TowerDefense.wave}`;
-    },
-    
-    gameOver: () => {
-        TowerDefense.isPlaying = false;
-        TowerDefense.waveInProgress = false;
-        
-        // Clear timer
-        if (TowerDefense.waveLoopTimer) {
-            clearTimeout(TowerDefense.waveLoopTimer);
-            TowerDefense.waveLoopTimer = null;
-        }
-        
-        // Cancel animation frame
-        if (TowerDefense.animationFrameId) {
-            cancelAnimationFrame(TowerDefense.animationFrameId);
-            TowerDefense.animationFrameId = null;
-        }
-        
-        const killCount = TowerDefense.enemies.filter(e => e.health <= 0).length;
-        
-        const stats = TowerDefense.getStats();
-        stats.highScore = Math.max(stats.highScore || 0, TowerDefense.score);
-        stats.highestWave = Math.max(stats.highestWave || 0, TowerDefense.wave - 1);
-        stats.totalKills = (stats.totalKills || 0) + killCount;
-        TowerDefense.saveStats(stats);
-        
-        const xpEarned = Math.round(TowerDefense.score / 5);
-        if (typeof AppState !== 'undefined' && AppState.getState && AppState.setState) {
-            const user = AppState.getState('user') || {};
-            user.xp = (user.xp || 0) + xpEarned;
-            AppState.setState('user', user);
-        }
-        
-        const container = document.querySelector('.td-container');
-        if (container) {
-            container.innerHTML = `
-                <div class="game-header"><h2>🏰 Game Over!</h2><button class="close-btn" onclick="TowerDefense.close()">✕</button></div>
-                <div class="td-results">
-                    <div class="results-graphic"><span class="big-icon">🏰</span></div>
-                    <h3>Your base was overrun!</h3>
-                    <div class="results-stats">
-                        <div class="result-item"><span>Waves Survived</span><span>${TowerDefense.wave - 1}</span></div>
-                        <div class="result-item"><span>Final Score</span><span>${TowerDefense.score}</span></div>
-                        <div class="result-item"><span>Bugs Killed</span><span>${killCount}</span></div>
-                        <div class="result-item"><span>XP Earned</span><span>+${xpEarned}</span></div>
-                    </div>
-                    <div class="results-actions">
-                        <button class="btn btn-primary" onclick="TowerDefense.close(); TowerDefense.open();">Play Again</button>
-                        <button class="btn btn-secondary" onclick="TowerDefense.close()">Exit</button>
-                    </div>
-                </div>
-            `;
-        }
-    },
-    
-    // Helper: Update HUD element safely
-    updateHUD: (id, value) => {
-        const el = document.getElementById('td-' + id);
-        if (el) el.textContent = value;
-    },
-    
-    // Helper: Show toast notification with fallback
-    showToast: (message, type) => {
-        if (typeof Toast !== 'undefined' && Toast.show) {
-            Toast.show(message, type);
-        } else {
-            console.log(`[${type}] ${message}`);
-        }
-    },
-    
-    // Helper: Escape HTML to prevent XSS
-    escapeHtml: (text) => {
-        if (typeof text !== 'string') return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    },
-    
-    getStats: () => {
-        try {
-            return JSON.parse(localStorage.getItem('csmaster_td') || '{}');
-        } catch (e) {
-            console.warn('Failed to load TowerDefense stats:', e);
-            return {};
-        }
-    },
-    
-    saveStats: (stats) => {
-        try {
-            localStorage.setItem('csmaster_td', JSON.stringify(stats));
-        } catch (e) {
-            console.warn('Failed to save TowerDefense stats:', e);
-        }
-    },
+            d.gold -= T.cost;
+            d.towers.push({ type: d.selected, c: cell.c, r: cell.r, level: 1, cool: 0, flash: 0 });
+            d.showRange = { c: cell.c, r: cell.r, left: 1.6 };
+            g.fx.burst(sp.x, sp.y, T.color, 12, 120);
+            sound('pop');
+        },
 
-    cleanup: () => {
-        // Stop game
-        TowerDefense.isPlaying = false;
-        TowerDefense.waveInProgress = false;
-        TowerDefense.questionActive = false;
-        
-        // Clear any pending timers
-        if (TowerDefense.waveLoopTimer) {
-            clearTimeout(TowerDefense.waveLoopTimer);
-            TowerDefense.waveLoopTimer = null;
+        update(g, dt) {
+            const d = g.data;
+            d.t += dt;
+            d.overclock = Math.max(0, d.overclock - dt);
+            for (const k of ['showRange', 'banner', 'note']) {
+                if (d[k]) { d[k].left -= dt; if (d[k].left <= 0) d[k] = null; }
+            }
+
+            if (d.phase === 'build') {
+                d.timer -= dt;
+                if (d.timer <= 0) startWave(g);
+            } else if (d.spawn.length) {
+                d.spawnTimer -= dt;
+                if (d.spawnTimer <= 0) {
+                    const type = d.spawn.shift();
+                    const base = ENEMIES[type];
+                    const hp = Math.round(base.hp * hpScale(d.wave));
+                    d.enemies.push({ type, hp, max: hp, d: 0, speed: base.speed * (1 + 0.025 * (d.wave - 1)), slowFor: 0, hit: 0, wob: Math.random() * 6 });
+                    d.spawnTimer = Math.max(0.42, 1.0 - d.wave * 0.04) * (base.boss ? 2.2 : 1);
+                }
+            } else if (!d.enemies.length && !g.ending) {
+                waveCleared(g);
+            }
+
+            for (const e of d.enemies) {
+                const slow = e.slowFor > 0 ? 0.5 : 1;
+                e.slowFor = Math.max(0, e.slowFor - dt);
+                e.hit = Math.max(0, e.hit - dt);
+                e.d += e.speed * slow * dt;
+            }
+            const leaked = d.enemies.filter(e => e.d >= PATH_LEN && e.hp > 0);
+            if (leaked.length) {
+                d.enemies = d.enemies.filter(e => e.d < PATH_LEN);
+                const server = layout(g).toScreen(13.5, 6.5);
+                leaked.forEach(e => {
+                    const base = ENEMIES[e.type];
+                    g.loseLives(base.breach || 1, server.x, server.y - 24, base.boss ? '💀 Ransomware got in!' : '💥 Breach!');
+                });
+            }
+
+            const boost = d.overclock > 0 ? 2 : 1;
+            for (const t of d.towers) {
+                t.flash = Math.max(0, t.flash - dt);
+                t.cool -= dt * boost;
+                if (t.cool > 0) continue;
+                const s = stats(t);
+                const T = TOWERS[t.type];
+                let best = null, bestScore = -Infinity;
+                for (const e of d.enemies) {
+                    if (e.hp <= 0) continue;
+                    const p = pointAt(e.d);
+                    if (Math.hypot(p.x - (t.c + 0.5), p.y - (t.r + 0.5)) > s.range) continue;
+                    const score = T.strongest ? e.hp : e.d;
+                    if (score > bestScore) { bestScore = score; best = e; }
+                }
+                if (!best) { t.cool = 0; continue; }
+                t.cool = 1 / s.rate;
+                t.flash = 0.12;
+                d.shots.push({ x: t.c + 0.5, y: t.r + 0.5, target: best, type: t.type, damage: s.damage, speed: T.speed });
+            }
+
+            for (const sh of d.shots) {
+                const alive = sh.target && sh.target.hp > 0;
+                const p = alive ? pointAt(sh.target.d) : (sh.last || { x: sh.x, y: sh.y });
+                sh.last = p;
+                const dx = p.x - sh.x, dy = p.y - sh.y;
+                const dist = Math.hypot(dx, dy);
+                const step = sh.speed * dt;
+                if (dist <= step + 0.12) {
+                    impact(g, sh, p);
+                    sh.done = true;
+                } else {
+                    sh.x += (dx / dist) * step;
+                    sh.y += (dy / dist) * step;
+                }
+            }
+            d.shots = d.shots.filter(s => !s.done);
+            d.enemies = d.enemies.filter(e => e.hp > 0);
+        },
+
+        draw(g, ctx) {
+            const d = g.data;
+            if (!d || !d.towers) return; // set up by open() and by each new run
+            g_draw = g.draw;
+            const L = layout(g);
+            const cell = L.cell;
+
+            // background
+            const bg = ctx.createLinearGradient(0, 0, 0, g.h);
+            bg.addColorStop(0, '#070b18');
+            bg.addColorStop(1, '#0b0f22');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, g.w, g.h);
+
+            // build squares
+            for (let c = 0; c < COLS; c++) {
+                for (let r = 0; r < ROWS; r++) {
+                    if (PATH_CELLS.has(`${c},${r}`)) continue;
+                    const p = L.toScreen(c, r);
+                    ctx.fillStyle = (c + r) % 2 ? 'rgba(99, 102, 241, 0.06)' : 'rgba(99, 102, 241, 0.035)';
+                    rr(ctx, p.x + 2, p.y + 2, cell - 4, cell - 4, cell * 0.18);
+                    ctx.fill();
+                }
+            }
+
+            // the cable
+            ctx.save();
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            WAYPOINTS.forEach(([x, y], i) => { const p = L.toScreen(x, y); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); });
+            ctx.strokeStyle = '#1a1438';
+            ctx.lineWidth = cell * 0.7;
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+            ctx.lineWidth = cell * 0.7;
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 0.35;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = '#7c3aed';
+            ctx.lineWidth = Math.max(2, cell * 0.08);
+            ctx.setLineDash([cell * 0.25, cell * 0.35]);
+            ctx.lineDashOffset = -d.t * cell * 1.2;
+            ctx.shadowColor = '#a78bfa';
+            ctx.shadowBlur = 10;
+            ctx.stroke();
+            ctx.restore();
+
+            // entry and server
+            const entry = L.toScreen(0.1, 1.5);
+            text(ctx, '🌐', entry.x, entry.y, cell * 0.55, '#fff');
+            const sv = L.toScreen(13.5, 6.5);
+            ctx.save();
+            const danger = g.lives <= 3;
+            ctx.shadowColor = danger ? '#ef4444' : '#22d3ee';
+            ctx.shadowBlur = 16 + Math.sin(d.t * 4) * 6;
+            ctx.fillStyle = danger ? '#3b0a0a' : '#06283a';
+            rr(ctx, sv.x - cell * 0.42, sv.y - cell * 0.42, cell * 0.84, cell * 0.84, cell * 0.16);
+            ctx.fill();
+            ctx.restore();
+            text(ctx, '🖥️', sv.x, sv.y, cell * 0.52, '#fff');
+
+            // range ring
+            if (d.showRange) {
+                const t = d.towers.find(o => o.c === d.showRange.c && o.r === d.showRange.r);
+                if (t) {
+                    const p = L.toScreen(t.c + 0.5, t.r + 0.5);
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, d.showRange.left * 1.5) * 0.9;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                    ctx.strokeStyle = TOWERS[t.type].color;
+                    ctx.setLineDash([6, 6]);
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, stats(t).range * cell, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // towers
+            for (const t of d.towers) {
+                const T = TOWERS[t.type];
+                const p = L.toScreen(t.c + 0.5, t.r + 0.5);
+                const s = cell * 0.78;
+                ctx.save();
+                if (d.overclock > 0 || t.flash > 0) {
+                    ctx.shadowColor = d.overclock > 0 ? '#fde68a' : T.color;
+                    ctx.shadowBlur = d.overclock > 0 ? 16 : 10;
+                }
+                ctx.fillStyle = '#11162b';
+                ctx.strokeStyle = T.color;
+                ctx.lineWidth = Math.max(2, cell * 0.06);
+                rr(ctx, p.x - s / 2, p.y - s / 2, s, s, s * 0.24);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+                text(ctx, T.icon, p.x, p.y - cell * 0.02, cell * 0.42, '#fff');
+                for (let k = 0; k < t.level; k++) {
+                    ctx.fillStyle = '#fde68a';
+                    ctx.beginPath();
+                    ctx.arc(p.x - (t.level - 1) * cell * 0.08 + k * cell * 0.16, p.y + s / 2 - cell * 0.02, Math.max(2, cell * 0.05), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // malware
+            for (const e of d.enemies) {
+                const base = ENEMIES[e.type];
+                const q = pointAt(e.d);
+                const p = L.toScreen(q.x, q.y);
+                const bob = Math.sin(d.t * 8 + e.wob) * cell * 0.03;
+                const rad = cell * (base.boss ? 0.42 : 0.3);
+                ctx.save();
+                ctx.shadowColor = e.slowFor > 0 ? '#a78bfa' : base.color;
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = e.hit > 0 ? '#ffffff' : (e.slowFor > 0 ? 'rgba(167, 139, 250, 0.45)' : 'rgba(15, 23, 42, 0.85)');
+                ctx.beginPath();
+                ctx.arc(p.x, p.y + bob, rad, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+                text(ctx, base.icon, p.x, p.y + bob, rad * 1.35, '#fff');
+                // health bar
+                const bw = cell * (base.boss ? 0.95 : 0.66), bh = Math.max(3, cell * 0.07);
+                const bx = p.x - bw / 2, by = p.y - rad - bh - 4 + bob;
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+                ctx.fillRect(bx, by, bw, bh);
+                ctx.fillStyle = e.hp / e.max > 0.5 ? '#34d399' : e.hp / e.max > 0.25 ? '#fbbf24' : '#ef4444';
+                ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.max), bh);
+            }
+
+            // shots
+            for (const sh of d.shots) {
+                const p = L.toScreen(sh.x, sh.y);
+                ctx.save();
+                ctx.fillStyle = TOWERS[sh.type].color;
+                ctx.shadowColor = TOWERS[sh.type].color;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(2.5, cell * (sh.type === 'patch' ? 0.12 : 0.08)), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // status (top-left)
+            const fs = Math.max(13, Math.min(20, cell * 0.36));
+            ctx.save();
+            ctx.fillStyle = 'rgba(6, 9, 19, 0.72)';
+            const status = d.phase === 'build'
+                ? `Wave ${d.wave + 1} in ${Math.max(0, Math.ceil(d.timer))}s`
+                : `Wave ${d.wave} · ${d.enemies.length + d.spawn.length} left`;
+            ctx.font = `800 ${fs}px ${FONT}`;
+            const goldText = `🪙 ${d.gold}`;
+            const w1 = ctx.measureText(goldText).width;
+            ctx.font = `700 ${fs * 0.8}px ${FONT}`;
+            const w2 = ctx.measureText(status).width;
+            rr(ctx, 6, 6, w1 + w2 + 34, fs + 14, 10);
+            ctx.fill();
+            ctx.restore();
+            text(ctx, goldText, 16, 6 + (fs + 14) / 2, fs, '#fde68a', 800, 'left');
+            text(ctx, status, 28 + w1, 6 + (fs + 14) / 2, fs * 0.8, '#cbd5e1', 700, 'left');
+            if (d.overclock > 0) text(ctx, `⚡ Overclock ${Math.ceil(d.overclock)}s`, 12, 6 + fs + 26, fs * 0.8, '#fde68a', 800, 'left');
+            if (d.note) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, d.note.left * 2);
+                text(ctx, d.note.text, 12, 6 + fs + (d.overclock > 0 ? 48 : 26), fs * 0.75, '#6ee7b7', 700, 'left');
+                ctx.restore();
+            }
+            if (d.banner) {
+                ctx.save();
+                ctx.globalAlpha = Math.min(1, d.banner.left * 2);
+                const bs = Math.max(18, Math.min(34, g.w * 0.045));
+                ctx.font = `800 ${bs}px ${FONT}`;
+                const bw = ctx.measureText(d.banner.text).width + 40;
+                ctx.fillStyle = 'rgba(6, 9, 19, 0.78)';
+                rr(ctx, g.w / 2 - bw / 2, L.barY / 2 - bs, bw, bs * 2, bs);
+                ctx.fill();
+                text(ctx, d.banner.text, g.w / 2, L.barY / 2, bs, '#fff');
+                ctx.restore();
+            }
+
+            // build bar
+            ctx.fillStyle = 'rgba(10, 14, 30, 0.96)';
+            ctx.fillRect(0, L.barY, g.w, L.barH);
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
+            ctx.fillRect(0, L.barY, g.w, 1);
+            for (const b of L.buttons) {
+                if (b.kind === 'tower') {
+                    const T = TOWERS[b.type];
+                    const sel = d.selected === b.type;
+                    const afford = d.gold >= T.cost;
+                    ctx.save();
+                    ctx.fillStyle = sel ? 'rgba(99, 102, 241, 0.25)' : 'rgba(148, 163, 184, 0.08)';
+                    ctx.strokeStyle = sel ? T.color : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = sel ? 2.5 : 1;
+                    rr(ctx, b.x, b.y, b.w, b.h, 12);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                    const roomy = b.w > 96;
+                    const iconSize = Math.min(b.h * 0.42, 26);
+                    if (roomy) {
+                        text(ctx, T.icon, b.x + 8 + iconSize / 2, b.y + b.h / 2, iconSize, '#fff');
+                        text(ctx, T.name, b.x + 14 + iconSize, b.y + b.h * 0.34, Math.min(14, b.h * 0.24), '#e2e8f0', 700, 'left');
+                        text(ctx, `${T.cost} 🪙`, b.x + 14 + iconSize, b.y + b.h * 0.7, Math.min(13, b.h * 0.22), afford ? '#fde68a' : '#f87171', 800, 'left');
+                    } else {
+                        text(ctx, T.icon, b.x + b.w / 2, b.y + b.h * 0.38, iconSize, '#fff');
+                        text(ctx, String(T.cost), b.x + b.w / 2, b.y + b.h * 0.78, Math.min(12, b.h * 0.22), afford ? '#fde68a' : '#f87171', 800);
+                    }
+                } else {
+                    const ready = d.phase === 'build';
+                    ctx.save();
+                    ctx.fillStyle = ready ? '#ea580c' : 'rgba(148, 163, 184, 0.1)';
+                    if (ready) { ctx.shadowColor = '#f97316'; ctx.shadowBlur = 12; }
+                    rr(ctx, b.x, b.y, b.w, b.h, 12);
+                    ctx.fill();
+                    ctx.restore();
+                    const label = ready ? `▶ Send wave ${d.wave + 1}` : `Wave ${d.wave}`;
+                    text(ctx, label, b.x + b.w / 2, b.y + b.h * (ready ? 0.38 : 0.5), Math.min(14, b.h * 0.25), ready ? '#fff' : '#94a3b8', 800);
+                    if (ready) text(ctx, `${Math.max(0, Math.ceil(d.timer))}s · bonus gold`, b.x + b.w / 2, b.y + b.h * 0.72, Math.min(11, b.h * 0.2), '#fed7aa', 700);
+                }
+            }
         }
-        
-        // Cancel animation frame
-        if (TowerDefense.animationFrameId) {
-            cancelAnimationFrame(TowerDefense.animationFrameId);
-            TowerDefense.animationFrameId = null;
-        }
-        
-        // Reset state
-        TowerDefense.towers = [];
-        TowerDefense.enemies = [];
-        TowerDefense.questions = [];
-        TowerDefense.currentQuestion = null;
-        TowerDefense.lastAttackTime = {};
-        
-        console.log('🏰 TowerDefense cleanup');
-    }
-};
+    };
+
+    const api = ArcadeKit.create(def);
+    // Live class games (Teacher / Home) call these; both just open the game
+    api.startAsHost = () => api.open();
+    api.startAsPlayer = () => api.open();
+    return api;
+})();

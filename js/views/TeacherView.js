@@ -220,7 +220,7 @@ const TeacherView = {
         const titles = {
             'race': '🏎️ Car Race',
             'crypto': '🔐 Crypto Hack',
-            'tower': '🏰 Tower Defense',
+            'tower': '🛡️ Firewall Defense',
             'factory': '🏭 Factory',
             'gold': '💰 Gold Quest',
             'speedrun': '⚡ Speed Run',
@@ -394,9 +394,9 @@ const TeacherView = {
                                 <span class="type-desc">Hack the vault!</span>
                             </button>
                             <button type="button" class="game-type-btn" data-type="tower" onclick="TeacherView.selectGameType('tower', this)">
-                                <span class="type-icon">🏰</span>
-                                <span class="type-name">Tower Defense</span>
-                                <span class="type-desc">Defend your tower!</span>
+                                <span class="type-icon">🛡️</span>
+                                <span class="type-name">Firewall Defense</span>
+                                <span class="type-desc">Stop the malware!</span>
                             </button>
                             <button type="button" class="game-type-btn" data-type="factory" onclick="TeacherView.selectGameType('factory', this)">
                                 <span class="type-icon">🏭</span>

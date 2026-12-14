@@ -6,6 +6,7 @@
 
 const BattleMode = {
     isPlaying: false,
+    ended: true, // set false by startGame; true once the battle is over or quit
     questions: [],
     currentIndex: 0,
     playerScore: 0,
@@ -196,7 +197,9 @@ const BattleMode = {
                 ? shuffleArray 
                 : (arr) => [...arr].sort(() => Math.random() - 0.5);
             
-            BattleMode.questions = shuffle([...QUESTIONS]).slice(0, BattleMode.maxRounds);
+            const source = typeof GameJuice !== 'undefined' ? GameJuice.pool({ min: BattleMode.maxRounds }) : [...QUESTIONS];
+            BattleMode.questions = shuffle(source).slice(0, BattleMode.maxRounds);
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('battle-mode');
             
             if (BattleMode.questions.length === 0) {
                 Toast?.show?.('Not enough questions available', 'error');
@@ -211,6 +214,7 @@ const BattleMode = {
             BattleMode.round = 0;
             BattleMode.powerUps = { doublePoints: 1, skipQuestion: 1, timeFreeze: 1 };
             BattleMode.isPlaying = true;
+            BattleMode.ended = false;
             BattleMode.activeDoublePoints = false;
             BattleMode.playerAnswered = false;
             BattleMode.timeFrozen = false;
@@ -369,6 +373,7 @@ const BattleMode = {
         
         // Store shuffled correct index for this round
         BattleMode.currentCorrectIndex = shuffled.correctIndex;
+        BattleMode.currentOptions = shuffled.options;
         
         const questionArea = document.getElementById('battle-question-area');
         if (!questionArea) {
@@ -621,6 +626,14 @@ const BattleMode = {
         
         BattleMode.updateDisplays();
         
+        if (typeof GameJuice !== 'undefined') {
+            GameJuice.answered(question, isCorrect, {
+                el: document.querySelectorAll('.bq-option')[index],
+                chosen: (BattleMode.currentOptions || [])[index],
+                noFx: !isCorrect
+            });
+        }
+        
         if (BattleMode.playerHP <= 0 || BattleMode.opponentHP <= 0) {
             setTimeout(() => BattleMode.endGame(), 1000);
             return;
@@ -657,6 +670,7 @@ const BattleMode = {
                     btn.classList.add('correct');
                 }
             });
+            if (typeof GameJuice !== 'undefined') GameJuice.answered(question, false, { chosen: 'No answer: time ran out', noFx: true });
         }
         
         if (BattleMode.playerHP <= 0) {
@@ -816,6 +830,10 @@ const BattleMode = {
     },
 
     endGame: () => {
+        // Only once per battle: the opponent's answer and the player's can both
+        // schedule an ending, and timers still fire after the window is closed
+        if (BattleMode.ended) return;
+        BattleMode.ended = true;
         BattleMode.stopGame();
         
         const playerWon = BattleMode.playerHP > BattleMode.opponentHP || 
@@ -829,6 +847,7 @@ const BattleMode = {
         }
         
         BattleMode.saveStats(playerWon, isDraw);
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: BattleMode.playerScore, won: playerWon });
         
         let xpEarned = playerWon ? 100 : 25;
         if (playerWon && BattleMode.difficulty === 'expert') xpEarned = 200;
@@ -877,6 +896,8 @@ const BattleMode = {
                 <div class="battle-xp-earned">
                     +${xpEarned} XP Earned
                 </div>
+                
+                ${typeof GameJuice !== 'undefined' ? GameJuice.reviewHTML() : ''}
                 
                 <div class="battle-results-actions">
                     <button class="btn btn-primary" onclick="BattleMode.startGame()">
@@ -943,6 +964,7 @@ const BattleMode = {
 
     cleanup: () => {
         document.removeEventListener('keydown', BattleMode.keyHandler);
+        BattleMode.ended = true; // quitting: pending timers must not finish the battle or give XP
         BattleMode.stopGame();
         BattleMode.questions = [];
         BattleMode.currentIndex = 0;

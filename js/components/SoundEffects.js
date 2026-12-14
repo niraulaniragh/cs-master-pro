@@ -25,6 +25,7 @@ const SoundFX = {
 
             // Don't create AudioContext here - wait for user interaction
             SoundFX.setupInteractionListeners();
+            SoundFX.updateButton();
 
             console.log('🔊 Sound effects initialized (waiting for user interaction)');
         } catch (error) {
@@ -85,6 +86,16 @@ const SoundFX = {
     /**
      * Toggle sound on/off
      */
+    // The header button shows a speaker, crossed out when sound is off
+    updateButton: () => {
+        const btn = typeof document !== 'undefined' ? document.querySelector('.sound-toggle') : null;
+        if (!btn) return;
+        btn.innerHTML = `<i class="fa-solid ${SoundFX.enabled ? 'fa-volume-high' : 'fa-volume-xmark'}" aria-hidden="true"></i>`;
+        btn.setAttribute('aria-label', 'Sound effects');
+        btn.setAttribute('aria-pressed', String(SoundFX.enabled));
+        btn.title = SoundFX.enabled ? 'Sound on (click to mute)' : 'Sound off (click to turn on)';
+    },
+
     toggle: () => {
         SoundFX.enabled = !SoundFX.enabled;
 
@@ -94,14 +105,10 @@ const SoundFX = {
             console.warn('SoundFX: Could not save preference', e);
         }
 
-        // Update button icon
-        const btn = document.querySelector('.sound-toggle');
-        if (btn) {
-            btn.textContent = SoundFX.enabled ? '🔊' : '🔇';
-        }
+        SoundFX.updateButton();
 
         if (typeof Toast !== 'undefined' && Toast.show) {
-            Toast.show(SoundFX.enabled ? '🔊 Sound ON' : '🔇 Sound OFF', 'info');
+            Toast.show(SoundFX.enabled ? 'Sound on' : 'Sound off', 'info');
         }
 
         if (SoundFX.enabled) {

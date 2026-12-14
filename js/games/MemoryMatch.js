@@ -688,6 +688,7 @@ const MemoryMatch = {
                 return;
             }
             container.innerHTML = MemoryMatch.renderGame(settings.gridCols);
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('memory-match');
             
             MemoryMatch.startTimer();
         } catch (error) {
@@ -911,6 +912,7 @@ const MemoryMatch = {
                 // Update UI
                 MemoryMatch.matchedPairs++;
                 MemoryMatch.updateScoreDisplay();
+                if (typeof GameJuice !== 'undefined') GameJuice.answered(null, true, { quiet: true, noFx: true });
                 
                 // Celebration effects!
                 MemoryMatch.showMatchCelebration(card1El, card2El, points);
@@ -929,6 +931,7 @@ const MemoryMatch = {
             } else {
                 // No match - check for near-miss
                 MemoryMatch.checkNearMiss(card1, card2);
+                if (typeof GameJuice !== 'undefined') GameJuice.answered(null, false, { quiet: true, noFx: true });
                 
                 // Reset combo
                 MemoryMatch.combo = 0;
@@ -1163,6 +1166,7 @@ const MemoryMatch = {
                 : MemoryMatch.currentLevel * 150;
             
             const finalScore = baseScore + timeBonus + comboBonusPoints + difficultyBonus;
+            if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: finalScore, won: true, quietBest: true });
             
             // Save score (classic mode)
             if (MemoryMatch.gameMode === 'classic') {

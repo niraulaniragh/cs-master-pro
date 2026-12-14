@@ -172,10 +172,14 @@ const TOPICS = [
         icon: '📝',
         color: '#fbbf24',
         paper: 'Paper 1 & 2',
-        description: 'Command words, exam technique, mark schemes, common mistakes',
+        description: 'Command words, answer templates, calculations, code and 6-mark answers',
         subtopics: [
             'Command Words',
             'Exam Technique',
+            'Answer Templates',
+            'Calculation Questions',
+            'Algorithm & Code Questions',
+            'Extended Answers',
             'Mark Scheme Advice',
             'Common Mistakes'
         ]

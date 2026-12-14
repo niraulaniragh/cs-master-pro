@@ -48,18 +48,18 @@ const ProfileView = {
         explorer: { id: 'explorer', name: 'Explorer', desc: 'Visit all sections of the app', icon: '🧭', xp: 75, category: 'special' }
     },
     
-    // Badge tiers based on XP
+    // Badge tiers based on XP (deep colours: white text on each is at least 4.5:1)
     BADGES: [
-        { name: 'Newcomer', minXP: 0, icon: '🌱', color: '#6b7280' },
-        { name: 'Learner', minXP: 100, icon: '📖', color: '#22c55e' },
-        { name: 'Student', minXP: 500, icon: '🎒', color: '#3b82f6' },
-        { name: 'Scholar', minXP: 1500, icon: '📚', color: '#8b5cf6' },
-        { name: 'Expert', minXP: 3500, icon: '🎓', color: '#f59e0b' },
-        { name: 'Master', minXP: 7500, icon: '⭐', color: '#ef4444' },
-        { name: 'Grandmaster', minXP: 15000, icon: '👑', color: '#fbbf24' },
-        { name: 'Legend', minXP: 30000, icon: '🏆', color: '#ec4899' },
-        { name: 'Champion', minXP: 50000, icon: '💎', color: '#06b6d4' },
-        { name: 'Immortal', minXP: 100000, icon: '🔥', color: '#dc2626' }
+        { name: 'Newcomer', minXP: 0, icon: '🌱', color: '#5b6b7d' },
+        { name: 'Learner', minXP: 100, icon: '📖', color: '#15803d' },
+        { name: 'Student', minXP: 500, icon: '🎒', color: '#1b6fd8' },
+        { name: 'Scholar', minXP: 1500, icon: '📚', color: '#6d28d9' },
+        { name: 'Expert', minXP: 3500, icon: '🎓', color: '#b45309' },
+        { name: 'Master', minXP: 7500, icon: '⭐', color: '#c2410c' },
+        { name: 'Grandmaster', minXP: 15000, icon: '👑', color: '#a16207' },
+        { name: 'Legend', minXP: 30000, icon: '🏆', color: '#be185d' },
+        { name: 'Champion', minXP: 50000, icon: '💎', color: '#0e7490' },
+        { name: 'Immortal', minXP: 100000, icon: '🔥', color: '#b91c1c' }
     ],
 
     /**
@@ -412,34 +412,45 @@ const ProfileView = {
         const user = ProfileView.getUserData();
         const games = user?.gamesPlayed || {};
         
-        const gameList = [
-            { id: 'speedrun', name: 'Speed Run', icon: '⚡' },
-            { id: 'battlemode', name: 'Battle Mode', icon: '⚔️' },
-            { id: 'bossbattle', name: 'Boss Battle', icon: '🐉' },
-            { id: 'millionaire', name: 'Millionaire', icon: '💰' },
-            { id: 'memorymatch', name: 'Memory Match', icon: '🧠' },
-            { id: 'goldquest', name: 'Gold Quest', icon: '💎' },
-            { id: 'factory', name: 'Code Factory', icon: '🏭' },
-            { id: 'typeracer', name: 'Type Racer', icon: '🏎️' },
-            { id: 'towerdefense', name: 'Tower Defense', icon: '🏰' },
-            { id: 'carrace', name: 'Car Race', icon: '🚗' },
-            { id: 'cryptohack', name: 'Crypto Hack', icon: '🔐' }
-        ];
-        
+        // Every game now saves its results through GameJuice; older play counts
+        // (only some games kept them) are used when a game has no new record yet.
+        const records = (typeof GameJuice !== 'undefined' && GameJuice.records) ? (GameJuice.records() || {}) : {};
+        const legacyIds = {
+            'speed-run': 'speedrun', 'battle-mode': 'battlemode', 'boss-battle': 'bossbattle',
+            'millionaire': 'millionaire', 'memory-match': 'memorymatch', 'gold-quest': 'goldquest',
+            'factory': 'factory', 'type-racer': 'typeracer', 'tower-defense': 'towerdefense'
+        };
+        const listed = (typeof GamesView !== 'undefined' && GamesView.getGames) ? GamesView.getGames() : [];
+        const gameList = listed.length
+            ? listed.map(g => ({ id: g.id, name: g.name, icon: g.icon }))
+            : Object.keys(legacyIds).map(id => ({ id, name: id.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), icon: '🎮' }));
+        [['carrace', 'Car Race', '🚗'], ['cryptohack', 'Crypto Hack', '🔐']].forEach(([id, name, icon]) => {
+            if (games[id] && games[id].played > 0) gameList.push({ id, name, icon, legacyOnly: true });
+        });
+        const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const statsFor = (game) => {
+            const r = records[game.id];
+            if (!game.legacyOnly && r && r.plays > 0) {
+                const accuracy = r.answered > 0 ? Math.round((r.correct / r.answered) * 100) : null;
+                return { played: r.plays, best: r.best || 0, accuracy };
+            }
+            const old = games[game.legacyOnly ? game.id : legacyIds[game.id]] || {};
+            return { played: old.played || 0, best: old.bestScore || 0, winRate: old.played > 0 ? Math.round(((old.won || 0) / old.played) * 100) : null };
+        };
+
         return `
             <div class="game-stats-grid">
                 ${gameList.map(game => {
-                    const stats = games[game.id] || { played: 0, won: 0, bestScore: 0 };
-                    const winRate = stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
-                    
+                    const stats = statsFor(game);
                     return `
                         <div class="game-stat-card">
                             <div class="game-stat-icon">${game.icon}</div>
-                            <div class="game-stat-name">${game.name}</div>
+                            <div class="game-stat-name">${esc(game.name)}</div>
                             <div class="game-stat-details">
                                 <span>Played: ${stats.played}</span>
-                                <span>Win Rate: ${winRate}%</span>
-                                ${stats.bestScore ? `<span>Best: ${stats.bestScore}</span>` : ''}
+                                ${stats.accuracy !== null && stats.accuracy !== undefined ? `<span>Accuracy: ${stats.accuracy}%</span>` : ''}
+                                ${stats.winRate !== null && stats.winRate !== undefined ? `<span>Win Rate: ${stats.winRate}%</span>` : ''}
+                                ${stats.best ? `<span>Best: ${Number(stats.best).toLocaleString()}</span>` : ''}
                             </div>
                         </div>
                     `;
@@ -601,7 +612,7 @@ const ProfileView = {
                                         <div class="next-badge">
                                             <span class="badge-big-icon">${nextBadge.icon}</span>
                                             <span class="badge-title">${nextBadge.name}</span>
-                                            <span class="badge-xp-needed">${(nextBadge.minXP - user.xp).toLocaleString()} XP</span>
+                                            <span class="badge-xp-needed">${(nextBadge.minXP - user.xp).toLocaleString()} XP to go</span>
                                         </div>
                                     ` : '<p class="max-badge">Maximum badge achieved!</p>'}
                                 </div>

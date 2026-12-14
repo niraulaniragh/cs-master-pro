@@ -1,10 +1,12 @@
 /**
- * LandingView.js - Landing Page
- * Simple, clean, bug-free. Headline numbers are computed from the content files.
+ * LandingView.js - Landing page for visitors who are not signed in
+ * Deep-sea design: a question you can answer as the main picture, the key
+ * figures set large, what's inside, how it works, the topics and a footer.
+ * Headline numbers are computed from the content files, so it never over-claims.
  */
 
 const LandingView = {
-    // Real numbers from the content files, so the page never over-claims
+    // Real numbers from the content files
     counts: () => {
         const len = (a) => Array.isArray(a) ? a.length : 0;
         const roundDown = (n) => n >= 100 ? `${Math.floor(n / 50) * 50}+` : String(n);
@@ -34,128 +36,232 @@ const LandingView = {
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
     },
 
+    // The brand mark: a chip with a pink core
+    logo: () => `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#8fd3ff"/><rect x="9" y="9" width="14" height="14" rx="2.5" fill="none" stroke="#0a2540" stroke-width="2.2"/><path d="M13 5.5v3.5M19 5.5v3.5M13 23v3.5M19 23v3.5M5.5 13h3.5M5.5 19h3.5M23 13h3.5M23 19h3.5" stroke="#0a2540" stroke-width="2.2" stroke-linecap="round"/><rect x="13" y="13" width="6" height="6" rx="1" fill="#ff5c8a"/></svg>`,
+
+    // Three sample questions for the "try one" card
+    samples: [
+        {
+            topic: 'Computer systems',
+            q: 'What is the job of the ALU in the CPU?',
+            options: ['Stores the address of the next instruction', 'Carries out arithmetic and logic operations', 'Sets the clock speed of the processor', 'Fetches data from secondary storage'],
+            answer: 1,
+            why: 'The ALU (arithmetic logic unit) does calculations and comparisons. The program counter holds the address of the next instruction.'
+        },
+        {
+            topic: 'Data representation',
+            q: 'What is the binary number 1011 in denary?',
+            options: ['11', '13', '9', '22'],
+            answer: 0,
+            why: 'Add the place values that hold a 1: 8 + 2 + 1 = 11.'
+        },
+        {
+            topic: 'Networks',
+            q: 'Which protocol is used to send an email?',
+            options: ['HTTP', 'SMTP', 'FTP', 'DNS'],
+            answer: 1,
+            why: 'SMTP (Simple Mail Transfer Protocol) sends email. IMAP or POP3 is used to collect it from the mail server.'
+        }
+    ],
+    tryIndex: 0,
+
+    renderTry: () => {
+        const s = LandingView.samples[LandingView.tryIndex];
+        const n = LandingView.samples.length;
+        return `
+            <div class="lx-try-head"><span>Try a question</span><span class="lx-try-topic">${s.topic}</span></div>
+            <p class="lx-try-q">${s.q}</p>
+            <div class="lx-opts">
+                ${s.options.map((o, i) => `<button type="button" class="lx-opt" onclick="LandingView.answer(${i})"><b>${'ABCD'[i]}</b><span>${o}</span></button>`).join('')}
+            </div>
+            <p class="lx-why" hidden></p>
+            <div class="lx-try-foot">
+                <span class="lx-dots" aria-label="Question ${LandingView.tryIndex + 1} of ${n}">${LandingView.samples.map((_, i) => `<i class="${i <= LandingView.tryIndex ? 'on' : ''}"></i>`).join('')}</span>
+                <button type="button" class="lx-next" onclick="LandingView.nextTry()">${LandingView.tryIndex < n - 1 ? 'Next question' : 'Start again'} →</button>
+            </div>`;
+    },
+
+    answer: (i) => {
+        const s = LandingView.samples[LandingView.tryIndex];
+        const card = document.getElementById('lx-try');
+        if (!card) return;
+        const opts = [...card.querySelectorAll('.lx-opt')];
+        opts.forEach((b, j) => {
+            b.disabled = true;
+            if (j === s.answer) b.classList.add('right');
+            else if (j === i) b.classList.add('wrong');
+            else b.classList.add('dim');
+        });
+        const ok = i === s.answer;
+        const why = card.querySelector('.lx-why');
+        why.innerHTML = `<strong>${ok ? 'Correct.' : `Not quite: the answer is ${'ABCD'[s.answer]}.`}</strong> ${s.why}${ok ? ' <span class="lx-xp">+10 XP</span>' : ''}`;
+        why.hidden = false;
+        if (typeof SoundFX !== 'undefined' && SoundFX.play) {
+            try { SoundFX.play(ok ? 'correct' : 'wrong'); } catch (e) { /* sound is optional */ }
+        }
+    },
+
+    nextTry: () => {
+        LandingView.tryIndex = (LandingView.tryIndex + 1) % LandingView.samples.length;
+        const card = document.getElementById('lx-try');
+        if (card) card.innerHTML = LandingView.renderTry();
+    },
+
+    scrollTo: (id) => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+
     render: () => {
         const c = LandingView.counts();
-        const features = [
-            ['notes', 'Study notes', 'Short, clear notes with worked examples for every part of the specification.', 'linear-gradient(135deg,#6366f1,#8b5cf6)', 'rgba(99,102,241,.9)'],
-            ['quiz', 'Practice quizzes', `${c.quizQuestions} questions with an explanation for every answer, so you learn from mistakes.`, 'linear-gradient(135deg,#06b6d4,#3b82f6)', 'rgba(6,182,212,.85)'],
-            ['games', 'Learning games', `${c.games} games, from quick-fire quizzes to arcade runners and boss battles.`, 'linear-gradient(135deg,#f43f5e,#f97316)', 'rgba(244,63,94,.85)'],
-            ['code', 'Code playground', 'Write and run Python in your browser - nothing to install.', 'linear-gradient(135deg,#10b981,#06b6d4)', 'rgba(16,185,129,.85)'],
-            ['tools', 'Helpful tools', 'Binary and hex converters, logic gates, an ASCII table and more.', 'linear-gradient(135deg,#f59e0b,#f97316)', 'rgba(245,158,11,.85)'],
-            ['papers', 'Past papers', 'Exam-style papers with mark schemes, timed like the real thing.', 'linear-gradient(135deg,#a855f7,#ec4899)', 'rgba(168,85,247,.85)']
-        ];
-        const arcade = [
-            ['🚀', '#22d3ee', 'Packet Runner', 'Race down the data highway and switch lanes to fly through the right answer.'],
-            ['🐍', '#34d399', 'Byte Snake', 'Steer your snake into the correct answer to grow - avoid the wrong ones.'],
-            ['👾', '#f472b6', 'Bug Blaster', 'Blast the bug carrying the right answer before it reaches your firewall.']
-        ];
+        LandingView.tryIndex = 0;
+        const esc = (s) => typeof Helpers !== 'undefined' && Helpers.escapeHtml ? Helpers.escapeHtml(String(s)) : String(s);
         const topics = typeof TOPICS !== 'undefined' && Array.isArray(TOPICS)
             ? TOPICS.filter(t => !['introduction', 'exam-tips'].includes(t.id))
             : [];
-        const esc = (s) => typeof Helpers !== 'undefined' && Helpers.escapeHtml ? Helpers.escapeHtml(String(s)) : String(s);
+        const sections = (t) => {
+            if (typeof NOTES !== 'undefined' && NOTES[t.id]) return Object.keys(NOTES[t.id]).length;
+            return Array.isArray(t.subtopics) ? t.subtopics.length : 0;
+        };
+        const inside = [
+            ['notes', 'Study notes', 'Short notes for every part of the 4CP0 specification. Each one has a plain-English summary, common mistakes and an exam question you mark yourself.'],
+            ['quiz', 'Practice questions', `${c.quizQuestions} questions with an explanation for every answer, plus flashcards. Questions you get wrong come back for review.`],
+            ['papers', 'Past papers', 'Exam-style papers with mark schemes, timed like the real exam.'],
+            ['games', 'Games', `${c.games} games built on exam-style questions, from quick quizzes to arcade and tower-defence games.`],
+            ['code', 'Code playground', 'Write and run Python in your browser, ready for the Paper 2 practical. Nothing to install.'],
+            ['tools', 'Tools', 'Binary and hex converters, logic gates, a file-size calculator, ciphers and trace tables.']
+        ];
+        const signup = "if(typeof AuthModal!=='undefined')AuthModal.show('signup')";
+        const login = "if(typeof AuthModal!=='undefined')AuthModal.show('login')";
 
         return `
-            <div class="landing-page lp">
-                <div class="lp-wrap">
-                    <section class="lp-hero landing-hero">
-                        <div class="lp-copy">
-                            <div class="lp-eyebrow landing-eyebrow"><b>FREE</b> Edexcel IGCSE Computer Science (4CP0)</div>
-                            <h1 class="lp-title landing-title">Revise smarter.<br><span class="lp-grad">Score higher.</span></h1>
-                            <p class="lp-sub">Clear notes, ${c.quizQuestions} practice questions, exam-style papers and ${c.games} games that make revision something you actually want to do.</p>
-                            <div class="lp-ctas">
-                                <button class="landing-btn primary" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('signup')">Get started free</button>
-                                <button class="landing-btn secondary" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('login')">Sign in</button>
-                            </div>
-                            <button class="lp-guest landing-guest-link" onclick="LandingView.enterAsGuest()">Just looking? Try it without an account →</button>
-                            <div class="lp-checks"><span>100% free</span><span>Works on phone and laptop</span><span>Saves your progress</span></div>
+            <div class="lx landing-page">
+                <header class="lx-top">
+                    <div class="lx-in">
+                        <button type="button" class="lx-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="CS Master Pro, back to top">${LandingView.logo()}<span>CS Master Pro</span></button>
+                        <nav class="lx-nav" aria-label="Page sections">
+                            <button type="button" onclick="LandingView.scrollTo('lx-inside')">What's inside</button>
+                            <button type="button" onclick="LandingView.scrollTo('lx-how')">How it works</button>
+                            <button type="button" onclick="LandingView.scrollTo('lx-topics')">Topics</button>
+                        </nav>
+                        <div class="lx-top-actions">
+                            <button type="button" class="lx-btn ghost small" onclick="${login}">Log in</button>
+                            <button type="button" class="lx-btn primary small" onclick="${signup}">Create account</button>
                         </div>
-                        <div class="lp-visual" aria-hidden="true">
-                            <div class="lp-mock">
-                                <div class="lp-mock-top"><span>Question 6 of 10</span><span class="lp-mock-topic">Computer systems</span></div>
-                                <div class="lp-mock-bar"><i></i></div>
-                                <div class="lp-mock-q">What is the job of the ALU in the CPU?</div>
-                                <div class="lp-mock-opt"><b>A</b>Stores the next instruction</div>
-                                <div class="lp-mock-opt ok"><b>B</b>Performs arithmetic and logic operations</div>
-                                <div class="lp-mock-opt"><b>C</b>Sets the clock speed</div>
-                                <div class="lp-mock-opt"><b>D</b>Fetches data from storage</div>
-                            </div>
-                            <div class="lp-chip xp"><span class="lp-chip-ico">⚡</span><span>+10 XP<small>Correct answer</small></span></div>
-                            <div class="lp-chip streak"><span class="lp-chip-ico">🔥</span><span>7-day streak<small>Keep it going</small></span></div>
-                            <div class="lp-chip level"><span class="lp-chip-ico">⭐</span><span>Level 4<small>320 / 500 XP</small></span></div>
-                        </div>
-                    </section>
-
-                    <div class="lp-stats landing-stats-row">
-                        <div class="landing-stat"><span class="stat-num">${c.topics}</span><span class="stat-label">Topics</span></div>
-                        <div class="landing-stat"><span class="stat-num">${c.questions}</span><span class="stat-label">Questions</span></div>
-                        <div class="landing-stat"><span class="stat-num">${c.games}</span><span class="stat-label">Games</span></div>
-                        <div class="landing-stat"><span class="stat-num">100%</span><span class="stat-label">Free</span></div>
                     </div>
+                </header>
 
-                    <section class="lp-section">
-                        <span class="lp-kicker">Everything in one place</span>
-                        <h2 class="lp-h2">Everything you need to ace the exam</h2>
-                        <p class="lp-lead">Notes, practice and games for every topic in the Edexcel IGCSE Computer Science specification.</p>
-                        <div class="lp-features">
-                            ${features.map(([ico, title, text, grad, glow]) => `
-                                <div class="lp-feature">
-                                    <div class="lp-ico" style="--ico:${grad};--ico-glow:${glow}">${LandingView.icon(ico)}</div>
+                <section class="lx-band lx-hero">
+                    <div class="lx-in">
+                        <div class="lx-hero-copy">
+                            <p class="lx-kicker">Edexcel International GCSE Computer Science (4CP0)</p>
+                            <h1>Everything you need to revise for IGCSE Computer Science</h1>
+                            <p class="lx-lead">Short notes for every part of the specification, ${c.quizQuestions} practice questions with explanations, timed exam papers and ${c.games} games. It's free, and it saves your progress.</p>
+                            <div class="lx-ctas">
+                                <button type="button" class="lx-btn primary" onclick="${signup}">Create a free account</button>
+                                <button type="button" class="lx-btn ghost" onclick="${login}">Log in</button>
+                            </div>
+                            <button type="button" class="lx-link" onclick="LandingView.enterAsGuest()">Try it without an account</button>
+                            <div class="lx-facts">
+                                <span><i class="fa-solid fa-check" aria-hidden="true"></i>Free for every student</span>
+                                <span><i class="fa-solid fa-check" aria-hidden="true"></i>Works on phone and laptop</span>
+                                <span><i class="fa-solid fa-check" aria-hidden="true"></i>No ads</span>
+                            </div>
+                        </div>
+                        <div class="lx-try-wrap">
+                            <div class="lx-try" id="lx-try" aria-live="polite">${LandingView.renderTry()}</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="lx-band lx-figures" aria-label="In numbers">
+                    <div class="lx-in">
+                        <div class="lx-fig"><b>${c.topics}</b><span>topics, covering the whole specification</span></div>
+                        <div class="lx-fig hot"><b>${c.questions}</b><span>questions, each with a worked explanation</span></div>
+                        <div class="lx-fig"><b>${c.games}</b><span>games built on exam-style questions</span></div>
+                        <div class="lx-fig"><b>2</b><span>papers prepared for: theory and Python programming</span></div>
+                    </div>
+                </section>
+
+                <section class="lx-band" id="lx-inside">
+                    <div class="lx-in">
+                        <div class="lx-head">
+                            <h2>One place for notes, practice and exam preparation</h2>
+                            <p>Everything is built around the Edexcel International GCSE Computer Science specification, so you only revise what can come up.</p>
+                        </div>
+                        <div class="lx-inside">
+                            ${inside.map(([ico, title, text]) => `
+                                <div class="lx-item">
+                                    ${LandingView.icon(ico)}
                                     <h3>${title}</h3>
                                     <p>${text}</p>
                                 </div>`).join('')}
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    <section class="lp-section">
-                        <span class="lp-kicker">How it works</span>
-                        <h2 class="lp-h2">Learn it. Practise it. Lock it in.</h2>
-                        <p class="lp-lead">A simple routine that works for every topic.</p>
-                        <div class="lp-steps">
-                            <div class="lp-step"><h3>Learn the topic</h3><p>Read the notes and examples for one part of the specification at a time.</p></div>
-                            <div class="lp-step"><h3>Practise questions</h3><p>Quiz yourself and get instant feedback, with an explanation for every answer.</p></div>
-                            <div class="lp-step"><h3>Play to remember</h3><p>Games use the same questions, so going over them again never feels like a chore.</p></div>
+                <section class="lx-band lx-how" id="lx-how">
+                    <div class="lx-in">
+                        <div class="lx-head">
+                            <h2>A routine that works for every topic</h2>
+                            <p>Read it, test yourself, then come back to it in a game.</p>
                         </div>
-                    </section>
-
-                    <section class="lp-section">
-                        <span class="lp-kicker">New</span>
-                        <h2 class="lp-h2">Arcade games that test what you know</h2>
-                        <p class="lp-lead">Steer, dodge and blast your way to the right answer. Every round is built from exam-style questions.</p>
-                        <div class="lp-arcade">
-                            ${arcade.map(([ico, color, name, text]) => `
-                                <button class="lp-arcade-card" style="--game-color:${color}" onclick="LandingView.openGames()">
-                                    <div class="gc-cover"><span class="gc-icon">${ico}</span></div>
-                                    <div class="lp-arcade-body"><h3>${name}</h3><p>${text}</p></div>
-                                </button>`).join('')}
+                        <div class="lx-steps">
+                            <div class="lx-step"><span class="lx-step-ico">${LandingView.icon('notes')}</span><h3>Read the notes</h3><p>Each topic is split into short sections with a plain-English summary, worked examples and common mistakes.</p></div>
+                            <div class="lx-step"><span class="lx-step-ico">${LandingView.icon('quiz')}</span><h3>Answer questions</h3><p>Instant feedback and an explanation for every answer, with exam questions you mark against the mark scheme.</p></div>
+                            <div class="lx-step"><span class="lx-step-ico">${LandingView.icon('games')}</span><h3>Play to remember</h3><p>The games reuse the same exam-style questions, so going over a topic again never feels like a chore.</p></div>
                         </div>
-                    </section>
+                    </div>
+                </section>
 
-                    ${topics.length ? `
-                    <section class="lp-section">
-                        <span class="lp-kicker">Syllabus</span>
-                        <h2 class="lp-h2">Covers the whole specification</h2>
-                        <p class="lp-lead">Every topic you need for Paper 1 and Paper 2.</p>
-                        <div class="lp-topics">
-                            ${topics.map(t => `<span class="lp-topic">${esc(t.icon || '')} ${esc(t.name || t.id)}</span>`).join('')}
+                ${topics.length ? `
+                <section class="lx-band" id="lx-topics">
+                    <div class="lx-in">
+                        <div class="lx-head">
+                            <h2>Covers the whole specification</h2>
+                            <p>Every topic for Paper 1 and Paper 2.</p>
                         </div>
-                    </section>` : ''}
-
-                    <section class="lp-cta landing-cta">
-                        <h2>Ready to start revising?</h2>
-                        <p>Everything is free. Create an account to save your progress, or try it as a guest first.</p>
-                        <div class="lp-ctas">
-                            <button class="landing-btn primary" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('signup')">Create free account</button>
-                            <button class="landing-btn secondary" onclick="LandingView.enterAsGuest()">Try as a guest</button>
+                        <div class="lx-topics">
+                            ${topics.map(t => {
+                                const n = sections(t);
+                                return `<div class="lx-topic"><span>${esc(t.name || t.id)}</span>${n ? `<small>${n} sections</small>` : ''}</div>`;
+                            }).join('')}
                         </div>
-                    </section>
+                    </div>
+                </section>` : ''}
 
-                    <footer class="lp-footer landing-footer">Made for IGCSE Computer Science students · CS Master Pro</footer>
-                </div>
+                <section class="lx-band lx-cta">
+                    <div class="lx-in">
+                        <div>
+                            <h2>Start revising today</h2>
+                            <p>Everything is free. Create an account to save your progress, or try it first as a guest.</p>
+                        </div>
+                        <div class="lx-ctas">
+                            <button type="button" class="lx-btn primary" onclick="${signup}">Create a free account</button>
+                            <button type="button" class="lx-btn ghost" onclick="LandingView.enterAsGuest()">Try as a guest</button>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="lx-foot">
+                    <div class="lx-in">
+                        <div>
+                            <span class="lx-brand" aria-hidden="true">${LandingView.logo()}<span>CS Master Pro</span></span>
+                            <p>Revision notes, practice questions and games for Edexcel International GCSE Computer Science (4CP0). An independent revision site, not affiliated with Pearson Edexcel.</p>
+                        </div>
+                        <nav aria-label="Legal">
+                            <a href="privacy.html">Privacy policy</a>
+                            <a href="terms.html">Terms of service</a>
+                            <a href="cookies.html">Cookie policy</a>
+                        </nav>
+                        <p class="lx-copy">© 2026 CS Master Pro</p>
+                    </div>
+                </footer>
             </div>
         `;
     },
 
-    // From the arcade cards: continue as a guest and go straight to the games
+    // From a games link: continue as a guest and go straight to the games
     openGames: () => {
         LandingView.enterAsGuest();
         if (typeof Router !== 'undefined') {

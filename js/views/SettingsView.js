@@ -60,11 +60,13 @@ const SettingsView = {
 
     // Theme presets
     THEMES: {
-        default: { name: 'Default', primary: '#818cf8', bg: '#060913', accent: '#22d3ee' },
-        ocean: { name: 'Ocean', primary: '#0ea5e9', bg: '#0f172a', accent: '#06b6d4' },
-        sunset: { name: 'Sunset', primary: '#f97316', bg: '#1c1917', accent: '#f59e0b' },
-        forest: { name: 'Forest', primary: '#22c55e', bg: '#14532d', accent: '#84cc16' },
-        midnight: { name: 'Midnight', primary: '#8b5cf6', bg: '#0f0f23', accent: '#a855f7' }
+        // fill: buttons and selected tabs (white text on it); tint: text and icons on the dark background.
+        // Every pair keeps text readable (at least 4.5:1) in both light and dark mode.
+        default: { name: 'Deep sea', fill: '#1b6fd8', tint: '#8fd3ff' },
+        ocean: { name: 'Teal', fill: '#0f766e', tint: '#5eead4' },
+        sunset: { name: 'Amber', fill: '#b45309', tint: '#fcd34d' },
+        forest: { name: 'Green', fill: '#15803d', tint: '#86efac' },
+        midnight: { name: 'Violet', fill: '#6d28d9', tint: '#c4b5fd' }
     },
 
     /**
@@ -192,7 +194,7 @@ const SettingsView = {
         
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-            metaTheme.setAttribute('content', isDark ? '#060913' : '#f3f5fb');
+            metaTheme.setAttribute('content', isDark ? '#0a2540' : '#ffffff');
         }
 
         // Colour themes use darker shades on the light background, so work them out again.
@@ -209,30 +211,35 @@ const SettingsView = {
         const name = SettingsView.THEMES[themeName] ? themeName : 'default';
         const theme = SettingsView.THEMES[name];
         const root = document.documentElement;
-        const props = ['--primary', '--primary-light', '--primary-dark', '--primary-rgb', '--accent', '--accent-rgb', '--grad-brand', '--grad-brand-hover'];
-        
-        if (name === 'default') {
-            // The default look is defined in styles/theme.css
-            props.forEach(p => root.style.removeProperty(p));
-        } else {
+        const props = ['--primary', '--primary-light', '--primary-dark', '--primary-rgb', '--accent', '--accent-rgb',
+            '--grad-brand', '--grad-brand-hover', '--icon', '--icon-well', '--link', '--border-focus',
+            '--btn-bg', '--btn-bg-hover', '--violet', '--cyan', '--blue'];
+        // The default look (deep sea) is defined in styles/pro.css
+        props.forEach(p => root.style.removeProperty(p));
+
+        if (name !== 'default') {
             const rgb = (hex) => {
                 const n = parseInt(hex.slice(1), 16);
                 return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
             };
             const mix = (hex, target, k) => '#' + rgb(hex).map(c => Math.round(c + (target - c) * k).toString(16).padStart(2, '0')).join('');
-            // On the light background the bright theme colours are too pale to read,
-            // so light mode uses darker shades of the same colours.
+            const set = (k, v) => root.style.setProperty(k, v);
+            // Text and icons use the light tint on the dark background, the fill colour on white
             const light = root.classList.contains('light-mode');
-            const primary = light ? mix(theme.primary, 0, 0.3) : theme.primary;
-            const accent = light ? mix(theme.accent, 0, 0.3) : theme.accent;
-            root.style.setProperty('--primary', primary);
-            root.style.setProperty('--primary-light', light ? mix(theme.primary, 0, 0.38) : mix(theme.primary, 255, 0.3));
-            root.style.setProperty('--primary-dark', mix(theme.primary, 0, light ? 0.45 : 0.2));
-            root.style.setProperty('--primary-rgb', rgb(primary).join(', '));
-            root.style.setProperty('--accent', accent);
-            root.style.setProperty('--accent-rgb', rgb(accent).join(', '));
-            root.style.setProperty('--grad-brand', `linear-gradient(135deg, ${mix(theme.primary, 0, 0.25)}, ${mix(theme.accent, 0, 0.2)})`);
-            root.style.setProperty('--grad-brand-hover', `linear-gradient(135deg, ${mix(theme.primary, 0, 0.1)}, ${mix(theme.accent, 0, 0.05)})`);
+            const text = light ? theme.fill : theme.tint;
+            set('--primary', theme.fill);
+            set('--primary-dark', mix(theme.fill, 0, 0.18));
+            set('--primary-light', text);
+            set('--primary-rgb', rgb(text).join(', '));
+            set('--grad-brand', `linear-gradient(${theme.fill}, ${theme.fill})`);
+            set('--grad-brand-hover', `linear-gradient(${mix(theme.fill, 0, 0.12)}, ${mix(theme.fill, 0, 0.12)})`);
+            ['--icon', '--link', '--border-focus', '--violet', '--cyan', '--blue'].forEach(k => set(k, text));
+            set('--icon-well', `rgba(${rgb(text).join(', ')}, ${light ? 0.09 : 0.1})`);
+            if (!light) {
+                // Main buttons are the tint with navy text; in light mode they stay navy
+                set('--btn-bg', theme.tint);
+                set('--btn-bg-hover', mix(theme.tint, 255, 0.3));
+            }
         }
         root.setAttribute('data-color-theme', name);
     },
@@ -620,8 +627,9 @@ const SettingsView = {
                                         ${Object.entries(SettingsView.THEMES).map(([id, theme]) => `
                                             <button class="theme-option ${settings.theme === id ? 'active' : ''}" 
                                                     onclick="SettingsView.updateSetting('theme', '${id}')"
-                                                    style="--theme-color: ${theme.primary}"
-                                                    title="${theme.name}">
+                                                    style="--theme-color: ${theme.tint}"
+                                                    title="${theme.name}" aria-label="${theme.name} colour theme"
+                                                    aria-pressed="${settings.theme === id}">
                                                 <span class="theme-dot"></span>
                                             </button>
                                         `).join('')}

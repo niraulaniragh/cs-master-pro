@@ -295,6 +295,7 @@ _____ age >= 18`,
             }
             
             FillCode.challenges = validChallenges;
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('fill-code');
             FillCode.currentIndex = 0;
             FillCode.score = 0;
             FillCode.correctAnswers = 0;
@@ -386,8 +387,9 @@ _____ age >= 18`,
             return;
         }
         
-        // Shuffle word bank for display
-        let wordBankItems = [...challenge.blanks];
+        // Word bank: the right words plus tempting wrong ones (with only the
+        // right words in the bank, every blank was a giveaway)
+        let wordBankItems = [...challenge.blanks, ...FillCode.distractorsFor(challenge.blanks)];
         if (typeof shuffleArray === 'function') {
             wordBankItems = shuffleArray(wordBankItems);
         }
@@ -514,6 +516,32 @@ _____ age >= 18`,
         FillCode.hintShown = false;
     },
 
+    // Plausible wrong words for the word bank, chosen to match each answer
+    distractorsFor: (answers) => {
+        const CONFUSABLE = {
+            range: ['len', 'list'], if: ['elif', 'while'], else: ['elif', 'then'], while: ['for', 'until'],
+            '+': ['-', '*'], def: ['function', 'class'], return: ['print', 'break'], sum: ['len', 'max'],
+            '/': ['//', '%'], input: ['print', 'read'], print: ['input', 'write'], and: ['or', 'not'],
+            upper: ['lower', 'title'], len: ['size', 'count'], append: ['add', 'insert'], '0': ['1', '-1'],
+            try: ['catch', 'if'], except: ['catch', 'finally'], class: ['def', 'object'], __init__: ['__main__', 'init'],
+            self: ['this', 'cls'], open: ['file', 'load'], read: ['write', 'readline'], close: ['end', 'stop'],
+            '>': ['<', '=='], 'arr[j]': ['arr[i]', 'arr[j+1]'], high: ['low', 'mid'],
+            SELECT: ['GET', 'SHOW'], FROM: ['IN', 'INTO'], WHERE: ['IF', 'WHEN']
+        };
+        const general = ['print', 'or', 'not', 'True', 'None', '==', 'break', 'int', 'str'];
+        const out = [];
+        const taken = new Set(answers.map(a => String(a)));
+        answers.forEach(a => {
+            const opts = (CONFUSABLE[a] || []).filter(w => !taken.has(w) && !out.includes(w));
+            if (opts.length) out.push(opts[Math.floor(Math.random() * opts.length)]);
+        });
+        const extra = general.filter(w => !taken.has(w) && !out.includes(w));
+        while (out.length < Math.max(2, 4 - answers.length) && extra.length) {
+            out.push(extra.splice(Math.floor(Math.random() * extra.length), 1)[0]);
+        }
+        return out.slice(0, 3);
+    },
+
     checkAnswer: () => {
         const challenge = FillCode.challenges[FillCode.currentIndex];
         if (!challenge || !Array.isArray(challenge.blanks)) {
@@ -556,6 +584,25 @@ _____ age >= 18`,
         // Warn if not all blanks filled
         if (filledCount < blanks.length) {
             FillCode.showToast('Some blanks were left empty', 'warning');
+        }
+        
+        // Explain the answer either way
+        const hintBox = document.getElementById('fc-hint-container');
+        if (hintBox && challenge.explanation) {
+            const safe = String(challenge.explanation).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            hintBox.innerHTML = `<div class="fc-explain">💡 ${safe}</div>`;
+        }
+        if (typeof GameJuice !== 'undefined') {
+            GameJuice.answered({
+                question: `${challenge.title || 'Code'}: fill in the blanks`,
+                correctText: challenge.blanks.join('  ·  '),
+                explanation: challenge.explanation || '',
+                topic: 'programming'
+            }, allCorrect, {
+                quiet: true,
+                noFx: true,
+                chosen: [...blanks].map(b => (b.value || '').trim() || '(blank)').join('  ·  ')
+            });
         }
         
         const scoreEl = document.getElementById('fc-score');
@@ -612,6 +659,7 @@ _____ age >= 18`,
         
         // Save stats
         FillCode.saveStats(FillCode.correctAnswers, accuracy);
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: FillCode.score, quietBest: true });
         
         // Award XP (with AppState check)
         const xpEarned = Math.round(FillCode.score / 2);
@@ -670,6 +718,8 @@ _____ age >= 18`,
                         <span class="fc-ri-label">XP</span>
                     </div>
                 </div>
+                
+                ${typeof GameJuice !== 'undefined' ? GameJuice.reviewHTML() : ''}
                 
                 <div class="fc-results-actions">
                     <button class="btn btn-primary" onclick="FillCode.startGame()">

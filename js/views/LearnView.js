@@ -191,6 +191,7 @@ const LearnView = {
             if (!container) return;
 
             if (notes?.content) {
+                const learn = typeof NotesLearn !== 'undefined' && NotesLearn.has(LearnView.currentTopic, subtopic);
                 container.innerHTML = `
                     <article class="notes-content" id="printable-notes">
                         <div class="notes-breadcrumb">
@@ -198,12 +199,14 @@ const LearnView = {
                             <span class="breadcrumb-sep">›</span>
                             <span>${String(subtopic).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>
                         </div>
+                        ${learn ? NotesLearn.top(LearnView.currentTopic, subtopic) : ''}
                         ${notes.content}
                         ${Array.isArray(notes.keyPoints) && notes.keyPoints.length ? `
                             <div class="key-points-box">
                                 <h3>Key points to remember</h3>
                                 <ul>${notes.keyPoints.map(point => `<li>${point}</li>`).join('')}</ul>
                             </div>` : ''}
+                        ${learn ? NotesLearn.bottom(LearnView.currentTopic, subtopic) : ''}
                     </article>
                     <div class="notes-actions">
                         <button class="btn btn-secondary" onclick="LearnView.prevSubtopic()">
@@ -221,9 +224,15 @@ const LearnView = {
                 // Apply syntax highlighting
                 if (typeof hljs !== 'undefined') {
                     container.querySelectorAll('pre code').forEach(block => {
+                        // Worked examples (e.g. file-size steps) use bold text inside a code box;
+                        // highlighting would strip the bold and log a warning, so leave them as they are
+                        if (block.children.length) return;
                         hljs.highlightElement(block);
                     });
                 }
+
+                // Quick checks and exam practice
+                if (learn) NotesLearn.bind(container, LearnView.currentTopic, subtopic);
 
                 // Scroll to top of notes
                 container.scrollTop = 0;

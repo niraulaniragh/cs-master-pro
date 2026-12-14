@@ -480,7 +480,10 @@ const Factory = {
         const questionCount = shiftType === 'short' ? 10 : shiftType === 'normal' ? 20 : 30;
         Factory.productionRate = shiftType === 'long' ? 1.5 : 1;
         
-        if (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) && QUESTIONS.length > 0) {
+        if (typeof GameJuice !== 'undefined') {
+            Factory.questions = GameJuice.pool({ min: questionCount, count: questionCount }).sort(() => Math.random() - 0.5).slice(0, questionCount);
+            GameJuice.begin('factory');
+        } else if (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) && QUESTIONS.length > 0) {
             Factory.questions = [...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, questionCount);
         } else {
             Factory.questions = [
@@ -625,6 +628,9 @@ const Factory = {
             if (origIdx === q.answer) btn.classList.add('correct');
             else if (btn === buttonEl && !isCorrect) btn.classList.add('incorrect');
         });
+        if (typeof GameJuice !== 'undefined') {
+            GameJuice.answered(q, isCorrect, { el: buttonEl, chosen: q.options[originalIndex], noFx: !isCorrect });
+        }
         
         if (isCorrect) {
             Factory.correctStreak++;
@@ -979,11 +985,11 @@ const Factory = {
         Factory.saveStats(stats);
         
         const xpEarned = Math.round(Factory.products * 2);
-        if (typeof AppState !== 'undefined' && AppState.getState && AppState.setState) {
-            const user = AppState.getState('user') || {};
-            user.xp = (user.xp || 0) + xpEarned;
-            AppState.setState('user', user);
+        // addXP also updates the level (setting user.xp directly left the level behind)
+        if (xpEarned > 0 && typeof AppState !== 'undefined' && AppState.addXP) {
+            AppState.addXP(xpEarned);
         }
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: Factory.products, quietBest: true });
         
         const container = document.querySelector('.factory-container');
         if (container) {
@@ -1000,6 +1006,7 @@ const Factory = {
                         <div class="result-item"><span>📊 Questions</span><span class="result-value">${Factory.currentQuestionIndex}/${Factory.questions.length}</span></div>
                     </div>
                     ${Factory.products === stats.bestShift && Factory.products > 0 ? '<div class="new-record">🏆 New Best Shift!</div>' : ''}
+                    ${typeof GameJuice !== 'undefined' ? GameJuice.reviewHTML() : ''}
                     <div class="results-actions">
                         <button class="btn btn-primary" onclick="Factory.close(); setTimeout(() => Factory.open(), 100);">New Shift</button>
                         <button class="btn btn-secondary" onclick="Factory.close()">Exit</button>

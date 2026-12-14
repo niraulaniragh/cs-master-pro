@@ -289,7 +289,10 @@ const GoldQuest = {
             };
         }
         
-        if (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) && QUESTIONS.length > 0) {
+        if (typeof GameJuice !== 'undefined') {
+            GoldQuest.questions = GameJuice.pool({ min: 20, count: 20 }).sort(() => Math.random() - 0.5).slice(0, 20);
+            GameJuice.begin('gold-quest');
+        } else if (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) && QUESTIONS.length > 0) {
             GoldQuest.questions = [...QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 20);
         } else {
             GoldQuest.questions = [
@@ -545,13 +548,18 @@ const GoldQuest = {
         // Play mining animation
         GoldQuest.playMiningAnimation();
         
+        let clicked = null;
         buttons.forEach((btn, i) => {
             btn.disabled = true;
             // Find which button corresponds to which original answer
             const btnAnswer = parseInt(btn.getAttribute('onclick').match(/\d+/)[0]);
+            if (btnAnswer === index) clicked = btn;
             if (btnAnswer === q.answer) btn.classList.add('correct');
             else if (btnAnswer === index && !isCorrect) btn.classList.add('incorrect');
         });
+        if (typeof GameJuice !== 'undefined') {
+            GameJuice.answered(q, isCorrect, { el: clicked, chosen: q.options[index], noFx: !isCorrect });
+        }
         
         if (isCorrect) {
             GoldQuest.consecutiveCorrect++;
@@ -775,11 +783,11 @@ const GoldQuest = {
         GoldQuest.saveStats(stats);
         
         const xpEarned = Math.round(GoldQuest.gold / 5);
-        if (typeof AppState !== 'undefined' && AppState?.getState && AppState?.setState) {
-            const user = AppState.getState('user') || {};
-            user.xp = (user.xp || 0) + xpEarned;
-            AppState.setState('user', user);
+        // addXP also updates the level (setting user.xp directly left the level behind)
+        if (xpEarned > 0 && typeof AppState !== 'undefined' && AppState?.addXP) {
+            AppState.addXP(xpEarned);
         }
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: GoldQuest.gold });
         
         const depthLevel = GoldQuest.getCurrentDepthLevel();
         const treasureList = GoldQuest.rareTreasures.length > 0 
@@ -802,6 +810,7 @@ const GoldQuest = {
                         ${treasureList}
                         <div class="result-item"><span>XP Earned</span><span class="result-value">+${xpEarned}</span></div>
                     </div>
+                    ${typeof GameJuice !== 'undefined' ? GameJuice.reviewHTML() : ''}
                     <div class="results-actions">
                         <button class="btn btn-primary" onclick="GoldQuest.close(); GoldQuest.open();">Play Again</button>
                         <button class="btn btn-secondary" onclick="GoldQuest.close()">Exit</button>

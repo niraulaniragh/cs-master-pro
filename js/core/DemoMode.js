@@ -48,7 +48,7 @@ const DemoMode = {
         const badge = document.createElement('div');
         badge.className = 'demo-mode-badge';
         badge.innerHTML = `
-            <span class="demo-badge-text">🎬 DEMO MODE</span>
+            <span class="demo-badge-text"><i class="fa-solid fa-clapperboard" aria-hidden="true"></i> Demo mode</span>
             <button class="demo-reset-btn" onclick="DemoMode.showResetDialog()" title="Reset Demo">↻</button>
         `;
         

@@ -4,170 +4,173 @@
  */
 
 const GamesView = {
+    getGames: () => [
+        {
+            id: 'packet-runner',
+            name: 'Packet Runner',
+            icon: '🚀',
+            color: '#22d3ee',
+            description: 'Race down the data highway and switch lanes to fly through the right answer.',
+            features: ['Lane switching', 'Gets faster', 'Swipe on phones'],
+            action: 'PacketRunner.open()',
+            difficulty: 'Arcade',
+            category: 'arcade',
+            isNew: true
+        },
+        {
+            id: 'byte-snake',
+            name: 'Byte Snake',
+            icon: '🐍',
+            color: '#34d399',
+            description: 'Steer into the correct answer to grow longer. Hit a wrong one and you lose a life.',
+            features: ['Classic arcade', 'Grows as you learn', 'Arrows or swipe'],
+            action: 'ByteSnake.open()',
+            difficulty: 'Arcade',
+            category: 'arcade',
+            isNew: true
+        },
+        {
+            id: 'bug-blaster',
+            name: 'Bug Blaster',
+            icon: '👾',
+            color: '#f472b6',
+            description: 'Blast the bug carrying the right answer before it breaks through your firewall.',
+            features: ['Shoot-em-up', 'Dodge glitches', 'Faster waves'],
+            action: 'BugBlaster.open()',
+            difficulty: 'Arcade',
+            category: 'arcade',
+            isNew: true
+        },
+        {
+            id: 'tower-defense',
+            name: 'Firewall Defense',
+            icon: '🛡️',
+            color: '#f97316',
+            description: 'Malware is crawling towards your server. Answer questions to earn gold, then build and upgrade towers to stop it.',
+            features: ['Build & upgrade', 'Boss every 5 waves', 'Overclock streaks'],
+            action: 'TowerDefense.open()',
+            difficulty: 'Arcade',
+            category: 'arcade',
+            isNew: true
+        },
+        {
+            id: 'speed-run',
+            name: 'Speed Run',
+            icon: '⚡',
+            color: '#f59e0b',
+            description: 'Race against the clock! Answer as many questions as you can in 60 seconds.',
+            features: ['Combo multipliers', 'Speed bonuses', 'Global leaderboard'],
+            action: 'SpeedRun.open()',
+            difficulty: 'Medium',
+            category: 'quick'
+        },
+        {
+            id: 'battle-mode',
+            name: 'Battle Mode',
+            icon: '⚔️',
+            color: '#ef4444',
+            description: 'Challenge AI opponents in strategic 1v1 knowledge battles.',
+            features: ['4 difficulty levels', 'Power-ups', 'HP battles'],
+            action: 'BattleMode.open()',
+            difficulty: 'Variable',
+            category: 'battle'
+        },
+        {
+            id: 'memory-match',
+            name: 'Memory Match',
+            icon: '🃏',
+            color: '#8b5cf6',
+            description: 'Test your memory by matching CS terms with their definitions.',
+            features: ['Timer challenge', 'Multiple difficulties', 'Best scores'],
+            action: 'MemoryMatch.open()',
+            difficulty: 'Easy-Hard',
+            category: 'quick'
+        },
+        {
+            id: 'type-racer',
+            name: 'Type Racer',
+            icon: '⌨️',
+            color: '#06b6d4',
+            description: 'Boost your typing speed with code snippets and definitions.',
+            features: ['WPM tracking', 'Accuracy stats', 'Code & definitions'],
+            action: 'TypeRacer.open()',
+            difficulty: 'Medium',
+            category: 'quick'
+        },
+        {
+            id: 'millionaire',
+            name: 'Who Wants to Be a CS Master?',
+            icon: '💰',
+            color: '#3b82f6',
+            description: 'Answer 15 escalating questions to win 1,000,000 XP! Use lifelines wisely.',
+            features: ['Lifelines', 'Safe havens', 'Escalating difficulty'],
+            action: 'Millionaire.open()',
+            difficulty: 'Hard',
+            category: 'battle'
+        },
+        {
+            id: 'fill-code',
+            name: 'Fill in the Code',
+            icon: '📝',
+            color: '#14b8a6',
+            description: 'Complete code snippets by filling in the missing pieces.',
+            features: ['Pseudocode & Python', 'Word bank', 'Hints available'],
+            action: 'FillCode.open()',
+            difficulty: 'Medium',
+            category: 'quick'
+        },
+        {
+            id: 'boss-battle',
+            name: 'Boss Battles',
+            icon: '🐉',
+            color: '#059669',
+            description: 'Face off against legendary topic bosses in epic knowledge showdowns!',
+            features: ['8 unique bosses', 'Power-ups', 'Epic rewards'],
+            action: 'BossBattle.open()',
+            difficulty: 'Hard',
+            category: 'battle'
+        },
+        {
+            id: 'gold-quest',
+            name: 'Gold Quest',
+            icon: '⛏️',
+            color: '#fbbf24',
+            description: 'Mine for treasure by answering questions. Upgrade your gear!',
+            features: ['Upgradeable equipment', 'Streak bonuses', 'Gem discoveries'],
+            action: 'GoldQuest.open()',
+            difficulty: 'Medium',
+            category: 'battle'
+        },
+        {
+            id: 'factory',
+            name: 'Code Factory',
+            icon: '🏭',
+            color: '#64748b',
+            description: 'Build and manage a factory powered by your CS knowledge.',
+            features: ['Hire workers', 'Upgrade machines', 'Production bonuses'],
+            action: 'Factory.open()',
+            difficulty: 'Medium',
+            category: 'battle'
+        },
+        {
+            id: 'daily-challenge',
+            name: 'Daily Challenge',
+            icon: '📅',
+            color: '#10b981',
+            description: 'Complete 5 daily questions to build your streak and earn bonuses!',
+            features: ['Streak rewards', 'Perfect bonuses', 'Daily reset'],
+            action: 'DailyChallenge.start()',
+            difficulty: 'Easy',
+            category: 'quick'
+        }
+    ],
+
     render: () => {
         try {
-            const games = [
-                {
-                    id: 'packet-runner',
-                    name: 'Packet Runner',
-                    icon: '🚀',
-                    color: '#22d3ee',
-                    description: 'Race down the data highway and switch lanes to fly through the right answer.',
-                    features: ['Lane switching', 'Gets faster', 'Swipe on phones'],
-                    action: 'PacketRunner.open()',
-                    difficulty: 'Arcade',
-                    category: 'arcade',
-                    isNew: true
-                },
-                {
-                    id: 'byte-snake',
-                    name: 'Byte Snake',
-                    icon: '🐍',
-                    color: '#34d399',
-                    description: 'Steer into the correct answer to grow longer. Hit a wrong one and you lose a life.',
-                    features: ['Classic arcade', 'Grows as you learn', 'Arrows or swipe'],
-                    action: 'ByteSnake.open()',
-                    difficulty: 'Arcade',
-                    category: 'arcade',
-                    isNew: true
-                },
-                {
-                    id: 'bug-blaster',
-                    name: 'Bug Blaster',
-                    icon: '👾',
-                    color: '#f472b6',
-                    description: 'Blast the bug carrying the right answer before it breaks through your firewall.',
-                    features: ['Shoot-em-up', 'Dodge glitches', 'Faster waves'],
-                    action: 'BugBlaster.open()',
-                    difficulty: 'Arcade',
-                    category: 'arcade',
-                    isNew: true
-                },
-                {
-                    id: 'speed-run',
-                    name: 'Speed Run',
-                    icon: '⚡',
-                    color: '#f59e0b',
-                    description: 'Race against the clock! Answer as many questions as you can in 60 seconds.',
-                    features: ['Combo multipliers', 'Speed bonuses', 'Global leaderboard'],
-                    action: 'SpeedRun.open()',
-                    difficulty: 'Medium',
-                    category: 'quick'
-                },
-                {
-                    id: 'battle-mode',
-                    name: 'Battle Mode',
-                    icon: '⚔️',
-                    color: '#ef4444',
-                    description: 'Challenge AI opponents in strategic 1v1 knowledge battles.',
-                    features: ['4 difficulty levels', 'Power-ups', 'HP battles'],
-                    action: 'BattleMode.open()',
-                    difficulty: 'Variable',
-                    category: 'battle'
-                },
-                {
-                    id: 'memory-match',
-                    name: 'Memory Match',
-                    icon: '🃏',
-                    color: '#8b5cf6',
-                    description: 'Test your memory by matching CS terms with their definitions.',
-                    features: ['Timer challenge', 'Multiple difficulties', 'Best scores'],
-                    action: 'MemoryMatch.open()',
-                    difficulty: 'Easy-Hard',
-                    category: 'quick'
-                },
-                {
-                    id: 'type-racer',
-                    name: 'Type Racer',
-                    icon: '⌨️',
-                    color: '#06b6d4',
-                    description: 'Boost your typing speed with code snippets and definitions.',
-                    features: ['WPM tracking', 'Accuracy stats', 'Code & definitions'],
-                    action: 'TypeRacer.open()',
-                    difficulty: 'Medium',
-                    category: 'quick'
-                },
-                {
-                    id: 'millionaire',
-                    name: 'Who Wants to Be a CS Master?',
-                    icon: '💰',
-                    color: '#3b82f6',
-                    description: 'Answer 15 escalating questions to win 1,000,000 XP! Use lifelines wisely.',
-                    features: ['Lifelines', 'Safe havens', 'Escalating difficulty'],
-                    action: 'Millionaire.open()',
-                    difficulty: 'Hard',
-                    category: 'battle'
-                },
-                {
-                    id: 'fill-code',
-                    name: 'Fill in the Code',
-                    icon: '📝',
-                    color: '#14b8a6',
-                    description: 'Complete code snippets by filling in the missing pieces.',
-                    features: ['Pseudocode & Python', 'Word bank', 'Hints available'],
-                    action: 'FillCode.open()',
-                    difficulty: 'Medium',
-                    category: 'quick'
-                },
-                {
-                    id: 'boss-battle',
-                    name: 'Boss Battles',
-                    icon: '🐉',
-                    color: '#059669',
-                    description: 'Face off against legendary topic bosses in epic knowledge showdowns!',
-                    features: ['8 unique bosses', 'Power-ups', 'Epic rewards'],
-                    action: 'BossBattle.open()',
-                    difficulty: 'Hard',
-                    category: 'battle'
-                },
-                {
-                    id: 'gold-quest',
-                    name: 'Gold Quest',
-                    icon: '⛏️',
-                    color: '#fbbf24',
-                    description: 'Mine for treasure by answering questions. Upgrade your gear!',
-                    features: ['Upgradeable equipment', 'Streak bonuses', 'Gem discoveries'],
-                    action: 'GoldQuest.open()',
-                    difficulty: 'Medium',
-                    category: 'battle'
-                },
-                {
-                    id: 'factory',
-                    name: 'Code Factory',
-                    icon: '🏭',
-                    color: '#64748b',
-                    description: 'Build and manage a factory powered by your CS knowledge.',
-                    features: ['Hire workers', 'Upgrade machines', 'Production bonuses'],
-                    action: 'Factory.open()',
-                    difficulty: 'Medium',
-                    category: 'battle'
-                },
-                {
-                    id: 'tower-defense',
-                    name: 'Tower Defense',
-                    icon: '🏰',
-                    color: '#1e40af',
-                    description: 'Defend your system from waves of bugs and viruses!',
-                    features: ['Build towers', 'Wave system', 'Boss battles'],
-                    action: 'TowerDefense.open()',
-                    difficulty: 'Hard',
-                    category: 'battle'
-                },
-                {
-                    id: 'daily-challenge',
-                    name: 'Daily Challenge',
-                    icon: '📅',
-                    color: '#10b981',
-                    description: 'Complete 5 daily questions to build your streak and earn bonuses!',
-                    features: ['Streak rewards', 'Perfect bonuses', 'Daily reset'],
-                    action: 'DailyChallenge.start()',
-                    difficulty: 'Easy',
-                    category: 'quick'
-                }
-            ];
+            const games = GamesView.getGames();
 
             const sections = [
-                { id: 'arcade', title: '🕹️ Arcade', note: 'New! Steer, dodge and blast your way to the right answer', featured: true },
+                { id: 'arcade', title: '🕹️ Arcade', note: 'New! Steer, dodge, blast and build your way to the right answer', featured: true },
                 { id: 'quick', title: '⚡ Quick play', note: 'Five-minute games to warm up' },
                 { id: 'battle', title: '⚔️ Battles and adventures', note: 'Longer games with bosses, upgrades and strategy' }
             ];
@@ -178,6 +181,7 @@ const GamesView = {
                         <div class="games-hero">
                             <h1>Games</h1>
                             <p>${games.length} games built on exam-style questions. Pick one and play.</p>
+                            <button class="gp-btn primary gh-surprise" onclick="GamesView.surprise()">🎲 Surprise me</button>
                         </div>
                         
                         <div class="games-quick-stats">
@@ -196,6 +200,22 @@ const GamesView = {
                         </div>
                     </div>
                     
+                    <div class="gh-practice">
+                        <section class="gh-panel" aria-labelledby="gh-quests-title">
+                            <div class="gh-panel-head">
+                                <h2 id="gh-quests-title">🎯 Today's quests</h2>
+                                <span>New quests in ${typeof GameJuice !== 'undefined' ? GameJuice.timeToReset() : 'a day'}</span>
+                            </div>
+                            <div id="gh-quests">${GamesView.renderQuests()}</div>
+                        </section>
+                        <section class="gh-panel" aria-labelledby="gh-topic-title">
+                            <div class="gh-panel-head">
+                                <h2 id="gh-topic-title">📚 Questions for your games</h2>
+                            </div>
+                            ${GamesView.renderTopicPicker()}
+                        </section>
+                    </div>
+                    
                     ${sections.map(section => {
                         const list = games.filter(g => g.category === section.id);
                         if (!list.length) return '';
@@ -210,9 +230,9 @@ const GamesView = {
                     }).join('')}
                     
                     <div class="games-leaderboard-section">
-                        <h2>🏆 Top Players This Week</h2>
-                        <div class="games-leaderboard">
-                            ${GamesView.renderMiniLeaderboard()}
+                        <h2>🏆 Your records</h2>
+                        <div class="games-leaderboard" id="gh-records">
+                            ${GamesView.renderRecords(games)}
                         </div>
                     </div>
                     
@@ -257,6 +277,7 @@ const GamesView = {
                     <h3 class="game-card-title">${game.name}</h3>
                     <p class="game-card-desc">${game.description}</p>
                     <div class="gc-tags">${game.features.map(f => `<span>${f}</span>`).join('')}</div>
+                    ${GamesView.renderCardRecord(game.id)}
                     <button class="btn btn-primary game-play-btn" onclick="GamesView.launchGame('${game.id}', '${game.action}')" aria-label="Play ${game.name}">
                         ▶ Play
                     </button>
@@ -266,7 +287,137 @@ const GamesView = {
     },
 
     init: () => {
-        console.log('🎮 Games view initialized');
+        // Keep quests, records and card bests up to date while a game is open on top
+        if (!GamesView.listening) {
+            GamesView.listening = true;
+            document.addEventListener('gamejuice:change', GamesView.refreshLive);
+        }
+    },
+
+    refreshLive: () => {
+        const quests = document.getElementById('gh-quests');
+        if (quests) quests.innerHTML = GamesView.renderQuests();
+        const records = document.getElementById('gh-records');
+        if (records) records.innerHTML = GamesView.renderRecords();
+    },
+
+    // ---------- daily quests ----------
+    renderQuests: () => {
+        if (typeof GameJuice === 'undefined') return '<p class="gr-empty">Quests are not available.</p>';
+        const list = GameJuice.questList();
+        const esc = GamesView.escapeHtml;
+        const allClaimed = list.length && list.every(q => q.claimed);
+        return `
+            <div class="gq-list">
+                ${list.map(q => `
+                    <div class="gq-item ${q.done ? 'done' : ''} ${q.claimed ? 'claimed' : ''}">
+                        <span class="gq-icon" aria-hidden="true">${q.claimed ? '✅' : q.icon}</span>
+                        <div class="gq-text">
+                            <b>${esc(q.text)}</b>
+                            <div class="gq-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${q.goal}" aria-valuenow="${q.progress}" aria-label="${esc(q.text)}"><i style="width:${Math.round(q.progress / q.goal * 100)}%"></i></div>
+                            <span class="gq-count">${q.claimed ? 'Claimed' : q.done ? 'Complete!' : `${q.progress} / ${q.goal}`}</span>
+                        </div>
+                        ${q.done && !q.claimed
+                            ? `<button class="gq-claim" onclick="GamesView.claimQuest('${q.id}')">Claim +${q.xp} XP</button>`
+                            : `<span class="gq-xp">+${q.xp} XP</span>`}
+                    </div>`).join('')}
+            </div>
+            <p class="gq-bonus">${allClaimed ? '🎉 All done for today. Come back tomorrow for new quests!' : `Finish all three for a +${GameJuice.ALL_DONE_BONUS} XP bonus.`}</p>`;
+    },
+
+    claimQuest: (id) => {
+        if (typeof GameJuice === 'undefined') return;
+        GameJuice.claim(id);
+        const box = document.getElementById('gh-quests');
+        if (box) box.innerHTML = GamesView.renderQuests();
+    },
+
+    // ---------- which questions the games use ----------
+    renderTopicPicker: () => {
+        if (typeof GameJuice === 'undefined') return '';
+        const current = GameJuice.topic();
+        return `
+            <div class="gp-field">
+                <label for="gh-topic">Games ask questions from</label>
+                <select id="gh-topic" class="gp-select" onchange="GamesView.setTopic(this.value)">
+                    ${GameJuice.topicChoices().map(c => `<option value="${c.id}" ${c.id === current ? 'selected' : ''}>${GamesView.escapeHtml(c.label)}</option>`).join('')}
+                </select>
+            </div>
+            <p class="gp-note">Used by the arcade games, Speed Run, Battle Mode, Millionaire, Gold Quest, Code Factory and Firewall Defense. <b>Calculation drills</b> are endless fresh questions on binary, hex, shifts, file sizes, logic and more, each with the working shown.</p>
+            <div class="gp-actions">
+                <button class="gp-btn primary" onclick="GamesView.playDrills('packet-runner')">🔢 Drill in Packet Runner</button>
+                <button class="gp-btn" onclick="GamesView.playDrills('speed-run')">⚡ Drill in Speed Run</button>
+            </div>`;
+    },
+
+    setTopic: (value) => {
+        if (typeof GameJuice === 'undefined') return;
+        GameJuice.setTopic(value);
+        if (typeof Toast !== 'undefined' && Toast.show) {
+            Toast.show(`Games will now use: ${GameJuice.topicLabel(value)}`, 'info');
+        }
+    },
+
+    playDrills: (gameId) => {
+        if (typeof GameJuice === 'undefined') return;
+        GameJuice.setTopic('drills');
+        const select = document.getElementById('gh-topic');
+        if (select) select.value = 'drills';
+        const game = GamesView.getGames().find(g => g.id === gameId);
+        if (game) GamesView.launchGame(game.id, game.action);
+    },
+
+    surprise: () => {
+        const games = GamesView.getGames().filter(g => g.id !== 'daily-challenge');
+        const game = games[Math.floor(Math.random() * games.length)];
+        if (!game) return;
+        if (typeof Toast !== 'undefined' && Toast.show) Toast.show(`🎲 ${game.icon} ${game.name}!`, 'info');
+        GamesView.launchGame(game.id, game.action);
+    },
+
+    // ---------- personal records ----------
+    recordFor: (gameId) => {
+        const rec = typeof GameJuice !== 'undefined' ? GameJuice.records()[gameId] : null;
+        if (rec && rec.plays) return rec;
+        // the arcade games kept their own records before
+        try {
+            if (typeof ArcadeKit !== 'undefined' && ArcadeKit.totals) {
+                const raw = JSON.parse(localStorage.getItem(`csmaster_arcade_stats_${GamesView.getUsername()}`) || '{}');
+                const a = raw[gameId];
+                if (a && a.played) return { best: a.best || 0, plays: a.played, correct: a.correct || 0, answered: 0 };
+            }
+        } catch (e) { /* ignore */ }
+        return null;
+    },
+
+    renderCardRecord: (gameId) => {
+        const rec = GamesView.recordFor(gameId);
+        if (!rec) return '';
+        return `<div class="gc-record">🏆 Best ${Number(rec.best || 0).toLocaleString()} <span>· played ${rec.plays}×</span></div>`;
+    },
+
+    renderRecords: (games = GamesView.getGames()) => {
+        const rows = games.map(g => ({ g, rec: GamesView.recordFor(g.id) })).filter(r => r.rec);
+        if (!rows.length) {
+            return '<p class="gr-empty">Play any game to set your first record. Your best score for each game will appear here.</p>';
+        }
+        rows.sort((a, b) => (b.rec.last || 0) - (a.rec.last || 0));
+        const esc = GamesView.escapeHtml;
+        return `
+            <div class="gr-list">
+                ${rows.map(({ g, rec }) => {
+                    const acc = rec.answered ? Math.round((rec.correct / rec.answered) * 100) : null;
+                    return `
+                        <div class="gr-item">
+                            <span class="gr-icon" aria-hidden="true">${g.icon}</span>
+                            <div class="gr-text">
+                                <b>${esc(g.name)}</b>
+                                <span>${rec.plays} play${rec.plays === 1 ? '' : 's'}${acc !== null ? ` · ${acc}% right` : ''}</span>
+                            </div>
+                            <div class="gr-best">${Number(rec.best || 0).toLocaleString()}<small>best</small></div>
+                        </div>`;
+                }).join('')}
+            </div>`;
     },
 
     cleanup: () => {

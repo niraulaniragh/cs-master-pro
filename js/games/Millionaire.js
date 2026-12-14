@@ -229,7 +229,7 @@ const Millionaire = {
                 : (arr) => [...arr].sort(() => Math.random() - 0.5);
             
             // Get questions sorted by difficulty
-            const allQuestions = shuffle([...QUESTIONS]);
+            const allQuestions = shuffle(typeof GameJuice !== 'undefined' ? GameJuice.pool({ min: 15, count: 15 }) : [...QUESTIONS]);
             
             // Try to pick questions of increasing difficulty
             // For now, just shuffle and pick 15
@@ -244,6 +244,7 @@ const Millionaire = {
             
             Millionaire.currentQuestion = 0;
             Millionaire.currentPrize = 0;
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('millionaire');
             Millionaire.lifelines = { fiftyFifty: true, askAudience: true, phoneFriend: true };
             Millionaire.isPlaying = true;
             Millionaire.isAnswerLocked = false;
@@ -559,6 +560,14 @@ const Millionaire = {
                 correctBtn.classList.add('correct', 'glow-correct');
             }
             
+            if (typeof GameJuice !== 'undefined') {
+                GameJuice.answered(question, isCorrect, {
+                    el: selectedBtn,
+                    chosen: (question.options || [])[Millionaire.selectedAnswer],
+                    noFx: !isCorrect
+                });
+            }
+            
             if (!isCorrect) {
                 selectedBtn.classList.add('wrong', 'shake-wrong');
                 Millionaire.showMusicCue('wrong');
@@ -829,6 +838,7 @@ const Millionaire = {
         
         // Save stats
         Millionaire.saveStats(Millionaire.currentQuestion, safePrize, isMillionaire);
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: safePrize, won: isMillionaire });
         
         // Award XP
         const xpEarned = Math.floor(safePrize / 10);
@@ -872,6 +882,8 @@ const Millionaire = {
                     <p>You reached question ${questionReached} of 15</p>
                     <p>+${xpEarned.toLocaleString()} XP added to your account</p>
                 </div>
+                
+                ${typeof GameJuice !== 'undefined' ? GameJuice.reviewHTML() : ''}
                 
                 <div class="mill-results-actions">
                     <button class="btn btn-primary" onclick="Millionaire.startGame()">

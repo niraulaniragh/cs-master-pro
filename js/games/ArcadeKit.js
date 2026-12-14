@@ -47,7 +47,10 @@ const ArcadeKit = (() => {
     // Options that point at other options ("all of the above") stop making sense once shuffled
     const POINTS_AT_OTHERS = /\b(all|none) of the (above|following)\b|^(both|neither)\b|^[a-d] and [a-d]$/i;
     const questionPool = () => {
-        const all = typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) ? QUESTIONS : [];
+        // The question choice on the Games page (a topic, or endless calculation drills)
+        const all = typeof GameJuice !== 'undefined'
+            ? GameJuice.pool({ min: 20, count: 80 })
+            : (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) ? QUESTIONS : []);
         return all.filter(q => q && !q.duplicateOf && Array.isArray(q.options) && q.options.length === 4
             && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4
             && String(q.question || '').trim().length > 0 && String(q.question).length <= 160
@@ -70,7 +73,8 @@ const ArcadeKit = (() => {
                     question: String(q.question),
                     options: order.map(k => String(q.options[k])),
                     answer: order.indexOf(q.answer),
-                    explanation: String(q.explanation || '')
+                    explanation: String(q.explanation || ''),
+                    generated: !!q.generated
                 };
             }
         };
@@ -269,7 +273,9 @@ const ArcadeKit = (() => {
             if (!els.score) return;
             els.score.textContent = g.score.toLocaleString();
             els.streak.textContent = g.streak >= 3 ? `${g.streak} 🔥` : String(g.streak);
-            els.lives.innerHTML = Array.from({ length: maxLives }, (_, i) => `<i class="${i < g.lives ? 'on' : ''}">♥</i>`).join('');
+            els.lives.innerHTML = maxLives > 5
+                ? `<i class="on">♥</i><b class="arc-lives-num">${g.lives}</b>`
+                : Array.from({ length: maxLives }, (_, i) => `<i class="${i < g.lives ? 'on' : ''}">♥</i>`).join('');
             els.lives.setAttribute('aria-label', `${g.lives} of ${maxLives} lives left`);
         };
 
@@ -279,8 +285,12 @@ const ArcadeKit = (() => {
             els.question.classList.toggle('is-empty', !q);
             els.qText.textContent = q ? q.question : '';
             els.qOpts.innerHTML = q
-                ? q.options.map((o, i) => `<div class="arc-opt" style="--c:${COLORS[i]}" data-i="${i}"><b>${LETTERS[i]}</b><span>${esc(o)}</span></div>`).join('')
+                ? q.options.map((o, i) => def.tapAnswers
+                    ? `<button type="button" class="arc-opt arc-opt-tap" style="--c:${COLORS[i]}" data-i="${i}" data-answer="${i}"><b>${LETTERS[i]}</b><span>${esc(o)}</span></button>`
+                    : `<div class="arc-opt" style="--c:${COLORS[i]}" data-i="${i}"><b>${LETTERS[i]}</b><span>${esc(o)}</span></div>`).join('')
                 : '';
+            const why = els.question.querySelector('.arc-why');
+            if (why) why.remove();
         };
 
         const revealAnswer = (q, chosen, ok) => {
@@ -290,7 +300,14 @@ const ArcadeKit = (() => {
                 const i = Number(el.dataset.i);
                 el.classList.toggle('is-correct', i === q.answer);
                 el.classList.toggle('is-wrong', i === chosen && !ok);
+                if (el.tagName === 'BUTTON') el.disabled = true;
             });
+            if (def.showWhy && !ok && q.explanation) {
+                const p = document.createElement('p');
+                p.className = 'arc-why';
+                p.textContent = `💡 ${q.explanation}`;
+                els.question.appendChild(p);
+            }
         };
 
         // ----- timers that run on game time (they stop while paused) -----
@@ -319,9 +336,24 @@ const ArcadeKit = (() => {
             try { if (typeof SRSSystem !== 'undefined' && SRSSystem.recordAnswer && q.id !== undefined) SRSSystem.recordAnswer(q.id, ok); } catch (e) { /* optional */ }
         };
 
+        g.loseLives = (n = 1, x, y, label) => {
+            if (g.ending) return;
+            g.lives = Math.max(0, g.lives - n);
+            g.fx.shake = 0.35;
+            g.fx.flash = 0.9;
+            g.fx.flashColor = '#ef4444';
+            if (x !== undefined && label) g.fx.float(label, x, y, '#fca5a5', 18);
+            sfx('damage');
+            hud();
+            if (g.lives <= 0) {
+                g.ending = true;
+                g.after(1.1, gameOver);
+            }
+        };
+
         const loseLife = () => {
             g.lives = Math.max(0, g.lives - 1);
-            g.invuln = 1.5;
+            g.invuln = def.invuln ?? 1.5;
             g.fx.shake = 0.4;
             g.fx.flash = 1;
             g.fx.flashColor = '#ef4444';
@@ -348,6 +380,10 @@ const ArcadeKit = (() => {
             q.done = true;
             const ok = i === q.answer;
             record(q, ok);
+            if (typeof GameJuice !== 'undefined') {
+                // the arcade games show the answer themselves and review mistakes at the end
+                GameJuice.answered(q, ok, { quiet: true, noFx: true, chosen: i >= 0 ? q.options[i] : 'No answer: too slow', game: def.key });
+            }
             const fx = x !== undefined ? x : g.w / 2;
             const fy = y !== undefined ? y : g.h / 2;
             if (ok) {
@@ -366,9 +402,10 @@ const ArcadeKit = (() => {
                 g.missed.push({ q, chosen: i });
                 g.fx.float(i < 0 ? `Too slow! It was ${LETTERS[q.answer]}` : `It was ${LETTERS[q.answer]}`, fx, fy - 10, '#fca5a5', 20);
                 sfx('wrong');
-                loseLife();
+                if (def.wrongCostsLife !== false) loseLife();
             }
             revealAnswer(q, i, ok);
+            if (def.onAnswer) def.onAnswer(g, q, ok, i);
             hud();
             if (!g.ending) g.after(ok ? (def.nextDelay ?? 0.9) : (def.wrongDelay ?? 1.8), () => { if (!g.ending) g.ask(); });
             return ok;
@@ -480,6 +517,7 @@ const ArcadeKit = (() => {
                 time: 0, timers: [], data: {}, fx: makeFx(), countdown: 2.4
             });
             def.setup(g);
+            if (typeof GameJuice !== 'undefined') GameJuice.begin(def.key);
             hud();
             overlay('');
             setState('countdown');
@@ -512,6 +550,7 @@ const ArcadeKit = (() => {
                 }
             } catch (e) { /* optional */ }
             g.result = { xp, isBest, best: s.best };
+            if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: g.score, quietBest: true });
             return g.result;
         };
 
@@ -538,6 +577,7 @@ const ArcadeKit = (() => {
         // ----- loop -----
         const frame = (ts) => {
             if (!modal) return;
+            if (!modal.isConnected) { api.close(); return; } // window removed without close(): tidy up
             const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
             lastTs = ts;
             g.t += dt;
@@ -605,6 +645,7 @@ const ArcadeKit = (() => {
 
         const onKeyDown = (e) => {
             if (!modal) return;
+            if (!modal.isConnected) { api.close(); return; } // never keep the keyboard after the window has gone
             // Keys belong to the game while its window is open: stop site shortcuts seeing them
             e.stopPropagation();
             const key = e.key;
@@ -634,6 +675,7 @@ const ArcadeKit = (() => {
         };
         const onKeyUp = (e) => {
             if (!modal) return;
+            if (!modal.isConnected) { api.close(); return; }
             e.stopPropagation();
             const act = KEYMAP[e.key];
             if (g.state === 'playing' && act && def.input) def.input(g, act, false);
@@ -680,6 +722,11 @@ const ArcadeKit = (() => {
         };
 
         const onClick = (e) => {
+            const pickBtn = def.tapAnswers ? e.target.closest('[data-answer]') : null;
+            if (pickBtn && modal && modal.contains(pickBtn)) {
+                if (g.state === 'playing' && g.q && !g.q.done) g.answer(Number(pickBtn.dataset.answer));
+                return;
+            }
             const btn = e.target.closest('[data-act]');
             if (!btn || !modal || !modal.contains(btn)) return;
             const act = btn.dataset.act;

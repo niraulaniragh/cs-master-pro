@@ -26,7 +26,8 @@
         'csmaster_battle_stats', 'csmaster_millionaire_stats', 'csmaster_typeracer_stats',
         'csmaster_typeracer_ghost', 'csmaster_fillcode_stats', 'csmaster_memory_level',
         'csmaster_memory_best', 'csmaster_goldquest', 'csmaster_factory', 'csmaster_td',
-        'csmaster_leaderboard'
+        'csmaster_leaderboard', 'csmaster_game_records', 'csmaster_game_quests', 'csmaster_game_topic',
+        'csmaster_notes_checks', 'csmaster_notes_exam'
     ]);
 
     let ls;

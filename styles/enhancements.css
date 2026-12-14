@@ -272,7 +272,7 @@
 
 /* Finished daily goals read as done, not "28/15" */
 .daily-goal-item.complete .goal-count {
-    color: var(--primary);
+    color: var(--primary-light);
     font-weight: 700;
 }
 

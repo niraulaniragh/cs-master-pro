@@ -280,6 +280,11 @@ const BossBattle = {
                 pool = BossBattle.questionsForTopic(pool, boss.topic);
             }
             
+            // The Binary Beast also throws fresh calculation drills (binary, hex, file sizes...)
+            if (boss.topic === 'data-representation' && typeof QuestionGen !== 'undefined') {
+                pool = pool.concat(QuestionGen.batch(6).filter(q => q.topic === 'data'));
+            }
+            
             // Validate we have enough questions
             if (!pool || pool.length === 0) {
                 Toast?.show?.('No questions available for this boss', 'error');
@@ -310,6 +315,7 @@ const BossBattle = {
             BossBattle.criticalActive = false;
             BossBattle.isPlaying = true;
             BossBattle.scaledBossAttack = scaledAttack;
+            if (typeof GameJuice !== 'undefined') GameJuice.begin('boss-battle');
             BossBattle.bossPhase = 1;
             BossBattle.specialMoveUsed = { phase2: false, phase3: false };
             
@@ -614,6 +620,7 @@ const BossBattle = {
         const shuffled = typeof Helpers !== 'undefined' && Helpers.shuffleOptions 
             ? Helpers.shuffleOptions(question)
             : { options: question.options, correctIndex: question.answer };
+        BossBattle.currentOptions = shuffled.options;
         
         questionArea.innerHTML = `
             <div class="boss-question animate-in">
@@ -648,6 +655,13 @@ const BossBattle = {
             if (i === correctAnswer) btn.classList.add('correct');
             else if (i === index) btn.classList.add('wrong');
         });
+        if (typeof GameJuice !== 'undefined') {
+            GameJuice.answered(question, isCorrect, {
+                el: document.querySelectorAll('.boss-option')[index],
+                chosen: (BossBattle.currentOptions || [])[index],
+                noFx: !isCorrect
+            });
+        }
         
         if (isCorrect) {
             BossBattle.combo++;
@@ -952,6 +966,7 @@ const BossBattle = {
         
         // Save stats
         BossBattle.saveStats(victory, isPerfect);
+        if (typeof GameJuice !== 'undefined') GameJuice.finish({ score: BossBattle.totalDamage, won: victory, quietBest: true });
         
         // Award XP
         let xpEarned = victory ? boss.reward : Math.floor(boss.reward * 0.2);
@@ -1006,6 +1021,8 @@ const BossBattle = {
                             <span class="brs-label">XP Earned</span>
                         </div>
                     </div>
+                    
+                    ${typeof GameJuice !== 'undefined' ? GameJuice.reviewHTML() : ''}
                     
                     <div class="boss-results-actions">
                         <button class="btn btn-primary" onclick="BossBattle.startBattle()">

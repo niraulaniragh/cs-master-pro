@@ -7582,358 +7582,389 @@ ENDIF</code></pre>
         'Command Words': {
             content: `
 <h2>📝 Command Words</h2>
-<p>Understanding command words is <strong>essential</strong> for exam success. They tell you exactly what the examiner expects in your answer.</p>
+<p>The first word of most questions tells you <strong>what kind of answer earns the marks</strong>. Pearson publishes the list of command words used in the 4CP0 papers, and each word always means the same thing. Learn them and you'll never write a description when the examiner wanted an explanation.</p>
 
 <div class="definition-box">
-    <strong>Definition:</strong> Command words are the words in a question that tell you what type of response is required and how much detail to provide.
+    <strong>The golden rule:</strong> the command word and the number of marks together tell you how much to write. "State" for 1 mark is a few words. "Explain" for 4 marks is two points, each with a reason.
 </div>
 
-<h3>Low-Mark Commands (1-2 marks)</h3>
-
-<div class="info-box">
-    <h4>State / Give / Name / Identify</h4>
-    <p><strong>Meaning:</strong> Write a brief answer without explanation.</p>
-    <p><strong>Format:</strong> Single word, phrase, or short sentence.</p>
-    <div class="example-box">
-        <strong>Example Q:</strong> State what ASCII stands for. (1 mark)<br>
-        <strong>Answer:</strong> American Standard Code for Information Interchange
-    </div>
+<h3>Short answers: recall</h3>
+<table class="data-table">
+    <tr><th>Command word</th><th>What to do</th><th>Example</th></tr>
+    <tr><td><strong>State</strong> / <strong>Give</strong></td><td>Recall one or more facts. No explanation needed.</td><td>State the purpose of the ALU.</td></tr>
+    <tr><td><strong>Name</strong></td><td>Recall one piece of information, often from a diagram, algorithm or process.</td><td>Name the variable used as a counter.</td></tr>
+    <tr><td><strong>Identify</strong></td><td>Pick out key information, usually from something you're given.</td><td>Identify the line that contains a logic error.</td></tr>
+    <tr><td><strong>State what is meant by</strong></td><td>Give the meaning of a term. Usually 1 or 2 marks.</td><td>State what is meant by abstraction.</td></tr>
+    <tr><td><strong>Give a reason / reasons</strong></td><td>A statement has been made: just say why.</td><td>Give a reason why the image is compressed.</td></tr>
+</table>
+<div class="tip-box">
+    <strong>💡 No "Define":</strong> it isn't one of the 4CP0 command words. The question will say "State what is meant by…" instead. Answer with what the term is, plus what it does or why it's used.
 </div>
 
-<div class="info-box">
-    <h4>Define</h4>
-    <p><strong>Meaning:</strong> Give the precise meaning of a term.</p>
-    <p><strong>Format:</strong> One or two sentences with technical accuracy.</p>
-    <div class="example-box">
-        <strong>Example Q:</strong> Define the term 'algorithm'. (2 marks)<br>
-        <strong>Answer:</strong> An algorithm is a step-by-step set of instructions to solve a problem or complete a task. It must be finite, unambiguous, and produce an output.
-    </div>
-</div>
-
-<h3>Medium-Mark Commands (2-4 marks)</h3>
-
+<h3>Developed answers</h3>
 <div class="info-box">
     <h4>Describe</h4>
-    <p><strong>Meaning:</strong> Give a detailed account of features or characteristics.</p>
-    <p><strong>Format:</strong> Multiple sentences describing what something is or does. No reasons needed.</p>
+    <p>Give an account of something in developed, linked statements. You don't need to give reasons.</p>
     <div class="example-box">
-        <strong>Example Q:</strong> Describe the purpose of RAM. (2 marks)<br>
-        <strong>Answer:</strong> RAM (Random Access Memory) is a type of primary storage that holds data and programs currently in use. It is volatile, meaning data is lost when the power is turned off. The CPU can read from and write to RAM very quickly.
+        <strong>Q:</strong> Describe how a bubble sort puts a list into order. (3 marks)<br>
+        <strong>Answer:</strong> It compares each pair of neighbouring items and swaps them if they are in the wrong order. It works through the whole list like this in passes. It stops when a pass makes no swaps.
     </div>
 </div>
-
 <div class="info-box">
     <h4>Explain</h4>
-    <p><strong>Meaning:</strong> Give reasons or causes. Say WHY or HOW something happens.</p>
-    <p><strong>Format:</strong> Points + reasons. Use connectives like "because", "this means", "therefore", "as a result".</p>
+    <p>Every point needs a justification. At least one mark is always for the reasoning, so a list of facts can't get full marks. Link each point to its reason with "because", "so" or "which means".</p>
     <div class="example-box">
-        <strong>Example Q:</strong> Explain why binary search is faster than linear search. (3 marks)<br>
-        <strong>Answer:</strong> Binary search eliminates half of the remaining items with each comparison <strong>because</strong> it compares the target with the middle element and discards the half that cannot contain the target. <strong>This means</strong> it only needs log₂(n) comparisons in the worst case, <strong>whereas</strong> linear search may need to check every item (n comparisons).
+        <strong>Q:</strong> Explain why a laptop uses a solid state drive rather than a hard disk drive. (2 marks)<br>
+        <strong>Answer:</strong> A solid state drive has no moving parts (1), so it is less likely to be damaged when the laptop is carried around or dropped (1).
     </div>
 </div>
-
-<h3>High-Mark Commands (4-8 marks)</h3>
-
-<div class="info-box">
-    <h4>Discuss</h4>
-    <p><strong>Meaning:</strong> Consider different aspects, viewpoints, or arguments. Explore pros AND cons.</p>
-    <p><strong>Format:</strong> Balanced response with multiple paragraphs covering different perspectives.</p>
-    <div class="example-box">
-        <strong>Example Q:</strong> Discuss the impact of automation on employment. (6 marks)<br>
-        <strong>Answer should include:</strong><br>
-        • Positive impacts (new jobs, increased productivity)<br>
-        • Negative impacts (job losses, skills gaps)<br>
-        • A concluding statement weighing up the impacts
-    </div>
-</div>
-
 <div class="info-box">
     <h4>Compare</h4>
-    <p><strong>Meaning:</strong> Identify similarities AND differences between items.</p>
-    <p><strong>Format:</strong> Structured comparison using "Both...", "However...", "Unlike..."</p>
+    <p>Give similarities and/or differences. Each point must mention <strong>both</strong> things. You don't need a conclusion.</p>
     <div class="example-box">
-        <strong>Example Q:</strong> Compare a compiler and an interpreter. (4 marks)<br>
-        <strong>Answer:</strong><br>
-        <strong>Similarities:</strong> Both translate high-level source code into machine code.<br>
-        <strong>Differences:</strong> A compiler translates the entire program at once before execution, creating an executable file. An interpreter translates and executes one line at a time, without creating an executable.
+        <strong>Q:</strong> Compare RAM and ROM. (2 marks)<br>
+        <strong>Answer:</strong> RAM is volatile, whereas ROM keeps its contents when the power is off (1). RAM can be written to while the computer runs, whereas ROM is read-only (1).
     </div>
 </div>
 
-<div class="info-box">
-    <h4>Evaluate</h4>
-    <p><strong>Meaning:</strong> Make a judgment based on criteria. Weigh up evidence and reach a conclusion.</p>
-    <p><strong>Format:</strong> Present evidence, analyze it, and give a justified conclusion.</p>
-    <div class="example-box">
-        <strong>Example Q:</strong> Evaluate the use of cloud storage versus local storage. (6 marks)<br>
-        <strong>Answer should:</strong><br>
-        • List advantages of cloud storage (accessibility, automatic backup)<br>
-        • List disadvantages of cloud storage (requires internet, privacy concerns)<br>
-        • List advantages of local storage (fast access, no internet needed)<br>
-        • Make a justified conclusion about which is better for a specific scenario
-    </div>
-</div>
-
-<h3>🔑 Key Command Word Summary</h3>
-
+<h3>Extended answers (usually 6 marks)</h3>
 <table class="data-table">
-    <tr>
-        <th>Command</th>
-        <th>What to Do</th>
-        <th>Typical Marks</th>
-    </tr>
-    <tr>
-        <td><strong>State</strong></td>
-        <td>Brief answer, no explanation</td>
-        <td>1</td>
-    </tr>
-    <tr>
-        <td><strong>Define</strong></td>
-        <td>Give precise meaning</td>
-        <td>1-2</td>
-    </tr>
-    <tr>
-        <td><strong>Describe</strong></td>
-        <td>What it is/does (no reasons)</td>
-        <td>2-4</td>
-    </tr>
-    <tr>
-        <td><strong>Explain</strong></td>
-        <td>Give reasons (why/how)</td>
-        <td>2-4</td>
-    </tr>
-    <tr>
-        <td><strong>Compare</strong></td>
-        <td>Similarities + Differences</td>
-        <td>3-4</td>
-    </tr>
-    <tr>
-        <td><strong>Discuss</strong></td>
-        <td>Multiple viewpoints/aspects</td>
-        <td>4-6</td>
-    </tr>
-    <tr>
-        <td><strong>Evaluate</strong></td>
-        <td>Judge + Conclude</td>
-        <td>5-8</td>
-    </tr>
+    <tr><th>Command word</th><th>What to do</th></tr>
+    <tr><td><strong>Discuss</strong></td><td>Identify the issue, explore all sides of it, and reason through it. Cover benefits and drawbacks, applied to the scenario.</td></tr>
+    <tr><td><strong>Evaluate</strong></td><td>Review the information, weigh strengths against weaknesses using evidence, and reach a supported judgement.</td></tr>
+    <tr><td><strong>Assess</strong></td><td>Consider all the factors, decide which matter most, and come to a conclusion where needed.</td></tr>
+    <tr><td><strong>Analyse</strong></td><td>Examine the parts of something in detail.</td></tr>
+</table>
+<p>See <strong>Extended Answers</strong> for how to plan and write these.</p>
+
+<h3>Doing words: calculations, code and diagrams</h3>
+<table class="data-table">
+    <tr><th>Command word</th><th>What to do</th></tr>
+    <tr><td><strong>Calculate</strong></td><td>Work out a number. Show your working and include the unit if there is one.</td></tr>
+    <tr><td><strong>Convert</strong></td><td>Change a value from one representation to another, e.g. binary to hexadecimal.</td></tr>
+    <tr><td><strong>Complete</strong></td><td>Fill in a table, diagram or algorithm you have been given.</td></tr>
+    <tr><td><strong>Write</strong> / <strong>Construct</strong> / <strong>Create</strong></td><td>Produce code, pseudocode, a logic statement or another artefact using correct notation.</td></tr>
+    <tr><td><strong>Amend</strong></td><td>Change, add, remove or rearrange parts of code or a diagram.</td></tr>
+    <tr><td><strong>Draw</strong></td><td>Produce a diagram, such as a flowchart, labelled so its meaning is clear.</td></tr>
+    <tr><td><strong>Perform</strong></td><td>Carry out a process or algorithm, such as a merge sort, showing the stages.</td></tr>
+    <tr><td><strong>Predict</strong></td><td>Give the result you expect, such as the output of some code.</td></tr>
+    <tr><td><strong>Deduce</strong></td><td>Reach a conclusion from the information you're given.</td></tr>
+    <tr><td><strong>Devise</strong></td><td>Plan a method or procedure from ideas you already know.</td></tr>
+    <tr><td><strong>Identify and justify</strong> / <strong>State and justify</strong></td><td>Make a choice, then give reasons for that choice.</td></tr>
 </table>
 
 <div class="warning">
-    <strong>⚠️ Common Mistake:</strong> Describing when asked to explain! If the question says "Explain", you MUST give reasons. "Describe" only requires you to say what something is, not why.
+    <strong>⚠️ The most common mistake:</strong> describing when the question says explain. If there's no "because" or "so" in your answer to an Explain question, add one.
 </div>
             `
         },
         'Exam Technique': {
             content: `
-<h2>📝 Exam Technique</h2>
-<p>Good exam technique can gain you extra marks even when you're not sure of the content.</p>
+<h2>⏱️ Exam Technique</h2>
+<p>Pearson Edexcel International GCSE Computer Science (4CP0) has two papers. Each is worth 50% of your grade.</p>
 
-<h3>Before the Exam</h3>
+<table class="data-table">
+    <tr><th></th><th>Paper 1: Principles of Computer Science</th><th>Paper 2: Application of Computational Thinking</th></tr>
+    <tr><td><strong>Time</strong></td><td>2 hours</td><td>3 hours</td></tr>
+    <tr><td><strong>Marks</strong></td><td>80</td><td>80</td></tr>
+    <tr><td><strong>Type</strong></td><td>Written paper: multiple-choice, short answers, longer answers and extended answers</td><td>Practical: you solve problems by writing, testing and amending code on a computer, in Python, C# or Java</td></tr>
+    <tr><td><strong>Pace</strong></td><td>About 1½ minutes per mark</td><td>About 2¼ minutes per mark</td></tr>
+    <tr><td><strong>Code</strong></td><td>Code in questions uses Pearson's pseudocode, but you can answer in any clear form</td><td>A pseudocode reference document is provided</td></tr>
+</table>
+<p>All questions are compulsory on both papers.</p>
 
+<h3>Before you write anything</h3>
 <div class="info-box">
-    <h4>📖 Preparation</h4>
     <ul>
-        <li>Know the exam format (Paper 1: Theory 2 hours, Paper 2: Practical 3 hours)</li>
-        <li>Practice past papers under timed conditions</li>
-        <li>Review mark schemes to understand what examiners want</li>
-        <li>Create flashcards for definitions and key facts</li>
-        <li>Practice writing pseudocode and trace tables</li>
+        <li><strong>Circle the command word</strong> and underline the key words of the scenario.</li>
+        <li><strong>Check the marks:</strong> they tell you how many separate points the examiner expects.</li>
+        <li><strong>Use the scenario:</strong> if the question is about a hospital, your answer should be about the hospital.</li>
     </ul>
 </div>
 
-<h3>During the Exam</h3>
+<h3>Paper 1 tips</h3>
+<div class="tip-box">
+    <ul>
+        <li><strong>Multiple choice:</strong> decide your answer before reading the options, then find it. Never leave one blank.</li>
+        <li><strong>Calculations:</strong> write every step and the unit (see Calculation Questions).</li>
+        <li><strong>Algorithms:</strong> answer in pseudocode, a flowchart or program code, whichever you write most accurately.</li>
+        <li><strong>6-mark questions:</strong> spend a minute planning first (see Extended Answers).</li>
+        <li>Keep to time. A question worth 2 marks shouldn't take 10 minutes.</li>
+    </ul>
+</div>
+
+<h3>Paper 2 tips</h3>
+<div class="tip-box">
+    <ul>
+        <li><strong>Read the whole task first</strong>, including any code you're given, before you start typing.</li>
+        <li><strong>Get something running early</strong>, then improve it. Code that runs and does part of the job shows what you can do; code that won't run makes that much harder.</li>
+        <li><strong>Test as you go</strong> with normal, boundary and erroneous data taken from the task.</li>
+        <li><strong>Read error messages:</strong> they tell you the line and the type of error.</li>
+        <li><strong>Use the names in the question</strong> for variables, files and subprograms.</li>
+        <li><strong>Make your code readable</strong> with comments, descriptive names and indentation: it's part of the specification.</li>
+        <li>Save your work often.</li>
+    </ul>
+</div>
+
+<h3>If you're stuck</h3>
+<div class="warning">
+    <ul>
+        <li><strong>Move on and come back.</strong> A blank now could be 3 marks later.</li>
+        <li><strong>Write what you do know:</strong> correct working earns marks even if the final answer is wrong.</li>
+        <li><strong>Reread the question:</strong> the scenario often contains the clue.</li>
+    </ul>
+</div>
+            `
+        },
+        'Answer Templates': {
+            content: `
+<h2>🧩 Answer Templates</h2>
+<p>Most answers follow a handful of patterns. Use these sentence frames until they come naturally.</p>
+
+<div class="info-box">
+    <h4>Explain (2 marks)</h4>
+    <p><em>[Point]</em> <strong>so / because</strong> <em>[the reason or consequence]</em>.</p>
+    <div class="example-box">"Data in RAM is lost when the power goes off, <strong>so</strong> work must be saved to secondary storage to keep it."</div>
+</div>
+<div class="info-box">
+    <h4>Explain (4 marks)</h4>
+    <p><em>[Point 1]</em> <strong>so</strong> <em>[reason 1]</em>. <strong>Also,</strong> <em>[point 2]</em>, <strong>which means</strong> <em>[reason 2]</em>.</p>
+    <div class="example-box">"Each core can process instructions independently, <strong>so</strong> more instructions can be processed at the same time. <strong>Also,</strong> a larger cache holds more frequently used data, <strong>which means</strong> the CPU has to fetch from slower RAM less often."</div>
+</div>
+<div class="info-box">
+    <h4>Compare</h4>
+    <p><em>[Thing A does X]</em>, <strong>whereas</strong> <em>[thing B does Y]</em>. Repeat for each mark.</p>
+    <div class="example-box">"A compiler translates the whole program before it runs, <strong>whereas</strong> an interpreter translates and runs it one line at a time."</div>
+</div>
+<div class="info-box">
+    <h4>Describe a process</h4>
+    <p><em>First</em> … <em>then</em> … <em>if</em> … <em>otherwise</em> … <em>this repeats until</em> …</p>
+    <div class="example-box">"<em>First</em> the middle item is compared with the target. <em>If</em> it matches, the search stops. <em>Otherwise</em> the half that cannot contain the target is discarded, and <em>this repeats until</em> the item is found or no items are left."</div>
+</div>
+<div class="info-box">
+    <h4>Identify and justify</h4>
+    <p><em>[Your choice]</em>. <strong>This is because</strong> <em>[a reason linked to the scenario]</em>.</p>
+    <div class="example-box">"Star topology. <strong>This is because</strong> if one cable fails only that computer is affected, so the rest of the office can keep working."</div>
+</div>
+<div class="info-box">
+    <h4>State what is meant by</h4>
+    <p><em>[Term]</em> is <em>[what it is]</em> + <em>[what it does or why it's used]</em>.</p>
+    <div class="example-box">"Abstraction is removing unnecessary detail from a problem, so that you can focus on the parts that matter."</div>
+</div>
 
 <div class="tip-box">
-    <strong>📊 Time Management</strong>
-    <ul>
-        <li><strong>Paper 1 (2 hours, 100 marks):</strong> ~1.2 minutes per mark</li>
-        <li><strong>Paper 2 (3 hours, 100 marks):</strong> ~1.8 minutes per mark</li>
-        <li>Don't spend too long on any one question</li>
-        <li>Leave time at the end to check your answers</li>
-    </ul>
+    <strong>Linking words that earn marks:</strong> because · so · therefore · which means · as a result · whereas · however · on the other hand · overall
 </div>
+            `
+        },
+        'Calculation Questions': {
+            content: `
+<h2>🧮 Calculation Questions</h2>
+<p>Calculations are some of the most reliable marks on Paper 1 if you follow a method. The command word is usually <strong>Calculate</strong> (show your working and give the unit) or <strong>Convert</strong>.</p>
 
+<h3>The formulas</h3>
+<table class="data-table">
+    <tr><th>What</th><th>Formula</th></tr>
+    <tr><td>Image file size (bits)</td><td>width × height × colour depth</td></tr>
+    <tr><td>Sound file size (bits)</td><td>sample rate × bit depth × seconds (× 2 for stereo)</td></tr>
+    <tr><td>Number of colours</td><td>2<sup>colour depth</sup></td></tr>
+    <tr><td>Transfer time (seconds)</td><td>file size in bits ÷ speed in bits per second</td></tr>
+    <tr><td>Bits → bytes</td><td>÷ 8</td></tr>
+    <tr><td>Bytes → KiB → MiB → GiB → TiB</td><td>÷ 1,024 at each step</td></tr>
+    <tr><td>Bytes → kB → MB → GB → TB</td><td>÷ 1,000 at each step</td></tr>
+</table>
+
+<h3>The method</h3>
 <div class="info-box">
-    <h4>✅ Reading Questions</h4>
-    <ul>
-        <li><strong>Highlight command words</strong> - What are you being asked to do?</li>
-        <li><strong>Note the marks</strong> - 4 marks usually needs 4 distinct points</li>
-        <li><strong>Look for context</strong> - Many questions relate to a scenario</li>
-        <li><strong>Answer what's asked</strong> - Don't write about what you know if it's not relevant</li>
-    </ul>
+    <ol>
+        <li>Write the formula.</li>
+        <li>Put the numbers in.</li>
+        <li>Work out the answer in bits.</li>
+        <li>Convert to the unit asked for, one step at a time.</li>
+        <li>Write the unit.</li>
+    </ol>
 </div>
-
-<div class="info-box">
-    <h4>📝 Writing Answers</h4>
-    <ul>
-        <li><strong>One mark = one point</strong> - Make sure you have enough points</li>
-        <li><strong>Use technical terminology</strong> - Shows your knowledge</li>
-        <li><strong>Be specific, not vague</strong> - "RAM stores data" is weaker than "RAM stores data and programs currently being executed"</li>
-        <li><strong>For "Explain" questions:</strong> Point → Because → Therefore</li>
-    </ul>
-</div>
-
-<h3>Paper 1 Specific Tips</h3>
 
 <div class="example-box">
-    <h4>Theory Questions</h4>
-    <ul>
-        <li>Draw diagrams if they help (flowcharts, logic gates)</li>
-        <li>For binary/hex conversions, show your working</li>
-        <li>In discussion questions, structure your answer with clear paragraphs</li>
-        <li>Always relate answers back to the scenario if one is given</li>
-    </ul>
+    <h4>Worked example</h4>
+    <p><strong>Q:</strong> A stereo sound clip lasts 10 seconds. It is sampled at 48,000 Hz with a bit depth of 16 bits. Calculate the file size in kibibytes (KiB). (3 marks)</p>
+    <p>48,000 × 16 × 10 × 2 = 15,360,000 bits<br>
+    15,360,000 ÷ 8 = 1,920,000 bytes<br>
+    1,920,000 ÷ 1,024 = <strong>1,875 KiB</strong></p>
 </div>
 
-<h3>Paper 2 Specific Tips</h3>
-
-<div class="example-box">
-    <h4>Programming Questions</h4>
-    <ul>
-        <li><strong>Read all of the code</strong> before answering</li>
-        <li><strong>Trace through carefully</strong> - use trace tables</li>
-        <li><strong>Check your syntax</strong> - but examiners usually accept minor errors</li>
-        <li><strong>Test your logic</strong> with boundary values</li>
-        <li><strong>Comment your code</strong> when asked to write programs</li>
-    </ul>
-</div>
-
-<div class="tip-box">
-    <h4>Trace Table Tips</h4>
-    <ul>
-        <li>Create columns for ALL variables and outputs</li>
-        <li>Work through line by line - don't skip</li>
-        <li>Show values change with each iteration</li>
-        <li>Check loop conditions carefully</li>
-    </ul>
-</div>
-
-<h3>If You're Stuck</h3>
+<h3>Conversions at a glance</h3>
+<table class="data-table">
+    <tr><th>Conversion</th><th>Method</th></tr>
+    <tr><td>Binary → denary</td><td>Write 128 64 32 16 8 4 2 1 above the bits and add the values that have a 1.</td></tr>
+    <tr><td>Denary → binary</td><td>Take away the biggest place value that fits and write 1; otherwise write 0. Give all 8 bits.</td></tr>
+    <tr><td>Binary → hexadecimal</td><td>Split into groups of 4 from the right, convert each group, and write 10–15 as A–F.</td></tr>
+    <tr><td>Hexadecimal → binary</td><td>Each hex digit becomes 4 bits.</td></tr>
+    <tr><td>Negative number → two's complement</td><td>Write the positive value, flip every bit, then add 1. Check: the left bit is worth −128.</td></tr>
+</table>
 
 <div class="warning">
-    <h4>🆘 Don't Panic!</h4>
+    <h4>Where marks are lost</h4>
     <ul>
-        <li><strong>Skip and return</strong> - Don't waste time, move on and come back</li>
-        <li><strong>Write something</strong> - Partial marks are better than no marks</li>
-        <li><strong>Use common sense</strong> - Even if you can't remember, think logically</li>
-        <li><strong>Check the question</strong> - Sometimes hints are in the wording</li>
+        <li>Forgetting ÷ 8 (bits to bytes), or × 8 (bytes to bits) in transfer-time questions.</li>
+        <li>Using 1,000 for KiB or MiB (they use 1,024), or 1,024 for kB or MB (they use 1,000).</li>
+        <li>Forgetting × 2 for stereo, or forgetting to change minutes into seconds.</li>
+        <li>Leaving out the unit.</li>
     </ul>
+</div>
+
+<div class="tip-box">
+    <strong>🔢 Practise until it's automatic:</strong> calculation drills give you endless new questions on binary, hex, file sizes, transfer times and more, and every answer shows the working.
+    <div style="margin-top: 10px;"><button class="btn btn-primary btn-small" onclick="GamesView.playDrills('speed-run')">⚡ Start a calculation drill</button></div>
+</div>
+            `
+        },
+        'Algorithm & Code Questions': {
+            content: `
+<h2>🧑‍💻 Algorithm &amp; Code Questions</h2>
+<p>Paper 1 asks you to read, complete, correct and write algorithms. Paper 2 asks you to write and test real programs. The same skills earn the marks in both.</p>
+
+<h3>Reading an algorithm</h3>
+<div class="info-box">
+    <ul>
+        <li>Work out what each variable is for and write its purpose beside it.</li>
+        <li>Use a <strong>trace table</strong>: one column for each variable plus one for output, and a new row every time a value changes.</li>
+        <li>"State the purpose of this algorithm" wants its overall job ("it finds the largest value in the array"), not a line-by-line description.</li>
+    </ul>
+</div>
+
+<h3>Finding and fixing errors</h3>
+<div class="info-box">
+    <ul>
+        <li><strong>Syntax error:</strong> breaks the rules of the language, such as a missing bracket or a misspelt keyword. The program won't run.</li>
+        <li><strong>Logic error:</strong> the program runs but gives the wrong result, such as &lt; instead of &lt;=, or a total reset inside a loop.</li>
+        <li><strong>Runtime error:</strong> the program crashes while running, such as dividing by zero or using an index outside the array.</li>
+        <li>When you're asked to correct an error, give the <strong>line number</strong> and the <strong>corrected line</strong>.</li>
+    </ul>
+</div>
+
+<h3>Writing an algorithm: the checklist</h3>
+<div class="tip-box">
+    <ol>
+        <li><strong>Initialise</strong> totals, counters and flags <em>before</em> any loop.</li>
+        <li><strong>Input</strong> what the question says, using the names it uses.</li>
+        <li>Choose the right <strong>loop</strong>: FOR when you know how many times, WHILE or REPEAT … UNTIL when you don't.</li>
+        <li>Put <strong>selection</strong> conditions in the right order and check the boundary values.</li>
+        <li><strong>Output</strong> exactly what is asked, in the right place: inside or after the loop.</li>
+    </ol>
+</div>
+
+<div class="example-box">
+    <h4>Worked example</h4>
+    <p><strong>Q:</strong> Write an algorithm that inputs 20 temperatures and outputs the highest. (4 marks)</p>
+<pre><code>RECEIVE temp FROM (REAL) KEYBOARD
+SET highest TO temp
+FOR i FROM 2 TO 20 DO
+    RECEIVE temp FROM (REAL) KEYBOARD
+    IF temp &gt; highest THEN
+        SET highest TO temp
+    END IF
+END FOR
+SEND highest TO DISPLAY</code></pre>
+    <p>A mark scheme for this would typically reward: starting "highest" from the first value, a loop that runs the right number of times, comparing and updating inside the loop, and outputting the result after the loop.</p>
+</div>
+
+<h3>Paper 2: programming on a computer</h3>
+<div class="info-box">
+    <ul>
+        <li>Run your code often. Fix the first error message first, because later errors are often caused by it.</li>
+        <li>Test with the values in the question, then with boundary and erroneous values.</li>
+        <li>When you're asked to amend code you've been given, change only what's needed and keep the existing names.</li>
+        <li>Use comments to explain your logic, especially if you couldn't finish a part.</li>
+    </ul>
+</div>
+            `
+        },
+        'Extended Answers': {
+            content: `
+<h2>✍️ Extended Answers</h2>
+<p>Questions that start with <strong>Discuss</strong>, <strong>Evaluate</strong> or <strong>Assess</strong> and are worth around 6 marks are marked as a whole, against levels, rather than one mark per point. The examiner is asking: how much do you know, how well do you explain it, and is your answer balanced and about the scenario?</p>
+
+<table class="data-table">
+    <tr><th>A top-level answer…</th><th>A low-level answer…</th></tr>
+    <tr><td>makes several relevant points and explains each one</td><td>lists a few points without explaining them</td></tr>
+    <tr><td>considers both sides</td><td>is one-sided</td></tr>
+    <tr><td>uses the scenario throughout</td><td>is general and could be about anything</td></tr>
+    <tr><td>ends with a supported judgement (Evaluate, Assess)</td><td>has no conclusion, or one with no reason</td></tr>
+</table>
+
+<h3>A plan that works (spend a minute on it)</h3>
+<div class="info-box">
+    <ol>
+        <li><strong>Circle</strong> the command word and the scenario.</li>
+        <li><strong>Jot down</strong> two or three points for each side.</li>
+        <li><strong>Write</strong> one short paragraph per point: the point, then its explanation, then a link to the scenario.</li>
+        <li><strong>Conclude:</strong> which side is stronger, and why. This is essential for Evaluate and Assess, and it helps in Discuss.</li>
+    </ol>
+</div>
+
+<div class="example-box">
+    <h4>Worked example</h4>
+    <p><strong>Q:</strong> A town council wants to replace its paper parking permits with a smartphone app. Discuss the impact of this change. (6 marks)</p>
+    <p>The app would be more convenient for many drivers, because they could renew a permit at any time without visiting the council office, and wardens could check permits instantly. The council would also save money and paper, because permits would no longer need printing and posting.</p>
+    <p>However, not every resident has a smartphone or feels confident using apps, particularly some older people, so they could be left out unless a paper or phone option is kept. The app would also collect personal data such as names, car details and locations, so the council must keep it secure and use it only for parking, or it could be misused or stolen in a cyber attack.</p>
+    <p>Overall, the app would benefit most residents and reduce costs, but only if the council keeps an alternative for people without smartphones and protects the data it collects.</p>
+    <p><em>Why this would score well: each point is explained ("because…", "so…"), both sides are covered (convenience and cost against inclusion and privacy), every point is about the council and its residents, and the conclusion is supported.</em></p>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Avoid:</strong> bullet-point lists, one-word points ("cheaper", "faster"), and writing everything you know about the topic without linking it to the scenario.
 </div>
             `
         },
         'Mark Scheme Advice': {
             content: `
-<h2>📋 Mark Scheme Advice</h2>
-<p>Understanding how examiners mark will help you write better answers.</p>
+<h2>📋 How Answers Are Marked</h2>
+<p>Knowing how examiners mark helps you write answers that collect every available mark.</p>
 
-<h3>How Marking Works</h3>
-
-<div class="definition-box">
-    <p>Examiners use <strong>mark schemes</strong> with specific points that earn marks. They look for these exact points in your answer.</p>
-</div>
-
+<h3>Point-marked questions (most questions)</h3>
 <div class="info-box">
-    <h4>Point-Based Marking</h4>
-    <p>Most questions use <strong>point-based marking</strong>:</p>
     <ul>
-        <li>Each valid point = 1 mark</li>
-        <li>Alternative acceptable answers are included</li>
-        <li>You can't get more than max marks even with extra points</li>
+        <li>The mark scheme lists acceptable points, and each correct point earns a mark, up to the total.</li>
+        <li>There are often more possible points than marks ("any two from…"), so you don't need all of them.</li>
+        <li>Your points must be <strong>different</strong>. The same idea in different words only scores once.</li>
+        <li>In <strong>Explain</strong> questions, marks often come in linked pairs: a point, then its justification.</li>
     </ul>
 </div>
-
 <div class="example-box">
-    <h4>Example: "Describe two features of a star network topology" (2 marks)</h4>
-    <p><strong>Mark scheme points:</strong></p>
-    <ul>
-        <li>All devices connect to a central switch/hub (1)</li>
-        <li>If one device fails, others continue working (1)</li>
-        <li>Easy to add new devices (1)</li>
-        <li>More cable is needed than bus topology (1)</li>
-    </ul>
-    <p><em>Any 2 points from the list = 2 marks</em></p>
+    <h4>Example: Explain one advantage of using a constant. (2 marks)</h4>
+    <p><strong>1 mark:</strong> "The value only has to be changed in one place."<br>
+    <strong>2 marks:</strong> "The value only has to be changed in one place, <strong>so</strong> every part of the program that uses it is updated and none are missed."</p>
 </div>
 
-<h3>Levels-Based Marking (Extended Questions)</h3>
+<h3>Levels-marked questions (extended answers)</h3>
+<p>Discuss, Evaluate and Assess questions worth around 6 marks are judged as a whole against level descriptions. These reward your knowledge, how well your points are explained and applied to the scenario, and a supported conclusion where one is needed. See <strong>Extended Answers</strong>.</p>
 
+<h3>Calculations and code</h3>
 <div class="info-box">
-    <h4>For 6+ Mark Questions</h4>
-    <p>Longer questions often use <strong>levels-based marking</strong>:</p>
-    <table class="data-table">
-        <tr>
-            <th>Level</th>
-            <th>Marks</th>
-            <th>Description</th>
-        </tr>
-        <tr>
-            <td>Level 3</td>
-            <td>5-6</td>
-            <td>Comprehensive, detailed, well-structured</td>
-        </tr>
-        <tr>
-            <td>Level 2</td>
-            <td>3-4</td>
-            <td>Good understanding, some gaps</td>
-        </tr>
-        <tr>
-            <td>Level 1</td>
-            <td>1-2</td>
-            <td>Basic points, limited detail</td>
-        </tr>
-        <tr>
-            <td>Level 0</td>
-            <td>0</td>
-            <td>No relevant content</td>
-        </tr>
-    </table>
-</div>
-
-<h3>Common Marking Notes</h3>
-
-<div class="tip-box">
-    <h4>What Examiners Accept</h4>
     <ul>
-        <li><strong>Abbreviations:</strong> CPU, RAM, ROM, etc. are accepted</li>
-        <li><strong>Minor spelling errors:</strong> If the meaning is clear</li>
-        <li><strong>Alternative terms:</strong> "Random Access Memory" or "RAM"</li>
-        <li><strong>Diagrams:</strong> Can earn marks if they answer the question</li>
+        <li><strong>Method marks:</strong> correct working can earn marks even when the final answer is wrong, so always show it.</li>
+        <li>If you make an early slip but use your wrong value correctly afterwards, you can often still earn the later marks.</li>
+        <li>On Paper 1, written code is marked on its logic, not exact syntax. On Paper 2 your program has to run, so syntax matters.</li>
     </ul>
 </div>
 
+<h3>What loses marks</h3>
 <div class="warning">
-    <h4>What Loses Marks</h4>
     <ul>
-        <li><strong>Vague answers:</strong> "It makes things faster" without saying what/why</li>
-        <li><strong>Contradictions:</strong> Writing two opposite statements</li>
-        <li><strong>Irrelevant information:</strong> Writing about things not asked</li>
-        <li><strong>Listing when asked to explain:</strong> No marks without reasons</li>
+        <li><strong>Vague words:</strong> "faster", "better", "easier", "more efficient", with no detail of what or why.</li>
+        <li><strong>Brand names</strong> instead of technical terms, such as a product name instead of "cloud storage".</li>
+        <li><strong>Contradictions:</strong> if you give a right answer and a wrong one, you may get neither.</li>
+        <li><strong>Ignoring the scenario</strong> in the question.</li>
+        <li><strong>Repeating the question</strong> back as your answer.</li>
     </ul>
 </div>
 
-<h3>Example Analysis</h3>
-
+<h3>Poor answer vs good answer</h3>
 <div class="example-box">
-    <h4>Question: Explain why hexadecimal is used instead of binary by programmers. (3 marks)</h4>
-    
-    <p><strong>Poor Answer (1 mark):</strong><br>
-    "Hexadecimal is easier to use than binary."</p>
-    <p><em>Only gets 1 mark - doesn't explain WHY it's easier</em></p>
-    
-    <p><strong>Good Answer (3 marks):</strong><br>
-    "Hexadecimal is used because binary numbers can be very long and difficult to read (1). Hexadecimal is more compact as each hex digit represents 4 bits (1). This makes it easier to spot errors and remember values like memory addresses (1)."</p>
-    <p><em>Gets 3 marks - explains with reasons</em></p>
-</div>
-
-<h3>Pro Tips from Mark Schemes</h3>
-
-<div class="info-box">
-    <ul>
-        <li><strong>Match points to marks:</strong> 4-mark question = aim for 4 distinct points</li>
-        <li><strong>Quality over quantity:</strong> 3 good points beats 6 weak ones</li>
-        <li><strong>Answer the question asked:</strong> Don't write everything you know</li>
-        <li><strong>Use examples:</strong> Concrete examples often earn marks</li>
-        <li><strong>Show your working:</strong> Especially for calculations</li>
-    </ul>
+    <h4>Explain why programmers use hexadecimal instead of binary. (2 marks)</h4>
+    <p><strong>Poor (0–1 marks):</strong> "Hex is easier."</p>
+    <p><strong>Good (2 marks):</strong> "Hex is much shorter than binary because each hex digit represents 4 bits, so it is quicker for people to read and write and they make fewer mistakes."</p>
 </div>
             `
         },
