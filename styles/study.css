@@ -1,0 +1,204 @@
+/* ==========================================================================
+   study.css - study progress on the Learn page (StudyStars.js) and the
+   quiz review on the Practice page. Uses the pro.css tokens, so it follows
+   the light and dark themes.
+   ========================================================================== */
+
+/* ---------- star bar at the top of a section ---------- */
+.ss-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin: 0 0 22px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--icon-well, rgba(129, 140, 248, 0.08));
+    border: 1px solid var(--hairline);
+}
+.ss-bar.full { border-color: rgba(var(--success-rgb), 0.4); background: rgba(var(--success-rgb), 0.08); }
+.ss-bar-stars { display: flex; gap: 4px; font-size: 1.15rem; color: var(--text-dim); }
+.ss-bar-stars .on { color: var(--yellow, #fbbf24); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.35)); }
+.ss-bar-stars .on:last-of-type { animation: ss-pop 0.4s ease-out; }
+@keyframes ss-pop { 0% { transform: scale(0.6); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.ss-tasks { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; flex: 1; min-width: 0; }
+.ss-tasks li { margin: 0; padding: 0; }
+.ss-tasks li::before, .ss-tasks li::marker { content: none; }
+.ss-task {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--hairline-strong);
+}
+.ss-task small { font-size: 0.74rem; font-weight: 500; color: var(--text-dim); }
+button.ss-task { cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+button.ss-task:hover { color: var(--text-primary); border-color: rgba(var(--primary-rgb), 0.5); }
+.ss-task i { color: var(--text-dim); }
+.ss-tasks li.done .ss-task { color: var(--text-primary); border-color: rgba(var(--success-rgb), 0.45); }
+.ss-tasks li.done .ss-task i { color: var(--success); }
+.ss-bar-done { display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem; font-weight: 800; color: var(--success); }
+
+/* the box a task button jumps to */
+.ss-flash { animation: ss-flash 1.5s ease-out; }
+@keyframes ss-flash { 0%, 40% { box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.55); } 100% { box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0); } }
+
+/* ---------- stars on the section tabs ---------- */
+.subtopic-tab .ss-pips { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: 1px; }
+.subtopic-tab .ss-pips i {
+    width: 9px;
+    height: 9px;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    background: currentColor;
+    opacity: 0.3;
+}
+.subtopic-tab .ss-pips i.on { background: var(--yellow, #fbbf24); opacity: 1; }
+.subtopic-tab.active .ss-pips i { opacity: 0.45; }
+.subtopic-tab.active .ss-pips i.on { background: #fde68a; opacity: 1; }
+
+/* ---------- topic progress next to the topic title ---------- */
+.subtopic-actions { align-items: center; flex-wrap: wrap; }
+.ss-topic { display: flex; align-items: center; gap: 10px; margin-right: 4px; }
+.ss-ring {
+    --p: 0;
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: conic-gradient(var(--yellow, #fbbf24) calc(var(--p) * 1%), var(--hairline-strong) 0);
+}
+.ss-ring::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg-card, #0b1020); }
+.ss-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.7rem; font-weight: 800; color: var(--text-primary); }
+.ss-topic.full .ss-ring { background: conic-gradient(var(--success) 100%, transparent 0); }
+.ss-topic-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.ss-topic-text b { font-size: 0.84rem; color: var(--text-primary); white-space: nowrap; }
+.ss-topic-text b i { color: var(--yellow, #fbbf24); }
+.ss-next {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+    padding: 0;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--link);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+}
+button.ss-next:hover { text-decoration: underline; }
+.ss-next.done { color: var(--success); cursor: default; }
+.ss-next.last { color: var(--text-muted); cursor: default; }
+
+/* ---------- progress under each topic in the sidebar ---------- */
+.learn-sidebar .topic-item { position: relative; }
+.ss-topic-bar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 3px;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--hairline);
+    pointer-events: none;
+}
+.ss-topic-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--yellow, #fbbf24); transition: width 0.4s ease; }
+.topic-item.ss-mastered .ss-topic-bar i { background: var(--success); }
+
+/* ---------- "Practise it" at the end of a section ---------- */
+.ss-practice {
+    margin: 28px 0 4px;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--bg-elevated, rgba(255, 255, 255, 0.03));
+    border: 1px solid var(--hairline);
+}
+.notes-content .ss-practice h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.05rem; color: var(--text-primary); }
+.ss-practice h3 i { color: var(--icon); }
+.ss-practice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.ss-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font: inherit;
+    text-align: left;
+    color: var(--text-primary);
+    background: var(--bg-card);
+    border: 1px solid var(--hairline-strong);
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ss-card:hover { transform: translateY(-2px); border-color: rgba(var(--primary-rgb), 0.5); box-shadow: var(--shadow-sm, 0 8px 20px -12px rgba(0, 0, 0, 0.5)); }
+.ss-card-ico {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    color: var(--icon);
+    background: var(--icon-well, rgba(129, 140, 248, 0.1));
+}
+.ss-card.game .ss-card-ico { color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+.ss-card.tool .ss-card-ico { color: var(--accent, #22d3ee); background: rgba(var(--accent-rgb, 34, 211, 238), 0.12); }
+.ss-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ss-card-text b { font-size: 0.95rem; line-height: 1.3; color: var(--text-primary); }
+.ss-card-text small { font-size: 0.8rem; line-height: 1.35; color: var(--text-muted); }
+
+/* ---------- Practice: the answer explained, and the results review ---------- */
+.explanation .explanation-right { margin: 4px 0; }
+.explanation .explanation-right b { color: var(--text-primary); }
+.quiz-next-btn { margin-top: 14px; }
+.results-breakdown.pr-review { max-height: none; overflow: visible; padding: 16px 18px; }
+.pr-review h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.pr-review h3 i { color: var(--icon); }
+.pr-review h3 span { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+.pr-list { margin: 0; padding: 0; list-style: none; }
+.pr-item { margin: 0; padding: 12px 0 12px 14px; border-top: 1px solid var(--hairline); border-left: 3px solid transparent; }
+.pr-item:first-child { border-top: 0; }
+.pr-item.bad { border-left-color: var(--error); }
+.pr-item.ok { border-left-color: var(--success); }
+.pr-item p { margin: 3px 0; font-size: 0.92rem; line-height: 1.5; }
+.pr-q { font-weight: 700; color: var(--text-primary); }
+.pr-num { display: inline-block; min-width: 30px; margin-right: 4px; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); }
+.pr-yours { color: var(--error); }
+.pr-right { color: var(--success); font-weight: 700; }
+.pr-why { color: var(--text-secondary); }
+.pr-perfect { margin: 0; font-weight: 700; color: var(--success); text-align: center; }
+.pr-more { margin-top: 10px; }
+.pr-more summary { cursor: pointer; padding: 6px 0; font-size: 0.88rem; font-weight: 700; color: var(--link); }
+.result-actions { flex-wrap: wrap; }
+
+/* ---------- phones ---------- */
+@media (max-width: 768px) {
+    .ss-bar { padding: 10px 12px; margin-bottom: 18px; gap: 8px 12px; }
+    .ss-tasks { flex: 1 1 100%; }
+    .ss-task { font-size: 0.8rem; padding: 4px 10px; }
+    .ss-topic { order: -1; margin-right: auto; }
+    .ss-ring { width: 38px; height: 38px; }
+    .ss-next { max-width: 200px; }
+    .ss-practice { padding: 14px; }
+    .ss-practice-grid { grid-template-columns: 1fr; }
+    .ss-topic-bar { left: 10px; right: 10px; bottom: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ss-bar-stars .on:last-of-type, .ss-flash { animation: none; }
+    .ss-card:hover { transform: none; }
+}
+@media print {
+    .ss-bar, .ss-practice, .ss-topic, .ss-pips, .ss-topic-bar { display: none !important; }
+}

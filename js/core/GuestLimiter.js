@@ -151,6 +151,16 @@ const GuestLimiter = (function() {
     /**
      * Check if guest can play a game
      */
+    // How many games and flashcards there are, for the sign-up messages
+    function gameCount() {
+        try { if (typeof GamesView !== 'undefined' && GamesView.getGames) return GamesView.getGames().length; } catch (e) { /* ignore */ }
+        return 19;
+    }
+    function flashcardCount() {
+        try { if (typeof FLASHCARDS !== 'undefined' && Array.isArray(FLASHCARDS) && FLASHCARDS.length >= 20) return `${Math.floor(FLASHCARDS.length / 10) * 10}+`; } catch (e) { /* ignore */ }
+        return '80+';
+    }
+
     function canPlayGame(gameId) {
         if (!isGuest()) return { allowed: true };
         
@@ -162,7 +172,7 @@ const GuestLimiter = (function() {
         if (sessionUsage.gamesPlayed.length >= LIMITS.games) {
             return {
                 allowed: false,
-                reason: `You've tried ${LIMITS.games} games. Sign up to play all 14 games!`,
+                reason: `You've tried ${LIMITS.games} games. Sign up to play all ${gameCount()} games!`,
                 showSignup: true
             };
         }
@@ -299,8 +309,8 @@ const GuestLimiter = (function() {
                     <h3>With a free account, you get:</h3>
                     <ul>
                         <li>✅ Unlimited quiz questions</li>
-                        <li>✅ All 80+ flashcards</li>
-                        <li>✅ 14 games, including 3 arcade games</li>
+                        <li>✅ All ${flashcardCount()} flashcards</li>
+                        <li>✅ ${gameCount()} games, including arcade and skill games</li>
                         <li>✅ Progress tracking & XP</li>
                         <li>✅ Achievements & streaks</li>
                         <li>✅ Past paper practice</li>

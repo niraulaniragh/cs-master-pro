@@ -77,6 +77,7 @@ const LearnView = {
     },
 
     cleanup: () => {
+        if (typeof StudyStars !== 'undefined') StudyStars.stop();
         console.log('📚 Learn view cleanup');
     },
 
@@ -142,6 +143,11 @@ const LearnView = {
                         `).join('')}
                     </div>
                 `;
+            }
+
+            // Stars on the tabs, the topic's progress ring, bars in the sidebar
+            if (typeof StudyStars !== 'undefined') {
+                try { StudyStars.onTopic(topicId); } catch (e) { console.warn('StudyStars:', e); }
             }
 
             // Show the requested section (from a search result), else the first one
@@ -233,6 +239,11 @@ const LearnView = {
 
                 // Quick checks and exam practice
                 if (learn) NotesLearn.bind(container, LearnView.currentTopic, subtopic);
+
+                // Star bar, "Practise it" and the read-to-the-end star
+                if (typeof StudyStars !== 'undefined') {
+                    try { StudyStars.onSection(container, LearnView.currentTopic, subtopic); } catch (e) { console.warn('StudyStars:', e); }
+                }
 
                 // Scroll to top of notes
                 container.scrollTop = 0;

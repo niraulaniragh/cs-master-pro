@@ -56,6 +56,10 @@ const NotesLearn = (() => {
         return (all && all[topic] && all[topic][section]) || null;
     };
     const keyOf = (topic, section) => `${topic}|${section}`;
+    // Tell the page (StudyStars) that a quick check or exam mark changed
+    const progress = (topic, section, el) => {
+        try { document.dispatchEvent(new CustomEvent('notes:progress', { detail: { topic, section, el } })); } catch (e) { /* optional */ }
+    };
     const sound = (type) => {
         try { if (typeof SoundFX !== 'undefined' && SoundFX.play) SoundFX.play(type); } catch (e) { /* optional */ }
     };
@@ -208,6 +212,7 @@ const NotesLearn = (() => {
                     save(CHECKS_KEY, done);
                 }
                 if (retry && checkBox.querySelectorAll('.nl-q.answered').length === e.check.length) retry.hidden = false;
+                progress(topic, section, btn);
             }));
         };
         if (checkBox) {
@@ -254,6 +259,7 @@ const NotesLearn = (() => {
             if (!seen && answer.value.trim().length >= 15) {
                 persist({ marked: 1 });
                 xp(10, reveal);
+                progress(topic, section, reveal);
             }
         });
         exam.querySelectorAll('.nl-point input').forEach(cb => cb.addEventListener('change', () => {
@@ -261,7 +267,10 @@ const NotesLearn = (() => {
             const score = Math.min(ticked, x.marks);
             scoreEl.textContent = score;
             const best = (load(EXAM_KEY)[key] || {}).best || 0;
-            if (score > best) persist({ best: score, of: x.marks });
+            if (score > best) {
+                persist({ best: score, of: x.marks });
+                progress(topic, section, scoreEl);
+            }
             if (score === x.marks && cb.checked) {
                 sound('levelup');
                 try { if (typeof GameJuice !== 'undefined') GameJuice.burst(scoreEl, true); } catch (err) { /* optional */ }

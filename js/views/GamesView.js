@@ -14,8 +14,7 @@ const GamesView = {
             features: ['Lane switching', 'Gets faster', 'Swipe on phones'],
             action: 'PacketRunner.open()',
             difficulty: 'Arcade',
-            category: 'arcade',
-            isNew: true
+            category: 'arcade'
         },
         {
             id: 'byte-snake',
@@ -26,8 +25,7 @@ const GamesView = {
             features: ['Classic arcade', 'Grows as you learn', 'Arrows or swipe'],
             action: 'ByteSnake.open()',
             difficulty: 'Arcade',
-            category: 'arcade',
-            isNew: true
+            category: 'arcade'
         },
         {
             id: 'bug-blaster',
@@ -38,8 +36,7 @@ const GamesView = {
             features: ['Shoot-em-up', 'Dodge glitches', 'Faster waves'],
             action: 'BugBlaster.open()',
             difficulty: 'Arcade',
-            category: 'arcade',
-            isNew: true
+            category: 'arcade'
         },
         {
             id: 'tower-defense',
@@ -50,7 +47,66 @@ const GamesView = {
             features: ['Build & upgrade', 'Boss every 5 waves', 'Overclock streaks'],
             action: 'TowerDefense.open()',
             difficulty: 'Arcade',
-            category: 'arcade',
+            category: 'arcade'
+        },
+        {
+            id: 'bit-flip',
+            name: 'Bit Flip',
+            icon: '💡',
+            color: '#22d3ee',
+            description: 'Flip the switches to make the number: binary, hex, two\'s complement, shifts and addition.',
+            features: ['Endless rounds', 'Working shown', 'Keys 1-8'],
+            action: 'BitFlip.open()',
+            difficulty: 'Skill',
+            category: 'skills',
+            isNew: true
+        },
+        {
+            id: 'logic-lab',
+            name: 'Logic Lab',
+            icon: '🧪',
+            color: '#a78bfa',
+            description: 'Trace signals through AND, OR and NOT gates, fill in truth tables and write logic statements.',
+            features: ['Live circuits', 'Truth tables', 'Real-life problems'],
+            action: 'LogicLab.open()',
+            difficulty: 'Skill',
+            category: 'skills',
+            isNew: true
+        },
+        {
+            id: 'sort-seek',
+            name: 'Sort & Seek',
+            icon: '📊',
+            color: '#34d399',
+            description: 'Be the algorithm: bubble sort a list, merge two lists and hunt with a binary search.',
+            features: ['Bubble sort', 'Merge sort', 'Binary search'],
+            action: 'SortSeek.open()',
+            difficulty: 'Skill',
+            category: 'skills',
+            isNew: true
+        },
+        {
+            id: 'trace-race',
+            name: 'Trace Race',
+            icon: '🏁',
+            color: '#fbbf24',
+            description: 'Run short programs in your head and say what they display. Miss one and see the trace table.',
+            features: ['Pseudocode or Python', 'Exam traps', 'Trace tables'],
+            action: 'TraceRace.open()',
+            difficulty: 'Skill',
+            category: 'skills',
+            isNew: true
+        },
+        {
+            id: 'fact-or-fake',
+            name: 'Fact or Fake',
+            icon: '👍',
+            color: '#f472b6',
+            description: 'A question and an answer: is it right or wrong? Swipe fast before the timer runs out.',
+            features: ['Swipe to answer', 'Any topic', 'Gets faster'],
+            action: 'FactOrFake.open()',
+            difficulty: 'Skill',
+            category: 'skills',
             isNew: true
         },
         {
@@ -170,7 +226,8 @@ const GamesView = {
             const games = GamesView.getGames();
 
             const sections = [
-                { id: 'arcade', title: '🕹️ Arcade', note: 'New! Steer, dodge, blast and build your way to the right answer', featured: true },
+                { id: 'arcade', title: '🕹️ Arcade', note: 'Steer, dodge, blast and build your way to the right answer', featured: true },
+                { id: 'skills', title: '🧩 Skill games', note: 'New! Binary, logic gates, algorithms, code tracing and quick facts' },
                 { id: 'quick', title: '⚡ Quick play', note: 'Five-minute games to warm up' },
                 { id: 'battle', title: '⚔️ Battles and adventures', note: 'Longer games with bosses, upgrades and strategy' }
             ];
@@ -343,7 +400,7 @@ const GamesView = {
                     ${GameJuice.topicChoices().map(c => `<option value="${c.id}" ${c.id === current ? 'selected' : ''}>${GamesView.escapeHtml(c.label)}</option>`).join('')}
                 </select>
             </div>
-            <p class="gp-note">Used by the arcade games, Speed Run, Battle Mode, Millionaire, Gold Quest, Code Factory and Firewall Defense. <b>Calculation drills</b> are endless fresh questions on binary, hex, shifts, file sizes, logic and more, each with the working shown.</p>
+            <p class="gp-note">Used by the arcade games, Fact or Fake, Speed Run, Battle Mode, Millionaire, Gold Quest, Code Factory and Firewall Defense. The other skill games make their own endless questions. <b>Calculation drills</b> are endless fresh questions on binary, hex, shifts, file sizes, logic and more, each with the working shown.</p>
             <div class="gp-actions">
                 <button class="gp-btn primary" onclick="GamesView.playDrills('packet-runner')">🔢 Drill in Packet Runner</button>
                 <button class="gp-btn" onclick="GamesView.playDrills('speed-run')">⚡ Drill in Speed Run</button>
@@ -425,9 +482,10 @@ const GamesView = {
     },
     
     /**
-     * Launch a game with guest limit checking
+     * Launch a game with guest limit checking.
+     * opts is passed to the game (the skill games take { mode } from notes links).
      */
-    launchGame: (gameId, gameAction) => {
+    launchGame: (gameId, gameAction, opts) => {
         // Check guest limits
         if (typeof GuestLimiter !== 'undefined') {
             const canPlay = GuestLimiter.canPlayGame(gameId);
@@ -453,7 +511,12 @@ const GamesView = {
             'DailyChallenge': typeof DailyChallenge !== 'undefined' ? DailyChallenge : null,
             'PacketRunner': typeof PacketRunner !== 'undefined' ? PacketRunner : null,
             'ByteSnake': typeof ByteSnake !== 'undefined' ? ByteSnake : null,
-            'BugBlaster': typeof BugBlaster !== 'undefined' ? BugBlaster : null
+            'BugBlaster': typeof BugBlaster !== 'undefined' ? BugBlaster : null,
+            'BitFlip': typeof BitFlip !== 'undefined' ? BitFlip : null,
+            'LogicLab': typeof LogicLab !== 'undefined' ? LogicLab : null,
+            'SortSeek': typeof SortSeek !== 'undefined' ? SortSeek : null,
+            'TraceRace': typeof TraceRace !== 'undefined' ? TraceRace : null,
+            'FactOrFake': typeof FactOrFake !== 'undefined' ? FactOrFake : null
         };
         
         // Parse action string (e.g., "SpeedRun.open()")
@@ -484,7 +547,8 @@ const GamesView = {
         
         // Launch the game
         try {
-            gameModule[methodName]();
+            if (opts) gameModule[methodName](opts);
+            else gameModule[methodName]();
         } catch (e) {
             console.error('Failed to launch game:', gameId, e);
             if (typeof Toast !== 'undefined') {
@@ -558,6 +622,8 @@ const GamesView = {
             
             // Arcade games (Packet Runner, Byte Snake, Bug Blaster)
             if (typeof ArcadeKit !== 'undefined') total += ArcadeKit.totals().played;
+            // Skill games (Bit Flip, Logic Lab, Sort & Seek, Trace Race, Fact or Fake)
+            if (typeof PuzzleKit !== 'undefined') total += PuzzleKit.totals().played;
             
             // Showcase number for demo presentations only - never for real students
             if (total === 0 && GamesView.isDemo()) {
@@ -591,6 +657,8 @@ const GamesView = {
             
             // Arcade games
             if (typeof ArcadeKit !== 'undefined') total += ArcadeKit.totals().xp;
+            // Skill games
+            if (typeof PuzzleKit !== 'undefined') total += PuzzleKit.totals().xp;
             
             // Speed Run XP (estimate from leaderboard scores)
             const srLB = GamesView.safeParseJSON('csmaster_speedrun_lb', []);

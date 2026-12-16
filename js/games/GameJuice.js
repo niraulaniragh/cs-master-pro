@@ -22,12 +22,15 @@ const GameJuice = (() => {
     const KEYS = { records: 'csmaster_game_records', quests: 'csmaster_game_quests', topic: 'csmaster_game_topic' };
     const EXTRA_TOPICS = ['databases', 'web-development'];
     const ARCADE = ['packet-runner', 'byte-snake', 'bug-blaster', 'tower-defense'];
+    const SKILL = ['bit-flip', 'logic-lab', 'sort-seek', 'trace-race', 'fact-or-fake'];
     const GAME_NAMES = {
         'packet-runner': 'Packet Runner', 'byte-snake': 'Byte Snake', 'bug-blaster': 'Bug Blaster',
         'speed-run': 'Speed Run', 'battle-mode': 'Battle Mode', 'memory-match': 'Memory Match',
         'type-racer': 'Type Racer', 'millionaire': 'CS Master Millionaire', 'fill-code': 'Fill in the Code',
         'boss-battle': 'Boss Battles', 'gold-quest': 'Gold Quest', 'factory': 'Code Factory',
-        'tower-defense': 'Firewall Defense', 'daily-challenge': 'Daily Challenge'
+        'tower-defense': 'Firewall Defense', 'daily-challenge': 'Daily Challenge',
+        'bit-flip': 'Bit Flip', 'logic-lab': 'Logic Lab', 'sort-seek': 'Sort & Seek',
+        'trace-race': 'Trace Race', 'fact-or-fake': 'Fact or Fake'
     };
 
     // ---------- helpers ----------
@@ -354,6 +357,7 @@ const GameJuice = (() => {
         { id: 'variety3', group: 'c', icon: '🎲', text: 'Play 3 different games', goal: 3, xp: 40 },
         { id: 'finish3', group: 'c', icon: '🏁', text: 'Finish 3 games', goal: 3, xp: 40 },
         { id: 'arcade2', group: 'c', icon: '🕹️', text: 'Finish 2 arcade games', goal: 2, xp: 40 },
+        { id: 'skill2', group: 'c', icon: '🧩', text: 'Finish 2 skill games', goal: 2, xp: 40 },
         { id: 'drills8', group: 'c', icon: '🔢', text: 'Get 8 calculation drills right', goal: 8, xp: 60 },
         { id: 'net5', group: 'c', icon: '🌐', text: 'Get 5 networks questions right', goal: 5, xp: 40, topic: 'networks' },
         { id: 'data5', group: 'c', icon: '📊', text: 'Get 5 data representation questions right', goal: 5, xp: 40, topic: 'data' },
@@ -415,6 +419,7 @@ const GameJuice = (() => {
             } else if (type === 'finish') {
                 if (id === 'finish3') bump(id);
                 if (id === 'arcade2' && ARCADE.includes(data.game)) bump(id);
+                if (id === 'skill2' && SKILL.includes(data.game)) bump(id);
                 if (id === 'perfect' && data.correct >= 5 && data.wrong === 0) atLeast(id, 1);
             }
             if ((s.progress[id] || 0) >= def.goal) {
@@ -472,6 +477,6 @@ const GameJuice = (() => {
         records, questList, claim, timeToReset, ALL_DONE_BONUS,
         // effects
         burst, floatText, banner, confetti, buzz,
-        GAME_NAMES, ARCADE
+        GAME_NAMES, ARCADE, SKILL
     };
 })();

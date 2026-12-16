@@ -282,11 +282,24 @@ const PracticeView = {
         }
     },
 
-    init: () => {
+    init: (params = {}) => {
         console.log('🎯 Practice view initialized');
         PracticeView.isActive = false;
         PracticeView.mode = 'quiz';
         PracticeView.hasAnswered = false;
+        // The topic menus start on "All Topics", so the remembered choice must too
+        PracticeView.selectedTopic = 'all';
+        PracticeView.addWeakOption();
+
+        // Links (e.g. "Topic quiz" on the notes) can pick a topic and start straight away
+        if (params && params.topic) {
+            const sel = document.getElementById('topic-select');
+            if (sel && Array.from(sel.options).some(o => o.value === params.topic)) {
+                sel.value = params.topic;
+                PracticeView.selectedTopic = params.topic;
+                if (params.start) setTimeout(() => { if (!PracticeView.isActive) PracticeView.startQuiz(); }, 0);
+            }
+        }
         
         // Set up keyboard navigation
         PracticeView.setupKeyboardNavigation();
@@ -305,6 +318,34 @@ const PracticeView = {
         }, 100);
     },
     
+    /** Questions this student keeps getting wrong (from the spaced-repetition record) */
+    weakQuestions: () => {
+        try {
+            if (typeof SRSSystem === 'undefined' || typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) return [];
+            const data = SRSSystem.getData() || {};
+            const unique = QUESTIONS.filter(q => q && !q.duplicateOf && q.id);
+            return SRSSystem.getWeakCards(unique, 100).filter(q => {
+                const c = data[q.id];
+                return c && c.totalReviews > 0 && c.correctCount / c.totalReviews < 0.8;
+            });
+        } catch (e) {
+            return [];
+        }
+    },
+
+    addWeakOption: () => {
+        const sel = document.getElementById('topic-select');
+        if (!sel || sel.querySelector('option[value="weak"]')) return;
+        const n = PracticeView.weakQuestions().length;
+        if (!n) return;
+        const opt = document.createElement('option');
+        opt.value = 'weak';
+        opt.textContent = `🔁 My weak spots (${n})`;
+        const all = sel.querySelector('option[value="all"]');
+        if (all && all.nextSibling) sel.insertBefore(opt, all.nextSibling);
+        else sel.appendChild(opt);
+    },
+
     // Clean up when leaving the view
     cleanup: () => {
         // Remove keyboard listener
@@ -571,7 +612,8 @@ const PracticeView = {
     },
 
     // ==================== QUIZ MODE ====================
-    startQuiz: () => {
+    /** preset: a list of questions to use instead (e.g. the ones just got wrong) */
+    startQuiz: (preset) => {
         try {
             if (typeof getRandomQuestions !== 'function') {
                 Toast.show('Quiz system not available', 'error');
@@ -579,10 +621,17 @@ const PracticeView = {
             }
             
             const count = parseInt(document.getElementById('count-select')?.value) || 10;
-            PracticeView.questions = getRandomQuestions(count, PracticeView.selectedTopic);
+            const shuffle = (list) => (typeof Helpers !== 'undefined' && Helpers.shuffle ? Helpers.shuffle(list) : list);
+            if (Array.isArray(preset) && preset.length) {
+                PracticeView.questions = preset.slice();
+            } else if (PracticeView.selectedTopic === 'weak') {
+                PracticeView.questions = shuffle(PracticeView.weakQuestions()).slice(0, count);
+            } else {
+                PracticeView.questions = getRandomQuestions(count, PracticeView.selectedTopic);
+            }
             
             if (!PracticeView.questions || PracticeView.questions.length === 0) {
-                Toast.show('No questions available for this topic', 'warning');
+                Toast.show(PracticeView.selectedTopic === 'weak' ? 'No weak spots yet: answer some questions first!' : 'No questions available for this topic', 'warning');
                 return;
             }
             
@@ -637,7 +686,7 @@ const PracticeView = {
                     <h3 class="question-text">${q.question || 'Question not available'}</h3>
                     <div class="options-list" role="group" aria-label="Answer options">
                         ${shuffledOptions.map((opt, i) => `
-                            <button class="option-btn" onclick="PracticeView.selectAnswer(${opt.originalIndex}, this)" aria-label="Option ${String.fromCharCode(65 + i)}: ${opt.text}">
+                            <button class="option-btn" data-orig="${opt.originalIndex}" onclick="PracticeView.selectAnswer(${opt.originalIndex}, this)" aria-label="Option ${String.fromCharCode(65 + i)}: ${opt.text}">
                                 <span class="option-letter">${String.fromCharCode(65 + i)}</span>
                                 <span class="option-text">${opt.text}</span>
                             </button>
@@ -679,11 +728,7 @@ const PracticeView = {
 
         buttonEl.classList.add(isCorrect ? 'correct' : 'incorrect');
         
-        const optionBtns = document.querySelectorAll('.option-btn');
-        const correctBtn = Array.from(optionBtns).find(btn => {
-            const optionTextEl = btn.querySelector('.option-text');
-            return optionTextEl && optionTextEl.textContent === q.options[q.answer];
-        });
+        const correctBtn = document.querySelector(`.option-btn[data-orig="${q.answer}"]`);
         if (correctBtn && !isCorrect) {
             correctBtn.classList.add('correct');
         }
@@ -722,16 +767,34 @@ const PracticeView = {
             }
         }
 
+        // Sound and a little celebration (the same effects as the games)
+        try {
+            if (typeof SoundFX !== 'undefined' && SoundFX.play) SoundFX.play(isCorrect ? 'correct' : 'wrong');
+            if (typeof GameJuice !== 'undefined') {
+                GameJuice.burst(buttonEl, isCorrect);
+                if (isCorrect) GameJuice.floatText(buttonEl, '+10 XP', true);
+                if (isCorrect && [3, 5, 10, 15, 20, 25].includes(PracticeView.streak)) {
+                    GameJuice.banner(PracticeView.streak >= 10 ? `👑 ${PracticeView.streak} in a row!` : `🔥 ${PracticeView.streak} in a row!`);
+                }
+            }
+        } catch (e) { /* effects are optional */ }
+
         const card = document.getElementById('question-card');
-        card.innerHTML += `
+        card.insertAdjacentHTML('beforeend', `
             <div class="explanation ${isCorrect ? 'correct' : 'incorrect'}" role="alert">
                 <p><strong>${isCorrect ? '✅ Correct!' : '❌ Incorrect'}</strong></p>
+                ${isCorrect ? '' : `<p class="explanation-right">The right answer: <b>${q.options[q.answer]}</b></p>`}
                 <p>${q.explanation}</p>
             </div>
-            <button class="btn btn-primary" onclick="PracticeView.nextQuestion()">
+            <button class="btn btn-primary quiz-next-btn" onclick="PracticeView.nextQuestion()">
                 ${PracticeView.currentIndex < PracticeView.questions.length - 1 ? 'Next Question →' : 'See Results 🎉'}
             </button>
-        `;
+        `);
+        // On small screens keep the explanation and the button in view
+        const next = card.querySelector('.quiz-next-btn');
+        if (next) {
+            try { next.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ }
+        }
     },
 
     nextQuestion: () => {
@@ -769,6 +832,25 @@ const PracticeView = {
         // Announce results
         PracticeView.announce(`Quiz complete! You scored ${PracticeView.score} out of ${total}, ${percentage} percent. Grade ${grade}. You earned ${xpEarned} XP.`);
 
+        const numbered = PracticeView.answers.map((a, i) => ({ ...a, n: i + 1 }));
+        const wrong = numbered.filter(a => !a.correct);
+        const right = numbered.filter(a => a.correct);
+        PracticeView.lastWrong = wrong.map(a => a.question);
+
+        // The topic with the most mistakes, if it has notes to revise
+        const misses = {};
+        wrong.forEach(a => { misses[a.question.topic] = (misses[a.question.topic] || 0) + 1; });
+        const worst = Object.keys(misses).sort((x, y) => misses[y] - misses[x])[0];
+        const worstTopic = worst && typeof NOTES !== 'undefined' && NOTES[worst] && typeof getTopicById === 'function' ? getTopicById(worst) : null;
+
+        const item = (a) => `
+            <li class="pr-item ${a.correct ? 'ok' : 'bad'}">
+                <p class="pr-q"><span class="pr-num">Q${a.n}</span> ${a.question.question}</p>
+                ${a.correct ? '' : `<p class="pr-yours"><i class="fa-solid fa-xmark" aria-hidden="true"></i> You said: ${a.question.options[a.answer]}</p>`}
+                <p class="pr-right"><i class="fa-solid fa-check" aria-hidden="true"></i> ${a.question.options[a.question.answer]}</p>
+                ${a.question.explanation ? `<p class="pr-why">${a.question.explanation}</p>` : ''}
+            </li>`;
+
         document.getElementById('quiz-container').innerHTML = `
             <div class="results-card" role="region" aria-label="Quiz Results">
                 <h2>🎉 Quiz Complete!</h2>
@@ -777,22 +859,39 @@ const PracticeView = {
                 <div class="result-percentage">${percentage}%</div>
                 <div class="result-xp">+${xpEarned} XP earned!</div>
                 
-                <div class="results-breakdown">
-                    <h3>Question Review</h3>
-                    ${PracticeView.answers.map((a, i) => `
-                        <div class="result-item ${a.correct ? 'correct' : 'incorrect'}">
-                            <span class="result-icon">${a.correct ? '✅' : '❌'}</span>
-                            <span class="result-question">Q${i + 1}: ${a.question.question.substring(0, 50)}...</span>
-                        </div>
-                    `).join('')}
+                <div class="results-breakdown pr-review">
+                    ${wrong.length ? `
+                        <h3><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Learn from your mistakes <span>${wrong.length} to look at again</span></h3>
+                        <ul class="pr-list">${wrong.map(item).join('')}</ul>
+                    ` : `<p class="pr-perfect"><i class="fa-solid fa-gem" aria-hidden="true"></i> Every answer right. Brilliant!</p>`}
+                    ${right.length && wrong.length ? `
+                        <details class="pr-more">
+                            <summary>Show the ${right.length} you got right</summary>
+                            <ul class="pr-list">${right.map(item).join('')}</ul>
+                        </details>` : ''}
                 </div>
                 
                 <div class="result-actions">
+                    ${wrong.length ? `<button class="btn btn-primary" onclick="PracticeView.redoWrong()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Redo the ${wrong.length} I got wrong</button>` : ''}
+                    ${worstTopic ? `<button class="btn btn-secondary" onclick="Router.navigate('learn', { topic: '${worstTopic.id}' })"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Revise ${worstTopic.name}</button>` : ''}
+                    <button class="btn ${wrong.length ? 'btn-secondary' : 'btn-primary'}" onclick="PracticeView.resetQuiz()">New quiz</button>
                     <button class="btn btn-secondary" onclick="Router.navigate('home')">Home</button>
-                    <button class="btn btn-primary" onclick="PracticeView.resetQuiz()">Try Again</button>
                 </div>
             </div>
         `;
+
+        try {
+            if (typeof SoundFX !== 'undefined' && SoundFX.play) SoundFX.play(percentage >= 50 ? 'victory' : 'click');
+            if (percentage >= 80 && typeof GameJuice !== 'undefined') GameJuice.confetti();
+        } catch (e) { /* effects are optional */ }
+    },
+
+    /** Start again with only the questions just answered wrongly */
+    redoWrong: () => {
+        const list = Array.isArray(PracticeView.lastWrong) ? PracticeView.lastWrong.slice() : [];
+        if (!list.length) return;
+        PracticeView.resetQuiz();
+        PracticeView.startQuiz(typeof Helpers !== 'undefined' && Helpers.shuffle ? Helpers.shuffle(list) : list);
     },
 
     resetQuiz: () => {

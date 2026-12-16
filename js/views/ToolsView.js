@@ -79,11 +79,24 @@ const ToolsView = {
         }
     },
 
-    init: () => {
+    init: (params = {}) => {
         ToolsView.shiftHistory = [];
         ToolsView.vizRunning = false;
         ToolsView.vizArray = [];
         console.log('🔧 Tools view initialized');
+        // Links from the notes open a tool straight away: Router.navigate('tools', { tool: 'binary' })
+        if (params && params.tool) {
+            const card = document.querySelector(`.tool-card[onclick*="'${String(params.tool).replace(/[^a-z]/g, '')}'"]`);
+            if (card) {
+                ToolsView.openTool(params.tool, { currentTarget: card });
+                const workspace = document.getElementById('tool-workspace');
+                if (workspace) {
+                    setTimeout(() => {
+                        try { workspace.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* ignore */ }
+                    }, 60);
+                }
+            }
+        }
     },
 
     cleanup: () => {
