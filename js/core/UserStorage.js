@@ -28,7 +28,8 @@
         'csmaster_memory_best', 'csmaster_goldquest', 'csmaster_factory', 'csmaster_td',
         'csmaster_leaderboard', 'csmaster_game_records', 'csmaster_game_quests', 'csmaster_game_topic',
         'csmaster_notes_checks', 'csmaster_notes_exam', 'csmaster_puzzle_modes', 'csmaster_puzzle_stats',
-        'csmaster_study_read', 'csmaster_study_rewards'
+        'csmaster_study_read', 'csmaster_study_rewards', 'csmaster_video_watched',
+        'csmaster_cloud_auth', 'csmaster_class_cache', 'csmaster_assign_cache', 'csmaster_my_submissions'
     ]);
 
     let ls;

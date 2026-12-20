@@ -78,6 +78,7 @@ const LearnView = {
 
     cleanup: () => {
         if (typeof StudyStars !== 'undefined') StudyStars.stop();
+        if (typeof VideoLessons !== 'undefined') VideoLessons.stop();
         console.log('📚 Learn view cleanup');
     },
 
@@ -243,6 +244,11 @@ const LearnView = {
                 // Star bar, "Practise it" and the read-to-the-end star
                 if (typeof StudyStars !== 'undefined') {
                     try { StudyStars.onSection(container, LearnView.currentTopic, subtopic); } catch (e) { console.warn('StudyStars:', e); }
+                }
+
+                // Video lesson for this section (animated and narrated)
+                if (typeof VideoLessons !== 'undefined') {
+                    try { VideoLessons.onSection(container, LearnView.currentTopic, subtopic); } catch (e) { console.warn('VideoLessons:', e); }
                 }
 
                 // Scroll to top of notes

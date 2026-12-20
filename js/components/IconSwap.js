@@ -71,7 +71,7 @@ const IconSwap = (() => {
         'code', 'pre', 'kbd', 'samp', 'textarea', 'script', 'style', 'svg', '[contenteditable]',
         '.notes-content', '.question-text', '.quiz-question', '.option-text', '.flashcard',
         '.pp-question-text', '[class*="avatar"]', '.avatar-option', '.emoji-picker', '.emoji-grid',
-        '.emoji-btn', '.no-icons',
+        '.emoji-btn', '.no-icons', '.vl-player', '.vl-card',
         '.hljs', '.katex'
     ].join(',');
     // ...except these labels inside the notes

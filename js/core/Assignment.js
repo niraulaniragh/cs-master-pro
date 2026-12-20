@@ -1,712 +1,373 @@
 /**
- * Assignment.js - Assignment System
- * Teachers can create assignments, students can complete them
+ * Assignment.js - Homework set by a teacher for one class
+ *
+ * Stored with the class in ClassStore (online when the site is connected):
+ *   classrooms/{code}/assignments/{id}              set by the teacher
+ *   classrooms/{code}/assignments/{id}/results/{uid} each student's best and latest score
+ *
+ * Questions come from the site's question bank, so only their ids are saved.
+ * A student's full answer breakdown stays on their device (csmaster_my_submissions).
  */
-
 const Assignment = {
-    ASSIGNMENTS_KEY: 'csmaster_assignments',
+    ASSIGNMENTS_KEY: 'csmaster_assignments', // old one-device format, moved on start
     SUBMISSIONS_KEY: 'csmaster_submissions',
-    
-    // Validation constants
+    MINE_KEY: 'csmaster_my_submissions',
+    STUDENT_CACHE_KEY: 'csmaster_assign_cache',
+
     MIN_TITLE_LENGTH: 3,
     MAX_TITLE_LENGTH: 100,
     MAX_DESCRIPTION_LENGTH: 1000,
     MIN_QUESTIONS: 1,
     MAX_QUESTIONS: 50,
     MAX_ATTEMPTS: 10,
-    MAX_TIME_LIMIT: 180, // 3 hours max
-    
-    /**
-     * Initialize assignment system
-     */
+    MAX_TIME_LIMIT: 180,
+    REFRESH_MS: 2 * 60 * 1000,
+
+    _teacher: {}, // code -> { list, at }
+
     init: () => {
-        try {
-            if (!localStorage.getItem(Assignment.ASSIGNMENTS_KEY)) {
-                localStorage.setItem(Assignment.ASSIGNMENTS_KEY, JSON.stringify({}));
-            }
-            if (!localStorage.getItem(Assignment.SUBMISSIONS_KEY)) {
-                localStorage.setItem(Assignment.SUBMISSIONS_KEY, JSON.stringify({}));
-            }
-            console.log('📝 Assignment system initialized');
-        } catch (error) {
-            console.error('Failed to initialize Assignment system:', error);
-        }
+        try { Assignment.migrateLegacy(); } catch (e) { console.warn('Assignment: could not move old assignments', e); }
     },
-    
-    // ==================== STORAGE ====================
-    
-    /**
-     * Get assignments with error handling
-     */
-    getAssignments: () => {
-        try {
-            const data = localStorage.getItem(Assignment.ASSIGNMENTS_KEY);
-            if (!data) return {};
-            const parsed = JSON.parse(data);
-            return (typeof parsed === 'object' && parsed !== null) ? parsed : {};
-        } catch (error) {
-            console.error('Error loading assignments:', error);
-            return {};
-        }
-    },
-    
-    /**
-     * Save assignments with error handling
-     */
-    saveAssignments: (assignments) => {
-        if (!assignments || typeof assignments !== 'object') {
-            console.error('Invalid assignments data');
-            return false;
-        }
-        try {
-            localStorage.setItem(Assignment.ASSIGNMENTS_KEY, JSON.stringify(assignments));
-            return true;
-        } catch (error) {
-            console.error('Error saving assignments:', error);
-            return false;
-        }
-    },
-    
-    /**
-     * Get submissions with error handling
-     */
-    getSubmissions: () => {
-        try {
-            const data = localStorage.getItem(Assignment.SUBMISSIONS_KEY);
-            if (!data) return {};
-            const parsed = JSON.parse(data);
-            return (typeof parsed === 'object' && parsed !== null) ? parsed : {};
-        } catch (error) {
-            console.error('Error loading submissions:', error);
-            return {};
-        }
-    },
-    
-    /**
-     * Save submissions with error handling
-     */
-    saveSubmissions: (submissions) => {
-        if (!submissions || typeof submissions !== 'object') {
-            console.error('Invalid submissions data');
-            return false;
-        }
-        try {
-            localStorage.setItem(Assignment.SUBMISSIONS_KEY, JSON.stringify(submissions));
-            return true;
-        } catch (error) {
-            console.error('Error saving submissions:', error);
-            return false;
-        }
-    },
-    
-    /**
-     * Sanitize string input
-     */
+
     sanitize: (str, maxLength = 200) => {
         if (!str || typeof str !== 'string') return '';
-        return str.trim().substring(0, maxLength);
+        return str.replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().substring(0, maxLength);
     },
-    
-    // ==================== TEACHER FUNCTIONS ====================
-    
-    /**
-     * Create a new assignment
-     */
-    create: (classroomCode, data) => {
-        try {
-            if (typeof Auth === 'undefined' || !Auth.isTeacher || !Auth.isTeacher()) {
-                return { success: false, error: 'Only teachers can create assignments' };
-            }
-            
-            if (!data || typeof data !== 'object') {
-                return { success: false, error: 'Invalid assignment data' };
-            }
-            
-            const classroom = typeof Classroom !== 'undefined' ? Classroom.get(classroomCode) : null;
-            const user = typeof Auth.getCurrentUser === 'function' ? Auth.getCurrentUser() : null;
-            
-            if (!classroom || !user || classroom.teacherId !== user.id) {
-                return { success: false, error: 'Classroom not found or unauthorized' };
-            }
-            
-            // Sanitize and validate inputs
-            const title = Assignment.sanitize(data.title, Assignment.MAX_TITLE_LENGTH);
-            if (!title || title.length < Assignment.MIN_TITLE_LENGTH) {
-                return { success: false, error: `Title must be at least ${Assignment.MIN_TITLE_LENGTH} characters` };
-            }
-            
-            const description = Assignment.sanitize(data.description || '', Assignment.MAX_DESCRIPTION_LENGTH);
-            
-            // Validate settings
-            const questionCount = Math.min(
-                Math.max(parseInt(data.questionCount) || 10, Assignment.MIN_QUESTIONS),
-                Assignment.MAX_QUESTIONS
-            );
-            const timeLimit = Math.min(
-                Math.max(parseInt(data.timeLimit) || 0, 0),
-                Assignment.MAX_TIME_LIMIT
-            );
-            const passingScore = Math.min(Math.max(parseInt(data.passingScore) || 60, 0), 100);
-            const maxAttempts = Math.min(
-                Math.max(parseInt(data.maxAttempts) || 3, 1),
-                Assignment.MAX_ATTEMPTS
-            );
-            
-            const assignmentId = Date.now().toString(36) + Math.random().toString(36).substring(2);
-            
-            const assignment = {
-                id: assignmentId,
-                classroomCode: classroomCode,
-                classroomName: classroom.name || 'Classroom',
-                teacherId: user.id,
-                teacherName: user.username || 'Teacher',
-                title: title,
-                description: description,
-                type: ['quiz', 'topic-practice', 'custom'].includes(data.type) ? data.type : 'quiz',
-                settings: {
-                    topic: data.topic || 'all',
-                    questionCount: questionCount,
-                    timeLimit: timeLimit,
-                    passingScore: passingScore,
-                    allowRetry: data.allowRetry !== false,
-                    maxAttempts: maxAttempts,
-                    showAnswers: data.showAnswers !== false,
-                    shuffleQuestions: data.shuffleQuestions !== false,
-                    dueDate: data.dueDate || null
-                },
-                questions: Array.isArray(data.questions) ? data.questions : [],
-                status: 'active',
-                createdAt: new Date().toISOString(),
-                stats: {
-                    totalSubmissions: 0,
-                    avgScore: 0,
-                    highestScore: 0,
-                    completedBy: []
-                }
-            };
-            
-            // If not custom questions, generate from question bank
-            if (assignment.type !== 'custom' && assignment.questions.length === 0) {
-                assignment.questions = Assignment.generateQuestions(assignment.settings);
-            }
-            
-            const assignments = Assignment.getAssignments();
-            assignments[assignmentId] = assignment;
-            
-            if (!Assignment.saveAssignments(assignments)) {
-                return { success: false, error: 'Failed to save assignment' };
-            }
-            
-            return { success: true, assignment };
-        } catch (error) {
-            console.error('Error creating assignment:', error);
-            return { success: false, error: 'An error occurred while creating the assignment' };
-        }
-    },
-    
-    /**
-     * Generate questions for assignment
-     */
+    json: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } },
+    store: () => ClassStore.current(),
+    path: (code, id) => `classrooms/${code}/assignments${id ? '/' + id : ''}`,
+    newId: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+
     generateQuestions: (settings) => {
         try {
-            // Check if QUESTIONS global exists
-            if (typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) {
-                console.warn('QUESTIONS not available');
-                return [];
+            if (typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) return [];
+            let pool = QUESTIONS.filter(q => q && q.id !== undefined && Array.isArray(q.options));
+            if (settings && settings.topic && settings.topic !== 'all') pool = pool.filter(q => q.topic === settings.topic);
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
             }
-            
-            let pool = [...QUESTIONS];
-            
-            // Filter by topic
-            if (settings && settings.topic && settings.topic !== 'all') {
-                pool = pool.filter(q => q && q.topic === settings.topic);
-            }
-            
-            // Shuffle using Fisher-Yates
-            if (!settings || settings.shuffleQuestions !== false) {
-                for (let i = pool.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
-                }
-            }
-            
-            // Take required number
-            const count = (settings && settings.questionCount) || 10;
-            return pool.slice(0, count).map(q => q.id).filter(Boolean);
-        } catch (error) {
-            console.error('Error generating questions:', error);
+            return pool.slice(0, (settings && settings.questionCount) || 10).map(q => q.id);
+        } catch (e) {
             return [];
         }
     },
-    
-    /**
-     * Update assignment
-     */
-    update: (assignmentId, updates) => {
-        try {
-            if (typeof Auth === 'undefined' || !Auth.isTeacher || !Auth.isTeacher()) {
-                return { success: false, error: 'Unauthorized' };
-            }
-            
-            if (!assignmentId || !updates || typeof updates !== 'object') {
-                return { success: false, error: 'Invalid parameters' };
-            }
-            
-            const assignments = Assignment.getAssignments();
-            const assignment = assignments[assignmentId];
-            
-            if (!assignment) {
-                return { success: false, error: 'Assignment not found' };
-            }
-            
-            const user = typeof Auth.getCurrentUser === 'function' ? Auth.getCurrentUser() : null;
-            if (!user || assignment.teacherId !== user.id) {
-                return { success: false, error: 'You can only edit your own assignments' };
-            }
-            
-            // Update allowed fields with validation
-            if (updates.title) {
-                const newTitle = Assignment.sanitize(updates.title, Assignment.MAX_TITLE_LENGTH);
-                if (newTitle.length >= Assignment.MIN_TITLE_LENGTH) {
-                    assignment.title = newTitle;
+
+    clean: (data) => {
+        const num = (v, d, lo, hi) => { const n = parseInt(v, 10); return Math.min(Math.max(isNaN(n) ? d : n, lo), hi); };
+        const title = Assignment.sanitize(data.title, Assignment.MAX_TITLE_LENGTH);
+        if (title.length < Assignment.MIN_TITLE_LENGTH) return { error: `Titles need at least ${Assignment.MIN_TITLE_LENGTH} characters` };
+        const attempts = parseInt(data.maxAttempts, 10);
+        const due = data.dueDate && /^\d{4}-\d{2}-\d{2}/.test(data.dueDate) ? String(data.dueDate).slice(0, 10) : null;
+        return {
+            value: {
+                title,
+                description: Assignment.sanitize(data.description || '', Assignment.MAX_DESCRIPTION_LENGTH),
+                topic: typeof data.topic === 'string' ? data.topic : 'all',
+                settings: {
+                    questionCount: num(data.questionCount, 10, Assignment.MIN_QUESTIONS, Assignment.MAX_QUESTIONS),
+                    timeLimit: num(data.timeLimit, 0, 0, Assignment.MAX_TIME_LIMIT),
+                    passingScore: num(data.passingScore, 60, 0, 100),
+                    maxAttempts: attempts === 0 || attempts >= 999 ? 0 : num(attempts, 3, 1, Assignment.MAX_ATTEMPTS), // 0 = unlimited
+                    showAnswers: data.showAnswers !== false,
+                    shuffleQuestions: data.shuffleQuestions !== false,
+                    dueDate: due
                 }
             }
-            
-            if (updates.description !== undefined) {
-                assignment.description = Assignment.sanitize(updates.description, Assignment.MAX_DESCRIPTION_LENGTH);
-            }
-            
-            if (updates.settings && typeof updates.settings === 'object') {
-                assignment.settings = { ...(assignment.settings || {}), ...updates.settings };
-            }
-            
-            if (updates.status && ['active', 'closed', 'draft'].includes(updates.status)) {
-                assignment.status = updates.status;
-            }
-            
-            Assignment.saveAssignments(assignments);
-            return { success: true, assignment };
-        } catch (error) {
-            console.error('Error updating assignment:', error);
-            return { success: false, error: 'An error occurred while updating the assignment' };
+        };
+    },
+
+    // ==================== TEACHERS ====================
+
+    create: async (code, data) => {
+        const cls = typeof Classroom !== 'undefined' ? Classroom.get(code) : null;
+        if (!Classroom.isTeacher() || !Classroom.teaches(cls)) return { success: false, error: 'Choose one of your classes first' };
+        const c = Assignment.clean(data || {});
+        if (c.error) return { success: false, error: c.error };
+        const questions = Assignment.generateQuestions({ topic: c.value.topic, questionCount: c.value.settings.questionCount });
+        if (!questions.length) return { success: false, error: 'There are no questions for that topic yet. Pick another topic.' };
+        const id = Assignment.newId();
+        const doc = {
+            id, ...c.value, type: 'quiz', questions, status: 'active',
+            createdAt: new Date().toISOString(),
+            teacherUid: cls.teacherUid, teacherName: cls.teacherName, classroomName: cls.name
+        };
+        doc.settings.questionCount = questions.length;
+        try {
+            await Assignment.store().set(Assignment.path(cls.code, id), doc);
+            delete Assignment._teacher[cls.code];
+            return { success: true, assignment: { ...doc, classroomCode: cls.code } };
+        } catch (e) {
+            return { success: false, error: ClassStore.explain(e) };
         }
     },
-    
-    /**
-     * Delete assignment
-     */
-    delete: (assignmentId) => {
+
+    update: async (code, id, updates = {}) => {
+        const cls = Classroom.get(code);
+        if (!Classroom.isTeacher() || !Classroom.teaches(cls)) return { success: false, error: 'Only the class teacher can change this' };
         try {
-            if (typeof Auth === 'undefined' || !Auth.isTeacher || !Auth.isTeacher()) {
-                return { success: false, error: 'Unauthorized' };
+            const s = Assignment.store();
+            const cur = await s.get(Assignment.path(cls.code, id));
+            if (!cur) return { success: false, error: 'This assignment no longer exists' };
+            const next = Classroom.strip(cur);
+            if (updates.title !== undefined) {
+                const t = Assignment.sanitize(updates.title, Assignment.MAX_TITLE_LENGTH);
+                if (t.length < Assignment.MIN_TITLE_LENGTH) return { success: false, error: `Titles need at least ${Assignment.MIN_TITLE_LENGTH} characters` };
+                next.title = t;
             }
-            
-            const assignments = Assignment.getAssignments();
-            const assignment = assignments[assignmentId];
-            
-            if (!assignment) {
-                return { success: false, error: 'Assignment not found' };
-            }
-            
-            const user = typeof Auth.getCurrentUser === 'function' ? Auth.getCurrentUser() : null;
-            if (!user || assignment.teacherId !== user.id) {
-                return { success: false, error: 'You can only delete your own assignments' };
-            }
-            
-            delete assignments[assignmentId];
-            Assignment.saveAssignments(assignments);
-            
-            // Also delete related submissions
-            const submissions = Assignment.getSubmissions();
-            let deletedSubmissions = 0;
-            Object.keys(submissions).forEach(key => {
-                if (submissions[key] && submissions[key].assignmentId === assignmentId) {
-                    delete submissions[key];
-                    deletedSubmissions++;
-                }
-            });
-            
-            if (deletedSubmissions > 0) {
-                Assignment.saveSubmissions(submissions);
-            }
-            
+            if (updates.description !== undefined) next.description = Assignment.sanitize(updates.description, Assignment.MAX_DESCRIPTION_LENGTH);
+            if (updates.status && ['active', 'closed'].includes(updates.status)) next.status = updates.status;
+            if (updates.dueDate !== undefined) next.settings = { ...next.settings, dueDate: updates.dueDate ? String(updates.dueDate).slice(0, 10) : null };
+            next.updatedAt = new Date().toISOString();
+            await s.set(Assignment.path(cls.code, id), next);
+            delete Assignment._teacher[cls.code];
+            return { success: true, assignment: next };
+        } catch (e) {
+            return { success: false, error: ClassStore.explain(e) };
+        }
+    },
+
+    delete: async (code, id) => {
+        const cls = Classroom.get(code);
+        if (!Classroom.isTeacher() || !Classroom.teaches(cls)) return { success: false, error: 'Only the class teacher can delete this' };
+        try {
+            const s = Assignment.store();
+            const results = await s.list(`${Assignment.path(cls.code, id)}/results`);
+            await s.commit([
+                ...results.map(r => ({ del: `${Assignment.path(cls.code, id)}/results/${r._id}` })),
+                { del: Assignment.path(cls.code, id) }
+            ]);
+            delete Assignment._teacher[cls.code];
             return { success: true };
-        } catch (error) {
-            console.error('Error deleting assignment:', error);
-            return { success: false, error: 'An error occurred while deleting the assignment' };
+        } catch (e) {
+            return { success: false, error: ClassStore.explain(e) };
         }
     },
-    
-    /**
-     * Get teacher's assignments
-     */
-    getTeacherAssignments: (classroomCode = null) => {
+
+    /** Teacher: assignments of one class, newest first */
+    listForClass: async (code, opts = {}) => {
+        const k = Classroom.normalizeCode(code);
+        const hit = Assignment._teacher[k];
+        if (!opts.force && hit && Date.now() - hit.at < Assignment.REFRESH_MS) return { success: true, assignments: hit.list };
         try {
-            const user = typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function' 
-                ? Auth.getCurrentUser() : null;
-            if (!user || (typeof Auth.isTeacher === 'function' && !Auth.isTeacher())) {
-                return [];
-            }
-            
-            const assignments = Assignment.getAssignments();
-            let result = Object.values(assignments).filter(a => a && a.teacherId === user.id);
-            
-            if (classroomCode) {
-                result = result.filter(a => a.classroomCode === classroomCode);
-            }
-            
-            // Sort by creation date (newest first)
-            return result.sort((a, b) => {
-                const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-                const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-                return dateB - dateA;
-            });
-        } catch (error) {
-            console.error('Error getting teacher assignments:', error);
-            return [];
+            const cls = Classroom.get(k);
+            const list = (await Assignment.store().list(Assignment.path(k)))
+                .map(a => ({ ...a, id: a.id || a._id, classroomCode: k, classroomName: (cls && cls.name) || a.classroomName || '' }))
+                .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+            Assignment._teacher[k] = { list, at: Date.now() };
+            return { success: true, assignments: list };
+        } catch (e) {
+            return { success: false, error: ClassStore.explain(e), assignments: hit ? hit.list : [] };
         }
     },
-    
-    /**
-     * Get submissions for an assignment
-     */
-    getAssignmentSubmissions: (assignmentId) => {
-        if (!assignmentId) return [];
-        
+
+    /** Teacher: every assignment of every class */
+    teacherAll: async (opts = {}) => {
+        const classes = Classroom.getTeacherClassrooms();
+        const lists = await Promise.all(classes.map(c => Assignment.listForClass(c.code, opts)));
+        const failed = lists.find(l => !l.success);
+        const all = lists.flatMap(l => l.assignments || []).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+        return { success: !failed, error: failed && failed.error, assignments: all };
+    },
+    cachedFor: (code) => ((Assignment._teacher[Classroom.normalizeCode(code)] || {}).list || []),
+
+    /** Teacher: every student's result for one assignment */
+    results: async (code, id) => {
         try {
-            const submissions = Assignment.getSubmissions();
-            return Object.values(submissions)
-                .filter(s => s && s.assignmentId === assignmentId)
-                .sort((a, b) => {
-                    const dateA = a.submittedAt ? new Date(a.submittedAt).getTime() : 0;
-                    const dateB = b.submittedAt ? new Date(b.submittedAt).getTime() : 0;
-                    return dateB - dateA;
-                });
-        } catch (error) {
-            console.error('Error getting assignment submissions:', error);
-            return [];
+            const list = await Assignment.store().list(`${Assignment.path(Classroom.normalizeCode(code), id)}/results`);
+            return { success: true, results: list.sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0)) };
+        } catch (e) {
+            return { success: false, error: ClassStore.explain(e), results: [] };
         }
     },
-    
-    // ==================== STUDENT FUNCTIONS ====================
-    
-    /**
-     * Get assignments for student's classrooms
-     */
+
+    // ==================== STUDENTS ====================
+
+    studentCache: () => Assignment.json(Assignment.STUDENT_CACHE_KEY, { code: '', list: [], at: 0 }),
+    mine: () => Assignment.json(Assignment.MINE_KEY, {}),
+
+    /** Quick read for views: the student's class assignments with their own progress */
     getStudentAssignments: () => {
-        try {
-            const user = typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function' 
-                ? Auth.getCurrentUser() : null;
-            if (!user) return [];
-            
-            const myClassrooms = typeof Classroom !== 'undefined' 
-                ? Classroom.getStudentClassrooms().map(c => c.code)
-                : [];
-            
-            if (myClassrooms.length === 0) return [];
-            
-            const assignments = Assignment.getAssignments();
-            const submissions = Assignment.getSubmissions();
-            
-            return Object.values(assignments)
-                .filter(a => a && myClassrooms.includes(a.classroomCode) && a.status === 'active')
-                .map(a => {
-                    // Check if student has submitted
-                    const mySubmissions = Object.values(submissions).filter(
-                        s => s && s.assignmentId === a.id && s.studentId === user.id
-                    );
-                    
-                    const maxAttempts = a.settings?.maxAttempts || 3;
-                    const allowRetry = a.settings?.allowRetry !== false;
-                    
-                    return {
-                        ...a,
-                        mySubmissions,
-                        attempts: mySubmissions.length,
-                        bestScore: mySubmissions.length > 0 
-                            ? Math.max(...mySubmissions.map(s => s.score || 0))
-                            : null,
-                        lastSubmission: mySubmissions.length > 0
-                            ? mySubmissions.sort((x, y) => {
-                                const dateX = x.submittedAt ? new Date(x.submittedAt).getTime() : 0;
-                                const dateY = y.submittedAt ? new Date(y.submittedAt).getTime() : 0;
-                                return dateY - dateX;
-                            })[0]
-                            : null,
-                        canAttempt: mySubmissions.length < maxAttempts || allowRetry
-                    };
-                })
-                .sort((a, b) => {
-                    // Sort: incomplete first, then by due date
-                    if (a.attempts === 0 && b.attempts > 0) return -1;
-                    if (a.attempts > 0 && b.attempts === 0) return 1;
-                    
-                    const dueDateA = a.settings?.dueDate;
-                    const dueDateB = b.settings?.dueDate;
-                    
-                    if (dueDateA && dueDateB) {
-                        return new Date(dueDateA).getTime() - new Date(dueDateB).getTime();
-                    }
-                    
-                    const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-                    const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-                    return dateB - dateA;
-                });
-        } catch (error) {
-            console.error('Error getting student assignments:', error);
-            return [];
-        }
-    },
-    
-    /**
-     * Start an assignment attempt
-     */
-    startAttempt: (assignmentId) => {
-        try {
-            const user = typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function' 
-                ? Auth.getCurrentUser() : null;
-            if (!user) {
-                return { success: false, error: 'Not logged in' };
-            }
-            
-            const assignments = Assignment.getAssignments();
-            const assignment = assignments[assignmentId];
-            
-            if (!assignment) {
-                return { success: false, error: 'Assignment not found' };
-            }
-            
-            if (assignment.status !== 'active') {
-                return { success: false, error: 'This assignment is no longer active' };
-            }
-            
-            // Check if in classroom
-            const classroom = typeof Classroom !== 'undefined' ? Classroom.get(assignment.classroomCode) : null;
-            if (!classroom || !Array.isArray(classroom.students)) {
-                return { success: false, error: 'Classroom not found' };
-            }
-            
-            if (!classroom.students.some(s => s && s.id === user.id)) {
-                return { success: false, error: 'You are not in this classroom' };
-            }
-            
-            // Check attempts
-            const submissions = Assignment.getSubmissions();
-            const myAttempts = Object.values(submissions).filter(
-                s => s && s.assignmentId === assignmentId && s.studentId === user.id
-            );
-            
-            const maxAttempts = assignment.settings?.maxAttempts || 3;
-            const allowRetry = assignment.settings?.allowRetry !== false;
-            
-            if (myAttempts.length >= maxAttempts && !allowRetry) {
-                return { success: false, error: 'Maximum attempts reached' };
-            }
-            
-            // Check due date
-            const dueDate = assignment.settings?.dueDate;
-            if (dueDate && new Date(dueDate) < new Date()) {
-                return { success: false, error: 'This assignment is past due' };
-            }
-            
-            // Get full questions
-            if (typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) {
-                return { success: false, error: 'Question bank not available' };
-            }
-            
-            const questions = (assignment.questions || []).map(qId => {
-                const q = QUESTIONS.find(question => question && question.id === qId);
-                return q ? { ...q } : null;
-            }).filter(q => q !== null);
-            
-            if (questions.length === 0) {
-                return { success: false, error: 'No questions available for this assignment' };
-            }
-            
-            // Shuffle if enabled
-            let finalQuestions = questions;
-            if (assignment.settings?.shuffleQuestions !== false) {
-                finalQuestions = [...questions];
-                for (let i = finalQuestions.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [finalQuestions[i], finalQuestions[j]] = [finalQuestions[j], finalQuestions[i]];
-                }
-            }
-            
+        const cls = typeof Classroom !== 'undefined' ? Classroom.myClass() : null;
+        const cache = Assignment.studentCache();
+        if (!cls || cache.code !== cls.code) return [];
+        const mine = Assignment.mine();
+        const today = new Date().toISOString().slice(0, 10);
+        return (cache.list || []).filter(a => a.status === 'active').map(a => {
+            const r = a.myResult || null;
+            const max = (a.settings && a.settings.maxAttempts) || 0;
+            const attempts = r ? r.attempts || 0 : 0;
+            const due = a.settings && a.settings.dueDate;
             return {
-                success: true,
-                assignment: {
-                    ...assignment,
-                    questionData: finalQuestions
-                },
-                attemptNumber: myAttempts.length + 1
+                ...a,
+                attempts,
+                bestScore: r ? r.bestScore : null,
+                lastSubmission: mine[a.id] || null,
+                overdue: !!(due && due < today),
+                canAttempt: (!max || attempts < max)
             };
-        } catch (error) {
-            console.error('Error starting attempt:', error);
-            return { success: false, error: 'An error occurred while starting the assignment' };
+        }).sort((x, y) => {
+            if (!x.attempts !== !y.attempts) return x.attempts ? 1 : -1;
+            const dx = (x.settings && x.settings.dueDate) || '9999', dy = (y.settings && y.settings.dueDate) || '9999';
+            return dx.localeCompare(dy) || String(y.createdAt).localeCompare(String(x.createdAt));
+        });
+    },
+
+    refreshStudent: async (opts = {}) => {
+        const cls = typeof Classroom !== 'undefined' ? Classroom.myClass() : null;
+        if (!cls) return { success: true, assignments: [] };
+        const cache = Assignment.studentCache();
+        if (!opts.force && cache.code === cls.code && Date.now() - (cache.at || 0) < Assignment.REFRESH_MS) {
+            return { success: true, cached: true, assignments: Assignment.getStudentAssignments() };
+        }
+        try {
+            const s = Assignment.store();
+            const me = ClassStore.uid();
+            const list = (await s.list(Assignment.path(cls.code))).filter(a => a.status === 'active');
+            await Promise.all(list.map(async (a) => {
+                a.id = a.id || a._id;
+                a.classroomCode = cls.code;
+                a.classroomName = cls.name;
+                a.myResult = me ? await s.get(`${Assignment.path(cls.code, a.id)}/results/${me}`) : null;
+            }));
+            const before = JSON.stringify(cache.list || []);
+            const next = { code: cls.code, list, at: Date.now() };
+            localStorage.setItem(Assignment.STUDENT_CACHE_KEY, JSON.stringify(next));
+            if (before !== JSON.stringify(list)) Classroom.emit({ role: 'student', assignments: true });
+            return { success: true, assignments: Assignment.getStudentAssignments() };
+        } catch (e) {
+            return { success: false, error: ClassStore.explain(e), assignments: Assignment.getStudentAssignments() };
         }
     },
-    
+
+    get: (id) => {
+        const s = Assignment.getStudentAssignments().find(a => a.id === id);
+        if (s) return s;
+        for (const k of Object.keys(Assignment._teacher)) {
+            const a = (Assignment._teacher[k].list || []).find(x => x.id === id);
+            if (a) return a;
+        }
+        return null;
+    },
+
+    startAttempt: (id) => {
+        const a = Assignment.getStudentAssignments().find(x => x.id === id);
+        if (!a) return { success: false, error: 'This assignment is no longer available' };
+        if (!a.canAttempt) return { success: false, error: "You've used all your attempts for this assignment" };
+        if (typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) return { success: false, error: 'The questions have not loaded yet. Try again in a moment.' };
+        const byId = {};
+        QUESTIONS.forEach(q => { if (q) byId[q.id] = q; });
+        let qs = (a.questions || []).map(qid => byId[qid]).filter(Boolean).map(q => ({ ...q }));
+        if (!qs.length) return { success: false, error: 'No questions are available for this assignment' };
+        if (a.settings && a.settings.shuffleQuestions !== false) {
+            for (let i = qs.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [qs[i], qs[j]] = [qs[j], qs[i]];
+            }
+        }
+        return { success: true, assignment: { ...a, questionData: qs }, attemptNumber: (a.attempts || 0) + 1 };
+    },
+
     /**
-     * Submit assignment
+     * Mark and save an attempt.
+     * answers[i] is the option picked for questionIds[i] (the order the student saw).
      */
-    submit: (assignmentId, answers, timeSpent) => {
+    submit: async (id, answers, timeSpent, questionIds) => {
+        const a = Assignment.getStudentAssignments().find(x => x.id === id);
+        if (!a) return { success: false, error: 'This assignment is no longer available' };
+        const byId = {};
+        (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) ? QUESTIONS : []).forEach(q => { if (q) byId[q.id] = q; });
+        const order = Array.isArray(questionIds) && questionIds.length ? questionIds : (a.questions || []);
+        let correct = 0;
+        const results = order.map((qid, i) => {
+            const q = byId[qid];
+            if (!q) return null;
+            const pick = Array.isArray(answers) ? answers[i] : null;
+            const ok = pick === q.answer;
+            if (ok) correct++;
+            return { questionId: qid, userAnswer: pick === undefined ? null : pick, correctAnswer: q.answer, isCorrect: ok, question: q.question || '', explanation: q.explanation || '' };
+        }).filter(Boolean);
+        const total = results.length || 1;
+        const score = Math.round((correct / total) * 100);
+        const pass = (a.settings && a.settings.passingScore) || 60;
+        const at = new Date().toISOString();
+        const secs = Math.max(0, Math.floor(Number(timeSpent) || 0));
+        const submission = {
+            assignmentId: id, correct, total, score, passed: score >= pass, timeSpent: secs, submittedAt: at,
+            results: a.settings && a.settings.showAnswers === false ? null : results,
+            order
+        };
+        // Keep the full breakdown on this device
+        const mine = Assignment.mine();
+        mine[id] = submission;
+        try { localStorage.setItem(Assignment.MINE_KEY, JSON.stringify(mine)); } catch (e) { /* storage full */ }
+
+        const prev = a.myResult || {};
+        const result = {
+            uid: ClassStore.uid(), username: Classroom.username(),
+            attempts: (prev.attempts || 0) + 1,
+            bestScore: Math.max(prev.bestScore || 0, score),
+            lastScore: score, correct, total, passed: (prev.passed || false) || score >= pass,
+            timeSpent: secs, submittedAt: at,
+            history: [...(Array.isArray(prev.history) ? prev.history : []), { score, at }].slice(-10)
+        };
+        let saved = true, error = '';
         try {
-            const user = typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function' 
-                ? Auth.getCurrentUser() : null;
-            if (!user) {
-                return { success: false, error: 'Not logged in' };
-            }
-            
-            const assignments = Assignment.getAssignments();
-            const assignment = assignments[assignmentId];
-            
-            if (!assignment) {
-                return { success: false, error: 'Assignment not found' };
-            }
-            
-            if (!Array.isArray(answers)) {
-                answers = [];
-            }
-            
-            if (typeof QUESTIONS === 'undefined' || !Array.isArray(QUESTIONS)) {
-                return { success: false, error: 'Question bank not available' };
-            }
-            
-            // Calculate score
-            let correct = 0;
-            const results = [];
-            const questionList = assignment.questions || [];
-            
-            questionList.forEach((qId, index) => {
-                const question = QUESTIONS.find(q => q && q.id === qId);
-                if (question) {
-                    const userAnswer = answers[index];
-                    const isCorrect = userAnswer === question.answer;
-                    if (isCorrect) correct++;
-                    
-                    results.push({
-                        questionId: qId,
-                        userAnswer: userAnswer,
-                        correctAnswer: question.answer,
-                        isCorrect,
-                        question: question.question || '',
-                        explanation: question.explanation || ''
-                    });
-                }
+            const me = await ClassStore.ensureUid();
+            result.uid = me;
+            await Assignment.store().set(`${Assignment.path(a.classroomCode, id)}/results/${me}`, result);
+            const cache = Assignment.studentCache();
+            const item = (cache.list || []).find(x => x.id === id);
+            if (item) { item.myResult = result; localStorage.setItem(Assignment.STUDENT_CACHE_KEY, JSON.stringify(cache)); }
+        } catch (e) {
+            saved = false;
+            error = ClassStore.explain(e);
+        }
+        const xpEarned = Math.round(10 + score / 10);
+        try { if (typeof AppState !== 'undefined' && AppState.addXP) AppState.addXP(xpEarned); } catch (e) { /* optional */ }
+        return { success: true, saved, error, submission, xpEarned };
+    },
+
+    getStudentSubmission: (id) => Assignment.mine()[id] || null,
+
+    // ==================== OLD ONE-DEVICE ASSIGNMENTS ====================
+
+    migrateLegacy: () => {
+        const old = Assignment.json(Assignment.ASSIGNMENTS_KEY, {});
+        if (!old || typeof old !== 'object' || !Object.keys(old).length) return 0;
+        const subs = Object.values(Assignment.json(Assignment.SUBMISSIONS_KEY, {}) || {});
+        const L = ClassStore.local;
+        let moved = 0;
+        Object.values(old).forEach(a => {
+            if (!a || !a.id || !a.classroomCode) return;
+            const code = Classroom.normalizeCode(a.classroomCode);
+            const base = `classrooms/${code}/assignments/${a.id}`;
+            L._write(base, {
+                id: a.id, title: a.title || 'Assignment', description: a.description || '', type: 'quiz',
+                topic: (a.settings && a.settings.topic) || 'all', questions: a.questions || [], status: a.status === 'closed' ? 'closed' : 'active',
+                createdAt: a.createdAt || new Date().toISOString(), teacherUid: 'local_' + a.teacherId, teacherName: a.teacherName || 'Teacher',
+                settings: Assignment.clean({ title: a.title || 'Assignment', ...(a.settings || {}) }).value.settings
             });
-            
-            const totalQuestions = questionList.length || 1;
-            const score = Math.round((correct / totalQuestions) * 100);
-            const passingScore = assignment.settings?.passingScore || 60;
-            const passed = score >= passingScore;
-            
-            // Create submission
-            const submissionId = Date.now().toString(36) + Math.random().toString(36).substring(2);
-            const showAnswers = assignment.settings?.showAnswers !== false;
-            
-            const submission = {
-                id: submissionId,
-                assignmentId,
-                studentId: user.id,
-                studentName: user.username || 'Student',
-                answers,
-                results: showAnswers ? results : null,
-                correct,
-                total: totalQuestions,
-                score,
-                passed,
-                timeSpent: typeof timeSpent === 'number' ? Math.max(0, Math.floor(timeSpent)) : 0,
-                submittedAt: new Date().toISOString()
-            };
-            
-            // Save submission
-            const submissions = Assignment.getSubmissions();
-            submissions[submissionId] = submission;
-            Assignment.saveSubmissions(submissions);
-            
-            // Update assignment stats
-            const allSubmissions = Object.values(submissions).filter(s => s && s.assignmentId === assignmentId);
-            
-            if (!assignment.stats) {
-                assignment.stats = { totalSubmissions: 0, avgScore: 0, highestScore: 0, completedBy: [] };
-            }
-            
-            assignment.stats.totalSubmissions = allSubmissions.length;
-            
-            if (allSubmissions.length > 0) {
-                const totalScore = allSubmissions.reduce((sum, s) => sum + (s.score || 0), 0);
-                assignment.stats.avgScore = Math.round(totalScore / allSubmissions.length);
-                assignment.stats.highestScore = Math.max(...allSubmissions.map(s => s.score || 0));
-            }
-            
-            if (!Array.isArray(assignment.stats.completedBy)) {
-                assignment.stats.completedBy = [];
-            }
-            
-            if (!assignment.stats.completedBy.includes(user.id)) {
-                assignment.stats.completedBy.push(user.id);
-            }
-            
-            Assignment.saveAssignments(assignments);
-            
-            // Award XP
-            const xpEarned = Math.round(10 + (score / 10));
-            if (typeof AppState !== 'undefined' && typeof AppState.addXP === 'function') {
-                AppState.addXP(xpEarned);
-            }
-            
-            return {
-                success: true,
-                submission,
-                xpEarned
-            };
-        } catch (error) {
-            console.error('Error submitting assignment:', error);
-            return { success: false, error: 'An error occurred while submitting the assignment' };
-        }
-    },
-    
-    /**
-     * Get assignment by ID
-     */
-    get: (assignmentId) => {
-        if (!assignmentId) return null;
-        const assignments = Assignment.getAssignments();
-        return assignments[assignmentId] || null;
-    },
-    
-    /**
-     * Get student's submission for an assignment
-     */
-    getStudentSubmission: (assignmentId) => {
-        try {
-            const user = typeof Auth !== 'undefined' && typeof Auth.getCurrentUser === 'function' 
-                ? Auth.getCurrentUser() : null;
-            if (!user || !assignmentId) return null;
-            
-            const submissions = Assignment.getSubmissions();
-            const studentSubmissions = Object.values(submissions)
-                .filter(s => s && s.assignmentId === assignmentId && s.studentId === user.id)
-                .sort((a, b) => {
-                    const dateA = a.submittedAt ? new Date(a.submittedAt).getTime() : 0;
-                    const dateB = b.submittedAt ? new Date(b.submittedAt).getTime() : 0;
-                    return dateB - dateA;
-                });
-            
-            return studentSubmissions[0] || null;
-        } catch (error) {
-            console.error('Error getting student submission:', error);
-            return null;
-        }
+            const best = {};
+            subs.filter(s => s && s.assignmentId === a.id).forEach(s => {
+                const b = best[s.studentId] || { uid: 'local_' + s.studentId, username: s.studentName || 'Student', attempts: 0, bestScore: 0, history: [] };
+                b.attempts++;
+                b.bestScore = Math.max(b.bestScore, s.score || 0);
+                b.lastScore = s.score || 0; b.correct = s.correct || 0; b.total = s.total || 0;
+                b.passed = b.passed || !!s.passed; b.timeSpent = s.timeSpent || 0; b.submittedAt = s.submittedAt;
+                b.history.push({ score: s.score || 0, at: s.submittedAt });
+                best[s.studentId] = b;
+            });
+            Object.values(best).forEach(b => L._write(`${base}/results/${b.uid}`, b));
+            moved++;
+        });
+        localStorage.setItem(Assignment.ASSIGNMENTS_KEY, '{}');
+        localStorage.setItem(Assignment.SUBMISSIONS_KEY, '{}');
+        return moved;
     }
 };
 
-// Initialize on load
 if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => Assignment.init());
-    } else {
-        Assignment.init();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => Assignment.init());
+    else Assignment.init();
 }

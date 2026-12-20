@@ -367,9 +367,11 @@ const HomeView = {
         }, 100);
         
         HomeView._counterAnimationTimeouts.push(animationTimeout);
+        try { HomeView.initClass(); } catch (e) { console.warn('Class section:', e); }
     },
 
     cleanup: () => {
+        if (HomeView._classOff) { HomeView._classOff(); HomeView._classOff = null; }
         // Clear onboarding timeout
         if (HomeView._onboardingTimeout) {
             clearTimeout(HomeView._onboardingTimeout);
@@ -402,154 +404,270 @@ const HomeView = {
         return { name: 'Beginner', icon: '🌱', color: '#6b7280' };
     },
     
-    // Classroom section for students
+    // ==================== MY CLASS (students) ====================
+
+    _classOff: null,
+
     renderClassroomSection: () => {
         try {
-            // Only show for students - check if Auth and isStudent method exist
-            if (typeof Auth === 'undefined' || typeof Auth.isStudent !== 'function' || !Auth.isStudent()) return '';
-            
-            const classrooms = typeof Classroom !== 'undefined' ? Classroom.getStudentClassrooms() : [];
-            const availableGames = typeof Classroom !== 'undefined' ? Classroom.getAvailableGames() : [];
-            
+            if (typeof Auth === 'undefined' || typeof Auth.isStudent !== 'function' || !Auth.isStudent() || typeof Classroom === 'undefined') return '';
+            const esc = (s) => Helpers.escapeHtml(String(s == null ? '' : s));
+            const st = Classroom.studentState();
+            const cls = st.cls;
+            const games = Classroom.getAvailableGames();
+            const req = st.myRequest;
+            const joinWaits = st.joinRequests || [];
+            const homework = cls && typeof Assignment !== 'undefined' ? Assignment.getStudentAssignments() : [];
+            const todo = homework.filter(a => !a.attempts).length;
             return `
-            <section class="classroom-section">
+            <section class="classroom-section cl-home" id="cl-home">
                 <div class="section-header-row">
-                    <h3>🏫 My Classrooms</h3>
+                    <h3><i class="fas fa-chalkboard-user"></i> My class</h3>
+                    ${cls ? `<span class="cl-muted">${todo ? `${todo} homework to do` : 'All homework done'}</span>` : ''}
                 </div>
-                
-                <!-- Prominent Join Buttons -->
+                ${cls ? `
+                <div class="cl-class">
+                    <div class="cl-class-top">
+                        <div>
+                            <h4>${esc(cls.name)}</h4>
+                            <small>Teacher: ${esc(cls.teacherName)} · Code ${esc(cls.code)}</small>
+                        </div>
+                        <div class="cl-class-btns">
+                            ${req ? '' : `<button class="btn btn-small btn-secondary" onclick="HomeView.showJoinClassroom()"><i class="fas fa-right-left"></i> Switch class</button>
+                            <button class="btn btn-small btn-secondary" onclick="HomeView.leaveClassroom()"><i class="fas fa-door-open"></i> Leave</button>`}
+                        </div>
+                    </div>
+                    ${req ? `
+                    <div class="cl-wait">
+                        <i class="fas fa-hourglass-half"></i>
+                        <span>${req.type === 'switch'
+                            ? `Waiting for ${esc(cls.teacherName)} to approve your move to <b>${esc(req.toName || 'the new class')}</b>.`
+                            : `Waiting for ${esc(cls.teacherName)} to approve you leaving this class.`}</span>
+                        <button class="btn btn-small btn-secondary" onclick="HomeView.cancelClassRequest('${esc(cls.code)}')">Cancel request</button>
+                    </div>` : ''}
+                    <div class="cl-class-grid">
+                        <div class="cl-block">
+                            <h5><i class="fas fa-list-check"></i> Homework</h5>
+                            ${AssignmentView.renderStudentList(homework)}
+                        </div>
+                        ${cls.settings.showLeaderboard ? `
+                        <div class="cl-block">
+                            <h5><i class="fas fa-ranking-star"></i> Class leaderboard</h5>
+                            <div id="cl-board">${HomeView.renderBoard(st.board || [])}</div>
+                        </div>` : ''}
+                    </div>
+                </div>` : `
                 <div class="join-buttons-row">
                     <button class="join-big-btn join-classroom-btn" onclick="HomeView.showJoinClassroom()">
-                        <span class="join-icon">🏫</span>
+                        <span class="join-icon"><i class="fas fa-chalkboard-user"></i></span>
                         <span class="join-text">
-                            <span class="join-title">Join Classroom</span>
-                            <span class="join-subtitle">Enter teacher's code</span>
+                            <span class="join-title">Join class</span>
+                            <span class="join-subtitle">Type your teacher's code</span>
                         </span>
                         <span class="join-arrow">→</span>
                     </button>
                     <button class="join-big-btn join-game-btn" onclick="HomeView.showJoinGame()">
-                        <span class="join-icon">🎮</span>
+                        <span class="join-icon"><i class="fas fa-gamepad"></i></span>
                         <span class="join-text">
-                            <span class="join-title">Join Game</span>
+                            <span class="join-title">Join game</span>
                             <span class="join-subtitle">Enter game code</span>
                         </span>
                         <span class="join-arrow">→</span>
                     </button>
                 </div>
-                
-                ${classrooms.length === 0 ? `
-                    <div class="no-classrooms-card">
-                        <span class="no-classroom-icon">🏫</span>
-                        <p>You haven't joined any classrooms yet.</p>
-                        <p class="hint">Ask your teacher for a classroom code!</p>
-                    </div>
-                ` : `
-                    <div class="classrooms-row">
-                        ${classrooms.map(c => `
-                            <div class="student-classroom-card">
-                                <div class="classroom-info">
-                                    <h4>${c.name}</h4>
-                                    <p>Teacher: ${c.teacherName}</p>
-                                    <span class="student-count">${c.students.length} students</span>
-                                </div>
-                                <button class="btn btn-tiny btn-secondary" onclick="HomeView.leaveClassroom('${c.code}')">
-                                    Leave
-                                </button>
-                            </div>
-                        `).join('')}
-                    </div>
-                `}
-                
-                ${availableGames.length > 0 ? `
+                ${joinWaits.map(r => `
+                    <div class="cl-wait">
+                        <i class="fas fa-hourglass-half"></i>
+                        <span>Waiting for ${esc(r.teacherName || 'the teacher')} to accept you into <b>${esc(r.className || r.code)}</b>.</span>
+                        <button class="btn btn-small btn-secondary" onclick="HomeView.cancelClassRequest('${esc(r.code)}')">Cancel request</button>
+                    </div>`).join('')}
+                ${joinWaits.length ? '' : `
+                <div class="no-classrooms-card">
+                    <p>You're not in a class yet.</p>
+                    <p class="hint">Ask your teacher for the class code. In a class you get homework, a class leaderboard, and your teacher can see what to help you with.</p>
+                </div>`}`}
+                ${cls ? `<button class="cl-link-btn" onclick="HomeView.showJoinGame()"><i class="fas fa-gamepad"></i> Join a live game</button>` : ''}
+                ${games.length ? `
                     <div class="live-games">
                         <h4>🎮 Live Games</h4>
                         <div class="live-games-list">
-                            ${availableGames.map(g => `
+                            ${games.map(g => `
                                 <div class="live-game-card">
                                     <span class="game-icon">${g.gameType === 'race' ? '🏎️' : '⚡'}</span>
                                     <div class="game-details">
                                         <span class="game-name">${g.gameType === 'race' ? 'Car Race' : 'Speed Run'}</span>
-                                        <span class="game-classroom">${Helpers.escapeHtml(g.classroomName)}</span>
-                                        <span class="game-status-badge status-${g.status}">${g.status}</span>
+                                        <span class="game-classroom">${esc(g.classroomName)}</span>
+                                        <span class="game-status-badge status-${esc(g.status)}">${esc(g.status)}</span>
                                     </div>
-                                    <button class="btn btn-small btn-primary" onclick="HomeView.joinGame('${Helpers.escapeHtml(g.id)}')">
-                                        ${g.status === 'waiting' ? 'Join' : 'Watch'}
-                                    </button>
-                                </div>
-                            `).join('')}
+                                    <button class="btn btn-small btn-primary" onclick="HomeView.joinGame('${esc(g.id)}')">${g.status === 'waiting' ? 'Join' : 'Watch'}</button>
+                                </div>`).join('')}
                         </div>
-                    </div>
-                ` : ''}
-            </section>
-        `;
+                    </div>` : ''}
+            </section>`;
         } catch (error) {
             console.error('Classroom section render error:', error);
             return '';
         }
     },
-    
-    showJoinClassroom: () => {
+
+    renderBoard: (list) => {
+        if (!list.length) return '<p class="cl-muted">Loading…</p>';
+        const me = typeof ClassStore !== 'undefined' ? ClassStore.uid() : '';
+        const esc = (s) => Helpers.escapeHtml(String(s == null ? '' : s));
+        const myIdx = list.findIndex(s => s.uid === me);
+        const top = list.slice(0, 5);
+        const row = (s, i) => `<li class="${s.uid === me ? 'me' : ''}"><span class="cl-rank">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><span class="cl-who">${esc(s.username)}${s.uid === me ? ' (you)' : ''}</span><span class="cl-xp">${(s.xp || 0).toLocaleString()} XP</span></li>`;
+        let gap = '';
+        if (myIdx >= 5) {
+            const ahead = list[myIdx - 1];
+            gap = `${row(list[myIdx], myIdx)}<li class="cl-gap">${ahead ? `${((ahead.xp || 0) - (list[myIdx].xp || 0) + 1).toLocaleString()} XP to pass ${esc(ahead.username)}` : ''}</li>`;
+        }
+        return `<ol class="cl-board">${top.map(row).join('')}${gap}</ol>`;
+    },
+
+    redrawClass: () => {
+        const el = document.getElementById('cl-home');
+        if (!el) return;
+        const html = HomeView.renderClassroomSection();
+        if (!html) return;
+        const t = document.createElement('div');
+        t.innerHTML = html.trim();
+        el.replaceWith(t.firstElementChild);
+    },
+
+    showNotices: () => {
+        if (typeof Classroom === 'undefined') return;
+        Classroom.takeNotices().forEach((n, i) => setTimeout(() => {
+            Toast.show(n.text, n.kind === 'approved' || n.kind === 'joined' ? 'success' : n.kind === 'denied' || n.kind === 'removed' || n.kind === 'closed' ? 'warning' : 'info', 7000);
+        }, i * 600));
+    },
+
+    /** Runs after the home page is on screen */
+    initClass: () => {
+        if (typeof Classroom === 'undefined' || typeof Auth === 'undefined') return;
+        if (HomeView._classOff) HomeView._classOff();
+        HomeView._classOff = typeof EventBus !== 'undefined' ? EventBus.on('classroom:changed', (e) => {
+            if (e && e.role === 'teacher') return;
+            HomeView.redrawClass();
+            HomeView.showNotices();
+            HomeView.loadBoard();
+        }) : null;
+        // An invite link was opened: offer to join
+        const pending = Classroom.takeInvite();
+        if (pending) {
+            if (Auth.isStudent()) setTimeout(() => HomeView.showJoinClassroom(pending), 400);
+            else if (Auth.isTeacher()) Toast.show(`That's a class invite (${pending}). Log in with a student account to join it.`, 'info', 7000);
+        }
+        if (!Auth.isStudent()) return;
+        HomeView.showNotices();
+        Classroom.refreshStudent().then(() => {
+            HomeView.loadBoard();
+            if (typeof Assignment !== 'undefined') Assignment.refreshStudent();
+        });
+        HomeView.loadBoard();
+    },
+
+    loadBoard: async () => {
+        const cls = Classroom.myClass();
+        if (!cls || !cls.settings.showLeaderboard || !document.getElementById('cl-board')) return;
+        const r = await Classroom.leaderboard();
+        const el = document.getElementById('cl-board');
+        if (el) el.innerHTML = r.success ? HomeView.renderBoard(r.students) : `<p class="cl-muted">${Helpers.escapeHtml(r.error)}</p>`;
+    },
+
+    showJoinClassroom: (prefill = '') => {
+        const inClass = !!Classroom.myClass();
         Modal.show({
-            title: '🏫 Join a Classroom',
+            title: inClass ? 'Switch to another class' : 'Join a class',
             content: `
-                <div class="join-classroom-form">
-                    <p>Enter the 6-character code from your teacher:</p>
+                <div class="join-classroom-form cl-join">
+                    <label for="classroom-code-input">${inClass ? "Type the code of the class you want to move to. Your teacher has to approve the move." : 'Type the 6-character code from your teacher:'}</label>
                     <div class="code-input-wrapper">
-                        <input type="text" id="classroom-code-input" 
-                               placeholder="e.g., ABC123" 
-                               maxlength="6"
-                               style="text-transform: uppercase; font-family: var(--font-mono); font-size: 1.5rem; text-align: center; letter-spacing: 0.3em;">
+                        <input type="text" id="classroom-code-input" placeholder="K7MP2Q" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                               value="${Helpers.escapeHtml(prefill)}" class="cl-code-input">
                     </div>
-                    <p class="join-note">💡 For testing: Create a classroom as a teacher first, then switch to student mode to join it.</p>
-                </div>
-            `,
+                    <div id="cl-join-msg" class="cl-join-msg" role="status" aria-live="polite"></div>
+                </div>`,
             footer: `
                 <button class="btn btn-secondary" id="join-cancel">Cancel</button>
-                <button class="btn btn-primary" id="join-submit">Join Classroom</button>
-            `
+                <button class="btn btn-primary" id="join-submit">${inClass ? 'Find class' : 'Join class'}</button>`
         });
-        
         setTimeout(() => {
-            document.getElementById('classroom-code-input')?.focus();
-            document.getElementById('join-cancel')?.addEventListener('click', Modal.close);
-            document.getElementById('join-submit')?.addEventListener('click', () => {
-                const code = document.getElementById('classroom-code-input').value.trim().toUpperCase();
-                if (code.length !== 6) {
-                    Toast.show('Please enter a 6-character code', 'error');
-                    return;
-                }
-                
-                if (typeof Classroom === 'undefined' || typeof Classroom.join !== 'function') {
-                    Toast.show('Classroom system unavailable', 'error');
-                    return;
-                }
-                const result = Classroom.join(code);
-                if (result.success) {
-                    Modal.close();
-                    Toast.show(`Joined ${result.classroom.name}!`, 'success');
-                    // Refresh the page
-                    Router.navigate('home');
-                } else {
-                    Toast.show(result.error, 'error');
-                }
+            const input = document.getElementById('classroom-code-input');
+            const msg = document.getElementById('cl-join-msg');
+            const btn = document.getElementById('join-submit');
+            const say = (html, kind = 'error') => { msg.className = `cl-join-msg ${kind}`; msg.innerHTML = html; };
+            input?.focus();
+            input?.addEventListener('input', () => {
+                const pos = input.selectionStart;
+                input.value = input.value.toUpperCase();
+                try { input.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+                say('', '');
             });
+            document.getElementById('join-cancel')?.addEventListener('click', Modal.close);
+            const go = async () => {
+                if (btn.disabled) return;
+                const code = Classroom.normalizeCode(input.value);
+                const problem = Classroom.codeProblem(code);
+                if (problem) { say(Helpers.escapeHtml(problem)); return; }
+                btn.disabled = true;
+                btn.classList.add('is-busy');
+                say('Looking for the class…', 'info');
+                const r = await Classroom.join(code);
+                btn.disabled = false;
+                btn.classList.remove('is-busy');
+                if (r.success && r.status === 'joined') {
+                    Modal.close();
+                    Toast.show(`You joined ${r.classroom.name}! 🎉`, 'success');
+                    try { if (typeof GameJuice !== 'undefined' && GameJuice.confetti) GameJuice.confetti(); } catch (e) { /* optional */ }
+                    HomeView.redrawClass();
+                    if (typeof Assignment !== 'undefined') Assignment.refreshStudent({ force: true });
+                    HomeView.loadBoard();
+                } else if (r.success && r.status === 'requested') {
+                    Modal.close();
+                    Toast.show(`Request sent. You'll join ${r.classroom.name} when ${r.classroom.teacherName} accepts.`, 'success', 6000);
+                    HomeView.redrawClass();
+                } else if (r.status === 'switch') {
+                    const from = r.from || {};
+                    say(`
+                        <p>You're in <b>${Helpers.escapeHtml(from.name || 'a class')}</b>. To move to <b>${Helpers.escapeHtml(r.classroom.name)}</b> (${Helpers.escapeHtml(r.classroom.teacherName)}), ${Helpers.escapeHtml(from.teacherName || 'your teacher')} has to approve it first.</p>
+                        <button class="btn btn-primary btn-small" id="cl-ask-switch">Ask to switch</button>`, 'info');
+                    document.getElementById('cl-ask-switch')?.addEventListener('click', async (e) => {
+                        e.currentTarget.disabled = true;
+                        const s = await Classroom.requestSwitch(r.classroom.code);
+                        if (s.success) {
+                            Modal.close();
+                            Toast.show(`Asked ${from.teacherName || 'your teacher'} to move you to ${r.classroom.name}.`, 'success', 6000);
+                            HomeView.redrawClass();
+                        } else {
+                            say(Helpers.escapeHtml(s.error));
+                        }
+                    });
+                } else {
+                    say(Helpers.escapeHtml(r.error || 'Something went wrong. Please try again.'));
+                }
+            };
+            btn?.addEventListener('click', go);
+            input?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+            if (prefill) go();
         }, 0);
     },
-    
-    leaveClassroom: (code) => {
-        const classroom = typeof Classroom !== 'undefined' ? Classroom.get(code) : null;
-        const classroomName = classroom?.name || 'this classroom';
-        if (confirm(`Leave "${classroomName}"? You can rejoin later with the code.`)) {
-            const result = Classroom.leave(code);
-            if (result.success) {
-                Toast.show('Left classroom', 'info');
-                Router.navigate('home');
-            } else {
-                Toast.show(result.error, 'error');
-            }
-        }
+
+    leaveClassroom: async () => {
+        const cls = Classroom.myClass();
+        if (!cls) return;
+        if (!confirm(`Ask ${cls.teacherName} to let you leave "${cls.name}"? You stay in the class until they approve.`)) return;
+        const r = await Classroom.requestLeave();
+        Toast.show(r.success ? `Request sent to ${cls.teacherName}.` : r.error, r.success ? 'success' : 'error');
+        HomeView.redrawClass();
     },
-    
+
+    cancelClassRequest: async (code) => {
+        const r = await Classroom.cancelRequest(code);
+        Toast.show(r.success ? 'Request cancelled' : r.error, r.success ? 'info' : 'error');
+        HomeView.redrawClass();
+    },
+
     joinGame: (gameId) => {
         if (typeof Classroom === 'undefined') {
             Toast.show('Classroom system unavailable', 'error');

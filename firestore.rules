@@ -1,0 +1,101 @@
+rules_version = '2';
+
+// Security rules for CS Master Pro online classrooms.
+// Paste all of this into Firebase console → Firestore Database → Rules, then press Publish.
+//
+// Who can do what:
+//  - Anyone signed in can look up one class by its code (to join it). Nobody can list every class.
+//  - Only the class teacher can change or delete a class, see its requests, remove students
+//    and approve or refuse requests.
+//  - Students can join directly only when the class allows it, ask to join, switch or leave,
+//    update their own progress, and see classmates only when the leaderboard is switched on.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function room(code) { return get(/databases/$(database)/documents/classrooms/$(code)).data; }
+    function setting(code, key, fallback) { return room(code).get('settings', {}).get(key, fallback); }
+    function teaches(code) { return signedIn() && room(code).teacherUid == me(); }
+    function inClass(code) {
+      return signedIn() && exists(/databases/$(database)/documents/classrooms/$(code)/members/$(me()));
+    }
+    function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function boardOpen(code) { return inClass(code) && setting(code, 'showLeaderboard', true) == true; }
+
+    // Each person's own note of which class they are in and which requests they sent
+    match /users/{uid} {
+      allow read, write: if signedIn() && uid == me();
+    }
+
+    match /classrooms/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.teacherUid == me();
+      allow create: if signedIn()
+        && code.matches('[A-HJ-NP-Z2-9]{6}')
+        && request.resource.data.code == code
+        && request.resource.data.teacherUid == me()
+        && text(request.resource.data.name, 1, 60)
+        && request.resource.data.settings is map;
+      allow update: if signedIn()
+        && resource.data.teacherUid == me()
+        && request.resource.data.teacherUid == me()
+        && request.resource.data.code == code
+        && text(request.resource.data.name, 1, 60);
+      allow delete: if signedIn() && resource.data.teacherUid == me();
+
+      match /members/{uid} {
+        allow get: if signedIn() && (uid == me() || teaches(code) || boardOpen(code));
+        allow list: if teaches(code) || boardOpen(code);
+        allow create: if signedIn()
+          && request.resource.data.uid == uid
+          && text(request.resource.data.username, 1, 30)
+          && (teaches(code)
+              || (uid == me()
+                  && setting(code, 'allowJoin', true) == true
+                  && setting(code, 'approveJoins', false) != true));
+        allow update: if signedIn()
+          && uid == me()
+          && resource.data.uid == uid
+          && request.resource.data.uid == uid
+          && text(request.resource.data.username, 1, 30);
+        allow delete: if teaches(code);
+      }
+
+      match /requests/{uid} {
+        allow get: if signedIn() && (uid == me() || teaches(code));
+        allow list: if teaches(code);
+        allow create: if signedIn()
+          && uid == me()
+          && request.resource.data.uid == uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.type in ['join', 'switch', 'leave']
+          && text(request.resource.data.username, 1, 30)
+          && ((request.resource.data.type == 'join' && setting(code, 'allowJoin', true) == true)
+              || (request.resource.data.type != 'join' && inClass(code)));
+        allow update: if teaches(code)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.type == resource.data.type
+          && request.resource.data.status in ['approved', 'denied'];
+        allow delete: if signedIn() && (uid == me() || teaches(code));
+      }
+
+      match /assignments/{aid} {
+        allow read: if teaches(code) || inClass(code);
+        allow create, update: if teaches(code) && text(request.resource.data.title, 1, 120);
+        allow delete: if teaches(code);
+
+        match /results/{uid} {
+          allow get: if signedIn() && (uid == me() || teaches(code));
+          allow list: if teaches(code);
+          allow create, update: if signedIn()
+            && uid == me()
+            && inClass(code)
+            && request.resource.data.uid == uid;
+          allow delete: if teaches(code);
+        }
+      }
+    }
+  }
+}
