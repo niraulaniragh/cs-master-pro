@@ -970,7 +970,7 @@ const TeacherView = {
             content: `
                 <div class="game-join-code-display">
                     <p class="join-instruction">Students: Join at</p>
-                    <div class="join-url">niraulaniragh.github.io/cs-master-pro</div>
+                    <div class="join-url">csmasterpro.lol</div>
                     
                     <div class="join-code-mega">
                         <span class="code-label-small">Game Code</span>

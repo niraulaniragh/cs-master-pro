@@ -53,4 +53,4 @@ git commit "${commit_args[@]}"
 git push origin main
 
 echo "✅ Deployed! Version $VERSION is now live."
-echo "🌐 Site: https://niraulaniragh.github.io/cs-master-pro/"
+echo "🌐 Site: https://csmasterpro.lol/"

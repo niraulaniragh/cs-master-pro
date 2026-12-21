@@ -77,7 +77,7 @@ const Classroom = {
     },
 
     inviteLink: (code) => {
-        let base = 'https://niraulaniragh.github.io/cs-master-pro/';
+        let base = 'https://csmasterpro.lol/';
         try {
             if (location && /^https?:$/.test(location.protocol)) base = location.origin + location.pathname.replace(/[^/]*$/, '');
         } catch (e) { /* use the live address */ }
