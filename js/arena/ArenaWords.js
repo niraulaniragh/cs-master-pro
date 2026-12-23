@@ -46,7 +46,8 @@ const ArenaWords = (() => {
         const danger = me.dead || G.over ? 0 : Math.max(me.hp < me.max * 0.33 ? 0.55 + 0.2 * Math.sin(t * 7) : 0, me.struck < 0.25 ? 0.7 * (1 - me.struck / 0.25) : 0);
         if (danger > 0) { const r = Math.hypot(W, H) / 2, g = c.createRadialGradient(W / 2, H / 2, r * 0.62, W / 2, H / 2, r); g.addColorStop(0, 'rgba(255,30,70,0)'); g.addColorStop(1, `rgba(255,30,70,${0.36 * danger})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
 
-        if (!(G.t === 0 && G.intro > 1.1)) for (const f of G.robots.concat(G.units)) {
+        // your own bar comes last, so nobody else's can cover it
+        if (!(G.t === 0 && G.intro > 1.1)) for (const f of [...G.units, ...G.robots.filter(q => q !== me), me]) {
             const k = clamp(f.hp / f.max, 0, 1);
             let was = trail.get(f) ?? k; was = Math.max(k, was - dt * 0.7); trail.set(f, was);
             if (f.dead || f.kind === 'boss' || !shown(f)) continue;
