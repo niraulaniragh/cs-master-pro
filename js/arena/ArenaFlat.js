@@ -111,7 +111,7 @@ const ArenaFlat = (() => {
 
     // ---------- a match ----------
     const level = (G) => { V.stage = null; V.bits = []; V.t = 0; V.shook = 0; V.at = { x: G.w / 2, y: G.h / 2 }; V.walk = new WeakMap(); ArenaWords.reset(); scale(); paintMap(G); };
-    const sees = (G, f) => !f.dead && (f.team === G.me.team || G.over || (G.me.dead && G.mode !== 'solo') || ArenaRules.canSpot(G.me, f));
+    const sees = (G, f) => !f.dead && (f.team === G.me.team || G.over || (G.me.dead && (G.mode !== 'solo' || G.eye)) || ArenaRules.canSpot(G.me, f));
     const add = (kind, x, y, r, color, life = 0.35, o = {}) => { if (V.bits.length < 240) V.bits.push({ kind, x, y, r, color, life, t: 0, ...o }); };
     const burst = (x, y, n, color, v = 4) => { for (let i = 0; i < n; i++) { const a = rand(0, TAU), q = rand(0.3, 1) * v; add('dot', x, y, rand(0.06, 0.15), color, rand(0.25, 0.5), { vx: Math.cos(a) * q, vy: Math.sin(a) * q }); } };
     const tint = (f) => (f && f.def ? f.def.color : f && f.kind === 'boss' ? '#7dff6a' : '#ffe066');
@@ -128,7 +128,7 @@ const ArenaFlat = (() => {
         V.t += dt; if (V.seen !== G.changed || !V.base) paintMap(G);
         news.forEach(e => ON[e.k] && ON[e.k](e));
         const { c, S, W, H } = V, me = G.me, hw = W / S / 2, hh = H / S / 2, k = V.t < 0.1 ? 1 : Math.min(1, dt * 8), look = LOOKS.indexOf(G.theme);
-        const x = G.w > hw * 2 ? clamp(me.x, hw - 1.6, G.w - hw + 1.6) : G.w / 2, y = G.h > hh * 2 ? clamp(me.y, hh - 2, G.h - hh + 2) : G.h / 2;
+        const eye = G.eye || me, x = G.w > hw * 2 ? clamp(eye.x, hw - 1.6, G.w - hw + 1.6) : G.w / 2, y = G.h > hh * 2 ? clamp(eye.y, hh - 2, G.h - hh + 2) : G.h / 2;
         V.at.x += (x - V.at.x) * k; V.at.y += (y - V.at.y) * k; V.shook = Math.max(0, V.shook - dt);
         const j = V.shakes && !V.calm ? V.shook * 0.35 : 0;
         c.setTransform(V.dpr, 0, 0, V.dpr, 0, 0); c.fillStyle = THEMES[G.theme].out; c.fillRect(0, 0, W, H);

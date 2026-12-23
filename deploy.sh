@@ -29,16 +29,21 @@ echo "📦 Deploying with version: $VERSION"
 
 # Update ?v=<digits> cache-busting versions. "[?]" is a literal "?" and at least
 # one digit is required, so nothing else in the page can be rewritten.
-sed -i '' "s/[?]v=[0-9][0-9]*/?v=$VERSION/g" index.html
-
-# Update the APP_VERSION variable
-sed -i '' "s/APP_VERSION = '[0-9]*'/APP_VERSION = '$VERSION'/g" index.html
+# arena/ is Byte Arena's own page; its sw.js keeps a copy of the game for playing offline.
+# (sed -i works differently on Mac and Linux; with a suffix it works on both)
+for page in index.html arena/index.html; do
+    sed -i.old -e "s/[?]v=[0-9][0-9]*/?v=$VERSION/g" -e "s/APP_VERSION = '[0-9]*'/APP_VERSION = '$VERSION'/g" "$page"
+done
+sed -i.old "s/^const VERSION = '[0-9]*'/const VERSION = '$VERSION'/" arena/sw.js
+rm -f index.html.old arena/index.html.old arena/sw.js.old
 
 # 3. Make sure the page header survived before committing
-if grep -q 'http-equiv=[0-9]' index.html; then
-    echo "❌ index.html meta tags look damaged - aborting before commit."
-    exit 1
-fi
+for page in index.html arena/index.html; do
+    if grep -q 'http-equiv=[0-9]' "$page" || ! grep -q "APP_VERSION = '$VERSION'" "$page"; then
+        echo "❌ $page looks damaged - aborting before commit."
+        exit 1
+    fi
+done
 
 # Stage and commit. An optional argument is added as the commit description:
 #   ./deploy.sh "What changed in this deploy"

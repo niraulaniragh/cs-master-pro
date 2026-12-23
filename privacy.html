@@ -78,6 +78,7 @@
             <li><strong>Account information:</strong> your email address, a username you choose, whether you are a student or a teacher, and your password. We never see your password: Google's log-in service checks and stores it for us. We don't ask for your real name, so please choose a nickname as your username.</li>
             <li><strong>Learning progress:</strong> XP, levels, streaks, answers to practice questions, notes read, videos watched, bookmarks, game scores and your settings.</li>
             <li><strong>Class information:</strong> if you use classes, the classes you create or join, requests to join, switch or leave, homework results and live game scores.</li>
+            <li><strong>Games with friends:</strong> if you play a game with friends, you don't need an account. We save a temporary guest ID for your device, a nickname (a robot name such as "Pixel 42", or your username if you are logged in) and your moves in the game. There is no chat.</li>
         </ul>
         <p>We don't use analytics or advertising, and we don't collect your location or payment details.</p>
 
@@ -104,7 +105,9 @@
             <li>If you join a class, your teacher sees your username, progress and homework results. You can switch this off in Settings → Privacy → Share Progress.</li>
             <li>If the teacher switches on the class leaderboard, your classmates see your username, level, XP and streak.</li>
             <li>In a live class game, the other players see your username and score.</li>
+            <li>In a game with friends, everybody who has the code sees your nickname or username and how you play. Give the code only to people you know.</li>
         </ul>
+        <p><strong>Games with friends.</strong> Guest IDs are handled by Firebase Authentication, like log-ins, and are deleted automatically after 30 days. Nicknames and moves go through a Google database in Belgium. They are deleted when the lobby closes. If the connection breaks before that, they are deleted the next time the game opens on the device that made the lobby.</p>
         <p>We never sell your information or give it to advertisers.</p>
 
         <h2>5. Cookies and Similar Technologies</h2>
@@ -113,13 +116,14 @@
             <li>Remember your login session</li>
             <li>Store your preferences (sound settings, theme)</li>
             <li>Keep a copy of your learning progress in your browser</li>
+            <li>Remember your guest ID and nickname for games with friends</li>
         </ul>
         <p>We do not use tracking cookies or third-party analytics that collect personal information.</p>
 
         <h2>6. Third-Party Services</h2>
         <p>The site uses these services. Your browser connects to them, so they receive your IP address:</p>
         <ul>
-            <li><strong>Google Firebase:</strong> online accounts, saved progress and classes (<a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy information</a>)</li>
+            <li><strong>Google Firebase:</strong> online accounts, saved progress, classes and games with friends (<a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase privacy information</a>)</li>
             <li><strong>Google Fonts:</strong> the site's typefaces</li>
             <li><strong>Font Awesome, cdnjs and jsDelivr:</strong> icons and code libraries</li>
             <li><strong>GitHub Pages:</strong> hosting for the website itself</li>

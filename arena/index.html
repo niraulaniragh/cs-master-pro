@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Byte Arena on its own page: for friends who open a lobby link, and to install it as an app.
+         It works without internet once it has been opened (see sw.js). Nothing on the site links here. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://fonts.googleapis.com https://fonts.gstatic.com wss://*.firebasedatabase.app; worker-src 'self' blob:; manifest-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Byte Arena</title>
+    <meta name="description" content="Small robots, big fights. Play against the computer, or with friends.">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#3a2f94">
+    <meta property="og:title" content="Byte Arena">
+    <meta property="og:description" content="Small robots, big fights. Come and play!">
+    <meta property="og:image" content="https://csmasterpro.lol/arena/icon-512.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Byte Arena">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #3a2f94; overscroll-behavior: none; touch-action: none; }
+        noscript { display: block; padding: 40px 24px; color: #fff; font: 18px/1.5 system-ui, sans-serif; text-align: center; }
+    </style>
+</head>
+<body>
+    <noscript>Byte Arena needs JavaScript. Please switch it on in your browser.</noscript>
+    <script>
+        window.APP_VERSION = '20261223151949';
+        window.ARENA_PAGE = true;
+        // Somebody who is logged in on the website keeps their volts and robots here
+        const Auth = { getCurrentUser() { try { const s = JSON.parse(localStorage.getItem('csmaster_session')); return s && s.username ? { username: s.username } : null; } catch (e) { return null; } } };
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ARENA_INSTALL = e; });
+        if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* it still works online */ }));
+    </script>
+    <script src="../js/core/cloud-config.js?v=20261223151949"></script>
+    <script src="../js/games/ByteArena.js?v=20261223151949"></script>
+    <script>
+        // A friend's link looks like arena/?join=K7MP2
+        const join = new URLSearchParams(location.search).get('join') || '';
+        if (join) history.replaceState(null, '', location.pathname);
+        ByteArena.open({ join });
+    </script>
+</body>
+</html>

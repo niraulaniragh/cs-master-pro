@@ -18,7 +18,10 @@
  *                 pictures of the 3D robots: the three flat-*.webp files
  *   ArenaWords    health bars, names and numbers on top of the picture
  *   ArenaSound    sounds and music
- *   ArenaGame     the window: menus, keys, touch and results
+ *   ArenaPad      joysticks on the screen, and game controllers
+ *   ArenaShare    one match on several devices
+ *   ArenaOnline   lobbies, to play with friends
+ *   ArenaGame     the window: menus, keys, the lobby and results
  *   three.min     the three.js 3D library (MIT licence)
  *
  * All robots, names, maps, drawings, sounds and tunes are original.
@@ -28,7 +31,7 @@ const ByteArena = (() => {
 
     // ---------- loading the game ----------
     const HERE = ((document.currentScript || {}).src || '').replace(/[^/]*\/[^/]*$/, '') + 'arena/';
-    const COMMON = ['ArenaData', 'ArenaRules', 'ArenaFloor', 'ArenaWords', 'ArenaSound'], FULL = ['three.min', 'ArenaModels', 'ArenaWorld', 'ArenaEffects', 'ArenaView'], SIMPLE = ['ArenaFlat'];
+    const COMMON = ['ArenaData', 'ArenaRules', 'ArenaFloor', 'ArenaWords', 'ArenaSound', 'ArenaPad', 'ArenaShare', 'ArenaOnline'], FULL = ['three.min', 'ArenaModels', 'ArenaWorld', 'ArenaEffects', 'ArenaView'], SIMPLE = ['ArenaFlat'];
     const loaded = new Set();
     let box = null;             // the loading screen, while it is showing
 
@@ -70,7 +73,8 @@ const ByteArena = (() => {
     const keys = (e) => { if (!box) return; if (e.key === 'Escape') { e.preventDefault(); done(); } else if (e.key === 'Tab') { e.preventDefault(); const all = [...box.querySelectorAll('button')]; all[(all.indexOf(document.activeElement) + 1) % all.length].focus(); } e.stopPropagation(); };
     const done = () => { if (!box) return; const back = box.back; window.removeEventListener('keydown', keys, true); box.remove(); box = null; if (back && back.isConnected && back.focus) back.focus(); };
 
-    const open = async () => {
+    // join: the code of a friend's lobby to go to
+    const open = async (o = {}) => {
         if (box || isOpen()) return;
         wait();
         const mine = box, tell = (k) => { if (box) box.querySelector('i').style.setProperty('--v', `${Math.round(8 + k * 92)}%`); };
@@ -82,8 +86,8 @@ const ByteArena = (() => {
             if (!full) await ArenaFlat.ready();
             if (box !== mine) return;                           // they pressed Cancel
             const back = box.back; done();
-            if (full) { try { ArenaGame.open(ArenaView, back); return; } catch (e) { console.warn('Byte Arena: 3D did not start, using the simple view', e); full = false; await get(SIMPLE, () => {}); await ArenaFlat.ready(); } }
-            ArenaGame.open(ArenaFlat, back);
+            if (full) { try { ArenaGame.open(ArenaView, back, o); return; } catch (e) { console.warn('Byte Arena: 3D did not start, using the simple view', e); full = false; await get(SIMPLE, () => {}); await ArenaFlat.ready(); } }
+            ArenaGame.open(ArenaFlat, back, o);
         } catch (e) {
             console.warn('Byte Arena:', e);
             if (box !== mine) return;

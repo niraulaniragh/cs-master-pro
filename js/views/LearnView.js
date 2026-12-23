@@ -251,6 +251,9 @@ const LearnView = {
                     try { VideoLessons.onSection(container, LearnView.currentTopic, subtopic); } catch (e) { console.warn('VideoLessons:', e); }
                 }
 
+                // An advert at the very end, once they are switched on (ADVERTS.md)
+                if (typeof UnderNotes !== 'undefined') UnderNotes.show(container);
+
                 // Scroll to top of notes
                 container.scrollTop = 0;
             } else {

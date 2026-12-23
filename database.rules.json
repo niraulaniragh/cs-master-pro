@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "arena": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/)",
+        ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{5}$/) && (data.child('info/host').val() === auth.uid || !data.exists() || (data.child('gone').isNumber() && data.child('gone').val() < now - (data.child('info/stage').val() === 'play' ? 20000 : 600000))) && (!newData.exists() || newData.child('info/host').val() === auth.uid)",
+        "info": {
+          ".validate": "newData.hasChildren(['host', 'mode', 'level', 'stage', 'round', 'at'])",
+          "host": { ".validate": "newData.isString() && newData.val().length < 129" },
+          "mode": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,8}$/)" },
+          "level": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,8}$/)" },
+          "stage": { ".validate": "newData.val() === 'lobby' || newData.val() === 'play'" },
+          "round": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000" },
+          "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "v": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        },
+        "who": {
+          "$id": {
+            ".write": "auth != null && auth.uid === $id && (!newData.exists() || (data.parent().parent().child('info').exists() && !data.parent().parent().child('ban').child($id).exists()))",
+            ".validate": "newData.hasChildren(['n', 'b', 'at'])",
+            "n": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_ ]{2,20}$/)" },
+            "b": { ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,10}$/)" },
+            "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10" },
+            "t": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+            "r": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000" },
+            "at": { ".validate": "newData.isNumber() && newData.val() <= now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "deal": { ".validate": "newData.isString() && newData.val().length < 3000" },
+        "s": {
+          "$slot": { ".validate": "$slot.matches(/^[a-j]$/) && newData.isString() && newData.val().length < 12000" }
+        },
+        "i": {
+          "$id": {
+            ".write": "auth != null && auth.uid === $id && (!newData.exists() || data.parent().parent().child('who').child($id).exists())",
+            ".validate": "newData.isString() && newData.val().length < 200"
+          }
+        },
+        "ban": {
+          "$id": { ".validate": "newData.val() === true" }
+        },
+        "gone": { ".validate": "newData.isNumber() && newData.val() <= now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

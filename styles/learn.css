@@ -236,7 +236,13 @@ html.light-mode .notes-content .nl-tip span { color: #b45309; }
 }
 
 /* ---------- printing: keep the explanations, drop the interactive parts ---------- */
+/* The advert under the notes, once adverts are switched on (ADVERTS.md) */
+.under-notes { margin: 72px 0 0; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; }
+.under-notes small { display: block; margin-bottom: 10px; color: var(--text-muted); font-size: 0.8125rem; }
+.under-notes:has(ins[data-ad-status="unfilled"]) { display: none; }
+
 @media print {
+    .under-notes { display: none !important; }
     .notes-content .nl-check,
     .notes-content .nl-answer-label,
     .notes-content .nl-answer,

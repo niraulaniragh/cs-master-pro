@@ -8,6 +8,8 @@ see the same classes. It was set up on 23 December 2026.
 - Plan: Spark (free, no card). Never needs "Upgrade".
 - Log-in: Authentication → Email/Password. Google stores the passwords.
 - Database: Firestore, Standard edition, location `eur3` (Europe).
+- Playing with friends: Realtime Database in Belgium, and Authentication → Anonymous
+  (a guest ID for each device, deleted by itself after 30 days).
 
 ## Files
 
@@ -19,11 +21,15 @@ see the same classes. It was set up on 23 December 2026.
 | `js/core/Auth.js` | Sign up, log in, change password, delete account. |
 | `js/core/ClassStore.js`, `Classroom.js`, `Assignment.js` | Classes and homework. |
 | `js/core/LiveGame.js` | Live games a teacher hosts for a class. |
-| `firestore.rules` | Who may read and change what. |
+| `js/arena/ArenaOnline.js` | Lobbies, to play with friends. |
+| `firestore.rules` | Who may read and change accounts and classes. |
+| `database.rules.json` | Who may read and change lobbies. |
 
-**If `firestore.rules` changes**, open Firestore Database → Rules in the
-console, replace everything there with the file, and press Publish. Deploying
-the website does not update the rules.
+**If a rules file changes**, publish it by hand: deploying the website does not
+update the rules. Replace everything in the console with the file and press Publish.
+
+- `firestore.rules` → Firestore Database → Rules
+- `database.rules.json` → Realtime Database → Rules
 
 ## Good to know
 
@@ -38,3 +44,14 @@ the website does not update the rules.
 - To delete someone's account for them: Authentication → Users → ⋮ → Delete
   account, then Firestore → `accounts` → the document with the same User UID.
 - The demo accounts are never saved online.
+
+## Playing with friends
+
+- Free limits: 100 devices connected at the same time and 10 GB of data a month.
+  A match uses about 2 to 10 MB for each friend. If the 10 GB run out, playing with
+  friends stops until the next month. Accounts and classes go on as normal, and so
+  does playing against the computer. Usage: Realtime Database → Usage.
+- A lobby is deleted when it closes. One that lost its connection is deleted the next
+  time the game opens on the device that made it. To clear out old ones by hand:
+  Realtime Database → Data → point at `arena` → the bin. Do it when nobody is playing.
+- Guests can't use classes or accounts: both rules files check that.

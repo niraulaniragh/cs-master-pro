@@ -9,5 +9,7 @@
  */
 const CLOUD_CONFIG = {
     apiKey: 'AIzaSyBOswQhfCVGkNy8tZtM-X9txyOs4gU0YlI',
-    projectId: 'cs-master-pro'
+    projectId: 'cs-master-pro',
+    // Lobbies, to play with friends (js/arena/ArenaOnline.js). The rules are in database.rules.json
+    databaseURL: 'https://cs-master-pro-default-rtdb.europe-west1.firebasedatabase.app'
 };

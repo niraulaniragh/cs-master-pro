@@ -168,11 +168,11 @@ const ArenaView = (() => {
         camera(G, 0);
         V.gl.compile(scene, V.cam);
     };
-    const seen = (G, f) => f.dead ? false : f.team === G.me.team || G.over || G.me.dead && G.mode !== 'solo' ? true : ArenaRules.canSpot(G.me, f);
+    const seen = (G, f) => f.dead ? false : f.team === G.me.team || G.over || G.me.dead && (G.mode !== 'solo' || G.eye) ? true : ArenaRules.canSpot(G.me, f);
     // How far away the camera sits, so the same amount of map fits on any screen
     const reach = () => { const a = V.W / V.H, wide = a > 2 ? 21.5 : a > 1.2 ? 20 : a > 0.8 ? 15.5 : 11.6; return { wide, d: wide / a / (2 * Math.tan(FOV * Math.PI / 360)), rows: wide / a / Math.sin(TILT) }; };
     const camera = (G, dt) => {
-        const me = G.me, r = reach(), A = V.at, hw = r.wide / 2, hr = r.rows / 2, edge = 2.4;
+        const me = G.eye || G.me, r = reach(), A = V.at, hw = r.wide / 2, hr = r.rows / 2, edge = 2.4;
         let x = me.x + Math.cos(me.face) * 0.5 + (me.mx || 0) * 0.5, y = me.y + Math.sin(me.face) * 0.5 + (me.my || 0) * 0.4;
         x = G.w + edge * 2 > r.wide ? clamp(x, hw - edge, G.w - hw + edge) : G.w / 2; y = G.h + edge * 2 > r.rows ? clamp(y, hr - edge - 1, G.h - hr + edge) : G.h / 2;
         const k = Math.min(1, dt * (me.dead ? 2.5 : 7)); A.x += (x - A.x) * k; A.y += (y - A.y) * k;

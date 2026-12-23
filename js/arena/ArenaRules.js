@@ -8,6 +8,10 @@
  * Whatever happens is added to G.news ({ k: 'shot', … }), and the view and the
  * sounds read it from there. Distances are in map tiles, times in seconds and
  * angles in radians, with y pointing down the map (towards the player's side).
+ *
+ * Every robot that a person plays has a pad: { x, y, fire, tap, aim, drive, blink }.
+ * G.me is yours, and G.input is its pad. When friends play together, the rules run
+ * on one device only and the others show a copy of the match (see ArenaShare.js).
  */
 const ArenaRules = (() => {
     'use strict';
@@ -33,7 +37,30 @@ const ArenaRules = (() => {
 
     let G = null;           // the match being played
 
-    const tell = (k, o) => { if (G.news.length < 400) G.news.push({ k, ...o }); };
+    // The numbers, words and big messages that come with something that happened. They
+    // depend on who is looking, so every player's own device makes them
+    const person = (q) => ({ name: q.name, id: q.id, team: q.team, kind: q.kind });
+    const WORDS = {
+        hit: (e) => { if (e.q === G.me || e.by === G.me) float(String(e.dmg), e.q, e.q === G.me ? 'hurt' : e.big ? 'big' : 'hit'); },
+        blocked: (e) => { if (e.by === G.me) float('Blocked', e.q, 'note'); },
+        heal: (e) => float(`+${e.n}`, e.q, 'heal'),
+        ko: (e) => {
+            if (e.by === G.me) float('Knockout!', e.q, 'ko');
+            G.feed.unshift({ by: e.by ? person(e.by) : null, to: person(e.q), t: 0 }); G.feed.length = Math.min(G.feed.length, 4);
+        },
+        gone: (e) => { if (e.q.kind === 'bug' && e.by && e.by === G.me) float('Squashed!', e.q, 'note'); },
+        gotBit: (e) => { if (e.by === G.me) float(`${e.n} bit${e.n === 1 ? '' : 's'}`, e.by, 'gold'); },
+        gotChip: (e) => { if (e.by === G.me) float('Stronger!', e.by, 'gold'); },
+        crash: (e) => float('Shell open!', e.q, 'gold'),
+        goal: (e) => banner('Goal!', e.by ? (e.by.team === e.team ? `${e.by.name} scored` : 'Own goal') : '', e.team === G.me.team ? 'good' : 'bad'),
+        out: (e) => { if (e.q === G.me && !G.over) banner(`${nth(e.place)} place`, 'Watch the others finish', 'bad'); },
+        finish: (e) => {
+            if (G.mode !== 'solo') banner(G.mode === 'bugs' ? (e.place === 1 ? 'Bug squashed!' : 'The bug wins') : e.place === 1 ? 'Victory!' : e.place === 2 ? 'Defeat' : 'Draw', '', e.place === 1 ? 'good' : e.place === 2 ? 'bad' : '');
+            else if (e.place === 1) banner('Last one standing!', '', 'good'); else if (!G.online) banner('Knocked out', '', 'bad'); else banner(`${nth(e.place)} place`, '', 'bad');
+        }
+    };
+    const nth = (n) => ['', '1st', '2nd', '3rd'][n] || `${n}th`;
+    const tell = (k, o) => { const e = { k, ...o }; if (G.news.length < 400) G.news.push(e); if (WORDS[k]) WORDS[k](e); return e; };
     const float = (text, q, kind = 'hit') => {
         const n = Number(text), old = n ? G.floats.find(o => o.q === q && o.n && (o.kind === 'heal') === (kind === 'heal') && o.t < 0.4) : null;
         if (old) { old.n += n; old.text = (kind === 'heal' ? '+' : '') + old.n; old.t = 0; old.x = q.x; old.y = q.y; if (kind === 'big') old.kind = kind; return; }     // quick hits add up into one number
@@ -94,11 +121,12 @@ const ArenaRules = (() => {
             mode, level: LEVELS[o.level] || LEVELS.normal, map: index, mapName: m.name, theme: m.theme, w: m.w, h: m.h, tiles: m.tiles, skin: m.skin, changed: 0,
             t: 0, intro: 3.4, over: false, endIn: 0, result: null, score: [0, 0], news: [], floats: [], feed: [], banner: null,
             robots: [], units: [], shots: [], bombs: [], chips: [], bits: [], stations: [], marks: [], crates: new Map(), pops: new Map(), ball: null, boss: null,
-            zone: 0, event: null, nextEvent: EVENT_GAP, lastEvent: '', nextBit: 1, hold: null, restart: 0, me: null, auto: false,
-            input: { x: 0, y: 0, fire: false, tap: 0, aim: null, drive: false, blink: false }
+            zone: 0, event: null, nextEvent: EVENT_GAP, lastEvent: '', nextBit: 1, hold: null, restart: 0, me: null, eye: null, auto: false, online: !!o.seats,
+            input: newPad()
         };
         const names = shuffled(NAMES), others = shuffled(IDS.filter(i => i !== o.bot));
-        if (mode === 'solo') {
+        if (o.seats) G.robots = o.seats.map((s, i) => { const f = makeRobot(s.bot, mode === 'solo' ? i : s.team, s.name, s.spot, s.paint); f.key = s.key || ''; return f; });
+        else if (mode === 'solo') {
             const spots = shuffled(m.spots);
             G.robots = spots.map((s, i) => makeRobot(i ? others[i - 1] : o.bot, i, i ? names[i] : 'You', s, i ? 0 : o.paint));
         } else {
@@ -110,8 +138,23 @@ const ArenaRules = (() => {
         for (let y = 0; y < G.h; y++) for (let x = 0; x < G.w; x++) if (G.tiles[y][x] === CRATE) G.crates.set(y * G.w + x, { hp: 60, flash: 0 });
         if (mode === 'ball') resetBall();
         if (mode === 'bugs') { G.bugLevel = o.bugLevel || 1; G.boss = makeBoss(G.bugLevel); G.units.push(G.boss); }
-        G.me = G.robots[0];
+        G.me = G.robots[0]; G.me.pad = G.input;
         return G;
+    };
+    const newPad = () => ({ x: 0, y: 0, fire: false, tap: 0, aim: null, drive: false, blink: false });
+    // For a match with friends: who plays which robot, and where each one starts. Computer
+    // players fill the empty places. people: [{ key, name, bot, paint, team }], this device first
+    const deal = (mode, index, people) => {
+        const m = buildMap(mode, index), names = shuffled(NAMES), free = shuffled(IDS), taken = (team, id) => people.some(p => (mode === 'solo' || p.team === team) && p.bot === id);
+        const computer = (team) => { const i = free.findIndex(id => !taken(team, id)), id = free.splice(Math.max(0, i), 1)[0] || pick(IDS); return { key: '', name: names.pop(), bot: id, paint: 0, team }; };
+        const seat = (p, team, spot) => ({ key: p.key, name: p.name, bot: p.bot, paint: p.paint || 0, team, spot });
+        if (mode === 'solo') { const spots = shuffled(m.spots); return spots.map((s, i) => seat(people[i] || computer(i), i, s)); }
+        const size = 3, out = [];
+        for (const team of mode === 'bugs' ? [0] : [0, 1]) {
+            const mine = people.filter(p => mode === 'bugs' || p.team === team).slice(0, size);
+            for (let i = 0; i < size; i++) out.push(seat(mine[i] || computer(team), team, m.spots[team * 3 + i]));
+        }
+        return out;
     };
 
     const resetBall = () => { G.ball = { x: G.w / 2, y: G.h / 2, vx: 0, vy: 0, z: 0, vz: 0, carrier: null, by: null, lock: 0, roll: 0 }; };
@@ -126,23 +169,22 @@ const ArenaRules = (() => {
         n = Math.min(n, f.max - f.hp);
         f.hp += n;
         if (by) { by.healed += n; by.drive = Math.min(1, by.drive + n / 180); }
-        if (n >= 4) { float(`+${Math.round(n)}`, f, 'heal'); tell('heal', { x: f.x, y: f.y, q: f }); }
+        if (n >= 4) tell('heal', { x: f.x, y: f.y, q: f, n: Math.round(n) });
         return n;
     };
     const hurt = (q, dmg, by) => {
         if (q.dead || G.over) return;
-        if (q.shield > 0) { tell('blocked', { x: q.x, y: q.y, q }); if (by === G.me) float('Blocked', q, 'note'); return; }
+        if (q.shield > 0) { tell('blocked', { x: q.x, y: q.y, q, by }); return; }
         if (by) {
             dmg *= by.power || 1;
-            if (by.team !== G.me.team) dmg *= G.level.dmg;
+            if (!by.pad && G.robots.some(f => f.pad && f.team !== by.team)) dmg *= G.level.dmg;      // computer players hit people less hard
             if (q.open > 0) dmg *= 2;                                      // the giant bug's weak moment
             by.dealt += Math.min(dmg, q.hp);
             if (by.kind === 'robot') by.drive = Math.min(1, by.drive + dmg / (q.kind === 'boss' ? 200 : 130));
         }
         dmg = Math.max(1, Math.round(dmg));
         q.hp -= dmg; q.calm = 0; q.flash = 0.12; q.struck = 0;
-        if (q === G.me || by === G.me) float(String(dmg), q, q === G.me ? 'hurt' : q.open > 0 ? 'big' : 'hit');
-        tell('hit', { x: q.x, y: q.y, q, by, dmg });
+        tell('hit', { x: q.x, y: q.y, q, by, dmg, big: q.open > 0 });
         if (q.hp <= 0) { q.hp = 0; q.dead = true; if (q.kind === 'robot') knockOut(q, by); else lostUnit(q, by); }
     };
     const slow = (q, t) => { if (!(q.shield > 0)) q.slow = Math.max(q.slow || 0, t); };
@@ -150,22 +192,23 @@ const ArenaRules = (() => {
     const push = (q, a, v) => { if (q.kind === 'boss' || q.kind === 'sentry' || q.shield > 0) return; q.kx = Math.cos(a) * v; q.ky = Math.sin(a) * v; };
 
     const lostUnit = (q, by) => {
-        tell('gone', { x: q.x, y: q.y, q });
-        if (q.kind === 'bug' && by && by.kind === 'robot') { by.squashed++; if (by === G.me) float('Squashed!', q, 'note'); }
+        tell('gone', { x: q.x, y: q.y, q, by });
+        if (q.kind === 'bug' && by && by.kind === 'robot') by.squashed++;
         if (q.kind === 'boss') { G.units.forEach(u => { if (u !== q && !u.dead) { u.dead = true; tell('gone', { x: u.x, y: u.y, q: u }); } }); finish(1); }
     };
     const knockOut = (f, by) => {
         f.queue = []; f.dash = null; f.outs++; f.stun = f.slow = 0;
-        if (by) { by.kos = (by.kos || 0) + 1; if (by === G.me) float('Knockout!', f, 'ko'); }
+        if (by) by.kos = (by.kos || 0) + 1;
         tell('ko', { x: f.x, y: f.y, q: f, by });
-        G.feed.unshift({ by: by ? { name: by.name, id: by.id, team: by.team, kind: by.kind } : null, to: { name: f.name, id: f.id, team: f.team }, t: 0 });
-        G.feed.length = Math.min(G.feed.length, 4);
         for (; f.bits > 0; f.bits--) G.bits.push({ x: f.x, y: f.y, vx: rand(-3.5, 3.5), vy: rand(-3.5, 3.5), t: 0, one: Math.random() < 0.5 });
         if (carries(f)) dropBall(f, 0, 0);
         if (G.mode === 'solo') {
             for (let i = 0; i < 1 + Math.floor(f.chips / 2); i++) dropChip(f.x + rand(-0.5, 0.5), f.y + rand(-0.5, 0.5));
             const left = G.robots.filter(q => !q.dead);
-            if (f === G.me) finish(left.length + 1); else if (left.length === 1 && left[0] === G.me) finish(1);
+            f.place = left.length + 1;
+            // On your own it ends when you're out. With friends it goes on until one is left, or only computer players are
+            if (G.online) { tell('out', { q: f, place: f.place }); if (left.length < 2 || !left.some(q => q.pad)) { if (left.length === 1) left[0].place = 1; finish(G.me.place || 1); } }
+            else if (f === G.me) finish(left.length + 1); else if (left.length === 1 && left[0] === G.me) finish(1);
             return;
         }
         f.back = G.mode === 'team' ? 3 : G.mode === 'bugs' ? 7 : 4;
@@ -180,8 +223,6 @@ const ArenaRules = (() => {
         if (G.over) return;
         G.over = true; G.endIn = 2.4; G.result = place;
         G.volts = G.mode === 'solo' ? SOLO_VOLTS[place] || 0 : place === 1 ? 8 : place === 2 ? (G.mode === 'bugs' ? -1 : -3) : 0;
-        if (G.mode !== 'solo') banner(G.mode === 'bugs' ? (place === 1 ? 'Bug squashed!' : 'The bug wins') : place === 1 ? 'Victory!' : place === 2 ? 'Defeat' : 'Draw', '', place === 1 ? 'good' : place === 2 ? 'bad' : '');
-        else if (place === 1) banner('Last one standing!', '', 'good'); else banner('Knocked out', '', 'bad');
         tell('finish', { place });
     };
 
@@ -346,8 +387,7 @@ const ArenaRules = (() => {
         const who = G.ball.by;
         G.score[team]++;
         if (who && who.team === team) who.goals++;
-        banner('Goal!', who ? (who.team === team ? `${who.name} scored` : 'Own goal') : '', team === G.me.team ? 'good' : 'bad');
-        tell('goal', { x: G.ball.x, y: clamp(G.ball.y, 0.6, G.h - 0.6), team });
+        tell('goal', { x: G.ball.x, y: clamp(G.ball.y, 0.6, G.h - 0.6), team, by: who });
         G.ball.vx = G.ball.vy = 0; G.restart = 2;
         if (G.score[team] >= GOALS || G.t >= TIME.ball) finish(team === G.me.team ? 1 : 2);
     };
@@ -395,8 +435,7 @@ const ArenaRules = (() => {
             p.vx *= Math.max(0, 1 - 3 * dt); p.vy *= Math.max(0, 1 - 3 * dt);
             const f = p.t > 0.45 && G.robots.find(q => !q.dead && dist(q, p) < 0.8);
             if (!f) return true;
-            f.bits++; tell('gotBit', { x: p.x, y: p.y, by: f });
-            if (f === G.me) float(`${f.bits} bit${f.bits === 1 ? '' : 's'}`, f, 'gold');
+            f.bits++; tell('gotBit', { x: p.x, y: p.y, by: f, n: f.bits });
             return false;
         });
         const n = [bitsOf(0), bitsOf(1)], lead = n[0] === n[1] ? -1 : n[0] > n[1] ? 0 : 1;
@@ -442,7 +481,7 @@ const ArenaRules = (() => {
             const q = foes(u.team).filter(p => canSpot(u, p) && dist(p, u) < reach && (u.kind !== 'sentry' || sees(u, p))).sort((a, b) => dist(a, u) - dist(b, u))[0];
             if (u.kind === 'sentry') {
                 if (q) u.face += turnTo(u.face, angle(u, q)) * Math.min(1, 12 * dt);
-                if ((u.wait -= dt) <= 0 && q && !(u.stun > 0)) { u.wait = 0.55; u.fired = 0; shot(u, angle(u, q), { by: u.by, v: 12, dmg: 7, range: 6.5, color: '#ffe066' }); tell('sentryShot', { x: u.x, y: u.y, a: u.face }); }
+                if ((u.wait -= dt) <= 0 && q && !(u.stun > 0)) { u.wait = 0.55; u.fired = 0; shot(u, angle(u, q), { by: u.by, v: 12, dmg: 7, range: 6.5, color: '#ffe066' }); tell('sentryShot', { x: u.x, y: u.y, a: u.face, q: u }); }
                 continue;
             }
             if (u.kind === 'clone') {
@@ -450,7 +489,7 @@ const ArenaRules = (() => {
                 if (q && d < 4.6 && sees(u, q)) { u.vx = u.vy = 0; } else if (d > 1.6) follow(u, goal, dt); else u.vx = u.vy = 0;
                 walk(u, 4.1, dt);
                 if (q) u.face = angle(u, q); else if (u.vx || u.vy) u.face = Math.atan2(u.vy, u.vx);
-                if ((u.wait -= dt) <= 0 && q && d < 6.5 && sees(u, q) && !(u.stun > 0)) { u.wait = 0.95; u.fired = 0; shot(u, u.face + rand(-0.06, 0.06), { by: u.by, v: 12, dmg: 12, range: 6.8, r: 0.14, look: 'prong', color: ROBOTS.fork.color }); tell('sentryShot', { x: u.x, y: u.y, a: u.face }); }
+                if ((u.wait -= dt) <= 0 && q && d < 6.5 && sees(u, q) && !(u.stun > 0)) { u.wait = 0.95; u.fired = 0; shot(u, u.face + rand(-0.06, 0.06), { by: u.by, v: 12, dmg: 12, range: 6.8, r: 0.14, look: 'prong', color: ROBOTS.fork.color }); tell('sentryShot', { x: u.x, y: u.y, a: u.face, q: u }); }
                 continue;
             }
             // a small bug runs at someone and bites
@@ -509,7 +548,7 @@ const ArenaRules = (() => {
             const [x, y] = inside(nx, ny); b.x = x; b.y = y; b.step += v * dt;
             for (let ty = Math.floor(y - 0.9); ty <= y + 0.9; ty++) for (let tx = Math.floor(x - 0.9); tx <= x + 0.9; tx++) { const t = tile(tx, ty); if (t === WALL) breakWall(tx, ty); else if (t === CRATE) hitCrate(tx, ty, 99); else if (t === POP) closePop(ty * G.w + tx); }
             alive.forEach(f => { if (!b.met.has(f) && dist(f, b) < b.r + R + 0.1) { b.met.add(f); hurt(f, 52, b); const side = turnTo(b.face, angle(b, f)) > 0 ? 1 : -1; push(f, b.face + side * 0.9, 13); } });
-            if (Math.abs(nx - x) + Math.abs(ny - y) > 0.01) { b.state = 'stuck'; b.wait = b.open = 2.3; tell('crash', { x: b.x + Math.cos(b.face), y: b.y + Math.sin(b.face) }); float('Shell open!', b, 'gold'); }
+            if (Math.abs(nx - x) + Math.abs(ny - y) > 0.01) { b.state = 'stuck'; b.wait = b.open = 2.3; tell('crash', { x: b.x + Math.cos(b.face), y: b.y + Math.sin(b.face), q: b }); }
             else if (b.wait <= 0) rest();
         } else if (b.state === 'stuck') { if (b.wait <= 0) rest(); }
         else if (b.state === 'spit') {
@@ -687,40 +726,50 @@ const ArenaRules = (() => {
         } else if (mx || my) f.face = Math.atan2(my, mx);
     };
 
-    // ---------- the player ----------
+    // ---------- people ----------
     const speedOf = (f) => (f.def ? f.def.speed : f.kind === 'boss' ? 2.1 : f.kind === 'sentry' ? 0 : 3.4) * (event('turbo') ? 1.35 : 1) * (carries(f) ? 0.86 : 1) * (f.slow > 0 ? 0.6 : 1);
     // Space aims for you: at the nearest rival in reach
-    const autoTarget = () => {
-        const f = G.me, reach = f.def.range;
+    const autoTarget = (f = G.me) => {
+        const reach = f.def.range;
         let best = null, bd = reach + 1.5;
         foes(f.team).forEach(q => { if (!canSpot(f, q)) return; const d = dist(f, q) - (q.r - R) + (!f.def.lobs && !sees(f, q) ? 4 : 0) + (q.kind === 'sentry' ? 1 : 0); if (d < bd) { bd = d; best = q; } });
         if (!best) G.crates.forEach((c, k) => { const p = { x: k % G.w + 0.5, y: Math.floor(k / G.w) + 0.5, r: R }, d = dist(f, p); if (d < Math.min(bd, reach)) { bd = d; best = p; } });
         return best;
     };
     // Where a shot would go right now: { a: angle, d: distance, q: who }
-    const aimNow = () => {
-        const f = G.me, m = G.input.aim;
+    const aimNow = (f = G.me) => {
+        const m = f.pad && f.pad.aim;
         if (m && m.l > 0.25) return { a: m.a, d: m.l * f.def.range, manual: true };
         if (carries(f)) { const goal = goalOf(f.team); return dist(f, goal) < 9 ? { a: angle(f, goal), d: 9 } : { a: f.face, d: 9 }; }
-        const q = autoTarget();
+        const q = autoTarget(f);
         if (!q) return { a: f.face, d: f.def.range * 0.8 };
         const d = dist(f, q), t = q.kind ? (f.def.lobs ? LOB(d) : SHOT_SPEED[f.id] ? d / SHOT_SPEED[f.id] : 0) * 0.75 * speedOf(q) : 0;
         const at = { x: q.x + (q.mx ?? q.vx ?? 0) * t, y: q.y + (q.my ?? q.vy ?? 0) * t };       // a little ahead of where it's going
         return { a: angle(f, at), d: dist(f, at), q };
     };
     const play = (f, dt) => {
-        const i = G.input, l = Math.hypot(i.x, i.y);
+        const i = f.pad, l = Math.hypot(i.x, i.y);
         f.vx = l > 0.1 ? i.x / l : 0; f.vy = l > 0.1 ? i.y / l : 0;
         if (i.aim && i.aim.l > 0.25) f.face = i.aim.a; else if (l > 0.1 && f.shown < 0.5) f.face = Math.atan2(i.y, i.x);
         i.tap = Math.max(0, i.tap - dt);        // a quick tap counts for a moment, so it still fires if you press just before you're ready
         if (i.fire || i.tap > 0) {
-            const a = aimNow();
-            if (f.ammo < 1 && f.wait <= 0 && !i.dry && !carries(f)) { i.dry = true; tell('empty', {}); }
+            const a = aimNow(f);
+            if (f.ammo < 1 && f.wait <= 0 && !i.dry && !carries(f)) { i.dry = true; tell('empty', { to: f }); }
             if (attack(f, a.a, a.d)) i.tap = 0;
         } else i.dry = false;
-        if (i.drive) { const a = aimNow(); if (!overdrive(f, a.a, a.d) && f.drive < 1) tell('notReady', {}); }
+        if (i.drive) { const a = aimNow(f); if (!overdrive(f, a.a, a.d) && f.drive < 1) tell('notReady', { to: f }); }
         if (i.blink) blink(f, l > 0.1 ? Math.atan2(i.y, i.x) : f.face);
         i.drive = i.blink = false;
+    };
+
+    // One axis at a time, so robots slide along walls
+    const move = (f, dt) => {
+        const k = Math.min(1, 16 * dt), v = speedOf(f);
+        f.mx += (f.vx - f.mx) * k; f.my += (f.vy - f.my) * k;
+        const dx = (f.mx * v + f.kx) * dt, dy = (f.my * v + f.ky) * dt;
+        if (free(f.x + dx, f.y)) f.x += dx; else f.kx = 0;
+        if (free(f.x, f.y + dy)) f.y += dy; else f.ky = 0;
+        f.kx *= Math.max(0, 1 - 7 * dt); f.ky *= Math.max(0, 1 - 7 * dt);
     };
 
     // ---------- one step of the match ----------
@@ -732,7 +781,7 @@ const ArenaRules = (() => {
             const was = Math.ceil(G.intro);
             G.intro -= dt;
             if (G.intro <= 0) tell('go', {}); else if (Math.ceil(G.intro) < was) tell('count', { n: Math.ceil(G.intro) });
-            G.input.drive = G.input.blink = false; G.input.tap = 0;
+            G.robots.forEach(f => { if (f.pad) { f.pad.drive = f.pad.blink = false; f.pad.tap = 0; } });
             return;
         }
         G.t += dt;
@@ -763,7 +812,7 @@ const ArenaRules = (() => {
                 continue;
             }
             if (G.over) f.vx = f.vy = 0;
-            else if (f === G.me && !G.auto) play(f, dt);          // auto is only for testing
+            else if (f.pad && !(G.auto && f === G.me)) play(f, dt);          // auto is only for testing
             else think(f, dt);
             if (f.stun > 0) f.vx = f.vy = 0;
 
@@ -776,17 +825,11 @@ const ArenaRules = (() => {
                 G.pops.forEach((p, k) => { if (p.team !== f.team && !f.dash.met.has(p) && dist(f, { x: k % G.w + 0.5, y: Math.floor(k / G.w) + 0.5 }) < 1.15) { f.dash.met.add(p); hitPop(k % G.w + 0.5, Math.floor(k / G.w) + 0.5, 30); } });
                 if (f.dash.left <= 0) f.dash = null;
             }
-            // move, one axis at a time so robots slide along walls
-            const k = Math.min(1, 16 * dt), v = speedOf(f);
-            f.mx += (f.vx - f.mx) * k; f.my += (f.vy - f.my) * k;
-            const dx = (f.mx * v + f.kx) * dt, dy = (f.my * v + f.ky) * dt;
-            if (free(f.x + dx, f.y)) f.x += dx; else f.kx = 0;
-            if (free(f.x, f.y + dy)) f.y += dy; else f.ky = 0;
-            f.kx *= Math.max(0, 1 - 7 * dt); f.ky *= Math.max(0, 1 - 7 * dt);
+            move(f, dt);
 
             // reload, cool down, heal
             f.wait = Math.max(0, f.wait - dt); f.blink = Math.max(0, f.blink - dt); f.calm += dt;
-            if (f.ammo < AMMO && (f.load += dt / f.def.reload * (event('overclock') ? 2.2 : 1)) >= 1) { f.load = 0; f.ammo++; if (f === G.me) tell('ammo', { n: f.ammo }); }
+            if (f.ammo < AMMO && (f.load += dt / f.def.reload * (event('overclock') ? 2.2 : 1)) >= 1) { f.load = 0; f.ammo++; if (f.pad) tell('ammo', { n: f.ammo, to: f }); }
             if (f.hp < f.max && (f.calm > 3 || event('repair'))) f.hp = Math.min(f.max, f.hp + f.max * 0.14 * dt);
             f.queue = f.queue.filter(q => {
                 if ((q.t -= dt) > 0) return true;
@@ -799,7 +842,7 @@ const ArenaRules = (() => {
             G.chips = G.chips.filter(c => {
                 if (f.dead || c.t < 0.25 || dist(c, f) > 0.78) return true;
                 f.chips++; f.power += 0.08; f.max += 12; f.hp = Math.min(f.max, f.hp + 12);
-                tell('gotChip', { x: c.x, y: c.y, by: f }); if (f === G.me) float('Stronger!', f, 'gold');
+                tell('gotChip', { x: c.x, y: c.y, by: f });
                 return false;
             });
         }
@@ -837,19 +880,19 @@ const ArenaRules = (() => {
                 if (s.grow) s.r = 0.17 + s.grow * clamp(1 - s.left / s.range, 0, 1);
                 if (s.split && s.left < s.range * 0.55) {      // Fork's shot branches
                     for (const a of [-0.3, 0, 0.3]) born.push({ ...s, a: s.a + a, split: false, dmg: 15, left: s.range * 0.5, r: 0.12, met: new Set(s.met), t: 0 });
-                    tell('split', { x: s.x, y: s.y, a: s.a, color: s.color });
+                    tell('split', { x: s.x, y: s.y, a: s.a, color: s.color, by: s.by });
                     return false;
                 }
-                if (s.left <= 0) { tell('fizzle', { x: s.x, y: s.y, color: s.color }); return false; }
+                if (s.left <= 0) { tell('fizzle', { x: s.x, y: s.y, color: s.color, by: s.by }); return false; }
                 const t = tile(s.x, s.y);
                 if (s.bounce > 0 && solid(s.x, s.y, s.team) && t !== CRATE && t !== POP) {
                     const cx = solid(s.x, py, s.team), cy = solid(px, s.y, s.team);
                     s.a = Math.atan2(Math.sin(s.a) * (cy || !cx ? -1 : 1), Math.cos(s.a) * (cx || !cy ? -1 : 1));
-                    s.x = px; s.y = py; s.bounce--; tell('ricochet', { x: px, y: py, color: s.color });
+                    s.x = px; s.y = py; s.bounce--; tell('ricochet', { x: px, y: py, color: s.color, by: s.by });
                     continue;
                 }
                 if (s.heal) G.robots.forEach(f => { if (f.dead || f === s.by || f.team !== s.team || s.met.has(f) || Math.hypot(f.x - s.x, f.y - s.y) > R + s.r) return; s.met.add(f); heal(f, s.heal, s.by); });
-                if (t === WALL || t === GOAL) { tell('thud', { x: px, y: py, color: s.color }); return false; }
+                if (t === WALL || t === GOAL) { tell('thud', { x: px, y: py, color: s.color, by: s.by }); return false; }
                 if (t === CRATE) { hitCrate(Math.floor(s.x), Math.floor(s.y), s.dmg); return false; }
                 if (t === POP && popAt(s.x, s.y).team !== s.team) { hitPop(s.x, s.y, s.dmg); return false; }
                 const q = foes(s.team).find(f => !s.met.has(f) && Math.hypot(f.x - s.x, f.y - s.y) < f.r + s.r);
@@ -858,7 +901,7 @@ const ArenaRules = (() => {
                     hurt(q, s.dmg + s.far * clamp(1 - s.left / s.range, 0, 1), s.by);
                     if (s.slow) slow(q, s.slow);
                     if (s.heal && G.mode === 'solo') heal(s.by, 3);
-                    tell('spark', { x: s.x, y: s.y, color: s.color, a: s.a });
+                    tell('spark', { x: s.x, y: s.y, color: s.color, a: s.a, by: s.by });
                     if (!s.pierce) return false;
                 }
             }
@@ -867,6 +910,9 @@ const ArenaRules = (() => {
         G.shots.push(...born);
     };
 
-    return { start, step, aimNow, autoTarget, tile, canSpot, safeBox, speedOf, goalOf, get match() { return G; }, stop() { G = null; }, KOS, GOALS, BITS, TIME, AMMO, BLINK_WAIT, R };
+    // For the copy of a match that friends see (ArenaShare.js): words(e) makes what goes
+    // with something that happened, move and blink show your own robot without waiting
+    const words = (e) => { if (WORDS[e.k]) WORDS[e.k](e); };
+    return { start, step, deal, newPad, move, blink, words, dropPop: closePop, aimNow, autoTarget, tile, solid, canSpot, safeBox, speedOf, goalOf, get match() { return G; }, stop() { G = null; }, KOS, GOALS, BITS, TIME, AMMO, BLINK_WAIT, UPLOAD, R };
 })();
 if (typeof module !== 'undefined') module.exports = ArenaRules;     // so the rules can be tested without a browser

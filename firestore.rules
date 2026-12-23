@@ -12,11 +12,14 @@ rules_version = '2';
 //  - Students can join directly only when the class allows it, ask to join, switch or leave,
 //    update their own progress, and see classmates only when the leaderboard is switched on.
 //  - In a live game the teacher runs the game and each student changes only their own score.
+//  - Guests who only play Byte Arena have no access. Their lobbies are in the Realtime
+//    Database, with its own rules: database.rules.json
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
+    // Somebody with an account. Guests of Byte Arena (anonymous log-in) can't use anything here
+    function signedIn() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function me() { return request.auth.uid; }
     function room(code) { return get(/databases/$(database)/documents/classrooms/$(code)).data; }
     function setting(code, key, fallback) { return room(code).get('settings', {}).get(key, fallback); }
