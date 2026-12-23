@@ -219,6 +219,7 @@ const Modal = (() => {
             requestAnimationFrame(() => {
                 if (modalElement) {
                     modalElement.classList.add('show');
+                    document.body.classList.add('modal-open');
                     setupFocusTrap();
                     
                     // Focus first focusable element
@@ -245,6 +246,7 @@ const Modal = (() => {
 
         try {
             modalElement.classList.remove('show');
+            document.body.classList.remove('modal-open');
 
             // Remove inert from main content
             const mainContent = document.querySelector('main') || document.getElementById('app');

@@ -18,7 +18,6 @@ const SettingsView = {
         compactMode: false,
         
         // Study Preferences
-        autoSave: true,
         showHints: true,
         showExplanations: true,
         questionTimer: false,
@@ -39,23 +38,19 @@ const SettingsView = {
         streakReminders: true,
         dailyGoalReminder: true,
         reminderTime: '18:00',
-        weeklyReport: true,
         
         // Accessibility
         reducedMotion: false,
         highContrast: false,
         largeClickTargets: false,
-        screenReaderOptimized: false,
         dyslexiaFont: false,
         
         // Privacy
         showOnLeaderboard: true,
         shareProgress: true,
-        analyticsEnabled: true,
         
         // Keyboard Shortcuts
-        keyboardShortcuts: true,
-        vimMode: false
+        keyboardShortcuts: true
     },
 
     // Theme presets
@@ -162,6 +157,12 @@ const SettingsView = {
             if (key === 'dyslexiaFont') SettingsView.applyDyslexiaFont(value);
             if (key === 'compactMode') SettingsView.applyCompactMode(value);
             if (key === 'animations') SettingsView.applyAnimations(value);
+            if (key === 'largeClickTargets') SettingsView.applyLargeTargets(value);
+            if (key === 'showHints') SettingsView.applyHints(value);
+            if (key === 'keyboardShortcuts') KeyboardShortcuts.setEnabled(value);
+            // These boxes only matter while the switch above them is on
+            const box = document.getElementById({ questionTimer: 'timer-duration', notifications: 'reminder-time' }[key]);
+            if (box) box.disabled = !value;
         }
         
         if (success && !silent && typeof Toast !== 'undefined') {
@@ -298,6 +299,20 @@ const SettingsView = {
      */
     applyAnimations: (enabled) => {
         document.documentElement.classList.toggle('no-animations', !enabled);
+    },
+
+    /**
+     * Bigger buttons and links
+     */
+    applyLargeTargets: (enabled) => {
+        document.documentElement.classList.toggle('large-targets', enabled);
+    },
+
+    /**
+     * Hint buttons in coding challenges and Fill in the Code
+     */
+    applyHints: (enabled) => {
+        document.documentElement.classList.toggle('no-hints', !enabled);
     },
 
     /**
@@ -488,20 +503,21 @@ const SettingsView = {
         SettingsView.applyDyslexiaFont(settings.dyslexiaFont);
         SettingsView.applyCompactMode(settings.compactMode);
         SettingsView.applyAnimations(settings.animations);
+        SettingsView.applyLargeTargets(settings.largeClickTargets);
+        SettingsView.applyHints(settings.showHints);
+        KeyboardShortcuts.setEnabled(settings.keyboardShortcuts);
     },
 
     /**
      * Get keyboard shortcuts list
      */
     getShortcuts: () => [
-        { keys: '1-4 / A-D', action: 'Select answer option' },
-        { keys: 'Enter', action: 'Next question / Confirm' },
-        { keys: 'Space', action: 'Pause / Resume' },
-        { keys: 'H', action: 'Use hint (if available)' },
-        { keys: 'S', action: 'Skip question (if allowed)' },
-        { keys: 'Esc', action: 'Exit / Close modal' },
-        { keys: '?', action: 'Show keyboard shortcuts' },
-        { keys: 'Ctrl + D', action: 'Toggle dark mode' }
+        { keys: '1-4 / A-D', action: 'Choose an answer in a quiz' },
+        { keys: 'Enter', action: 'Next question' },
+        ...KeyboardShortcuts.defaultShortcuts.map(k => ({
+            keys: (k.ctrl ? 'Ctrl + ' : '') + (k.key === 'Escape' ? 'Esc' : k.key.toUpperCase()),
+            action: k.description
+        }))
     ],
 
     /**
@@ -679,11 +695,10 @@ const SettingsView = {
                         <div class="settings-section ${SettingsView.currentSection === 'study' ? 'active' : ''}" id="section-study">
                             <h3>📚 Study Preferences</h3>
                             <div class="settings-list">
-                                ${SettingsView.renderToggle('autosave-toggle', 'autoSave', 'Auto-Save Progress', 'Automatically save your progress', settings.autoSave)}
-                                ${SettingsView.renderToggle('hints-toggle', 'showHints', 'Show Hints', 'Display helpful hints during quizzes', settings.showHints)}
-                                ${SettingsView.renderToggle('explanations-toggle', 'showExplanations', 'Show Explanations', 'Show detailed explanations after answers', settings.showExplanations)}
-                                ${SettingsView.renderToggle('feedback-toggle', 'immediateFeedback', 'Immediate Feedback', 'Show correct/incorrect immediately', settings.immediateFeedback)}
-                                ${SettingsView.renderToggle('correct-toggle', 'showCorrectAnswer', 'Show Correct Answer', 'Reveal correct answer when wrong', settings.showCorrectAnswer)}
+                                ${SettingsView.renderToggle('hints-toggle', 'showHints', 'Show Hints', 'Show the Hint button in coding challenges and Fill in the Code', settings.showHints)}
+                                ${SettingsView.renderToggle('explanations-toggle', 'showExplanations', 'Show Explanations', 'Say why an answer is right after each question', settings.showExplanations)}
+                                ${SettingsView.renderToggle('feedback-toggle', 'immediateFeedback', 'Immediate Feedback', 'Say if you are right after each question. Turn off to find out at the end', settings.immediateFeedback)}
+                                ${SettingsView.renderToggle('correct-toggle', 'showCorrectAnswer', 'Show Correct Answer', 'Show the right answer straight after a wrong one. The results page always shows it', settings.showCorrectAnswer)}
                             </div>
                         </div>
                         
@@ -691,11 +706,11 @@ const SettingsView = {
                         <div class="settings-section ${SettingsView.currentSection === 'quiz' ? 'active' : ''}" id="section-quiz">
                             <h3>❓ Quiz Settings</h3>
                             <div class="settings-list">
-                                ${SettingsView.renderToggle('shuffle-q-toggle', 'shuffleQuestions', 'Shuffle Questions', 'Randomize question order', settings.shuffleQuestions)}
+                                ${SettingsView.renderToggle('shuffle-q-toggle', 'shuffleQuestions', 'Shuffle Questions', 'Mix up the order. Turn off to go topic by topic, easiest first', settings.shuffleQuestions)}
                                 ${SettingsView.renderToggle('shuffle-a-toggle', 'shuffleAnswers', 'Shuffle Answers', 'Randomize answer positions', settings.shuffleAnswers)}
                                 ${SettingsView.renderToggle('timer-toggle', 'questionTimer', 'Question Timer', 'Add time limit per question', settings.questionTimer)}
-                                ${SettingsView.renderToggle('weak-toggle', 'focusWeakTopics', 'Focus Weak Topics', 'Prioritize topics you struggle with', settings.focusWeakTopics)}
-                                ${SettingsView.renderToggle('repeat-toggle', 'repeatMissed', 'Repeat Missed', 'Show missed questions again later', settings.repeatMissed)}
+                                ${SettingsView.renderToggle('weak-toggle', 'focusWeakTopics', 'Focus Weak Topics', 'Pick more questions from topics you find hard', settings.focusWeakTopics)}
+                                ${SettingsView.renderToggle('repeat-toggle', 'repeatMissed', 'Repeat Missed', 'Bring back questions you got wrong in later quizzes', settings.repeatMissed)}
                                 
                                 <div class="setting-item">
                                     <div class="setting-info">
@@ -703,10 +718,7 @@ const SettingsView = {
                                         <span class="setting-desc">Number of questions per quiz</span>
                                     </div>
                                     <select id="question-count" class="setting-select" onchange="SettingsView.updateSetting('defaultQuestionCount', parseInt(this.value))">
-                                        <option value="5" ${settings.defaultQuestionCount === 5 ? 'selected' : ''}>5 questions</option>
-                                        <option value="10" ${settings.defaultQuestionCount === 10 ? 'selected' : ''}>10 questions</option>
-                                        <option value="20" ${settings.defaultQuestionCount === 20 ? 'selected' : ''}>20 questions</option>
-                                        <option value="50" ${settings.defaultQuestionCount === 50 ? 'selected' : ''}>50 questions</option>
+                                        ${PracticeView.QUIZ_LENGTHS.map(n => `<option value="${n}" ${PracticeView.defaultLength() === n ? 'selected' : ''}>${n} questions</option>`).join('')}
                                     </select>
                                 </div>
                                 
@@ -726,7 +738,7 @@ const SettingsView = {
                                 <div class="setting-item">
                                     <div class="setting-info">
                                         <span class="setting-label">Difficulty Preference</span>
-                                        <span class="setting-desc">Choose your preferred difficulty</span>
+                                        <span class="setting-desc">Quizzes use other levels only when a topic runs out</span>
                                     </div>
                                     <select id="difficulty" class="setting-select" onchange="SettingsView.updateSetting('difficultyPreference', this.value)">
                                         <option value="easy" ${settings.difficultyPreference === 'easy' ? 'selected' : ''}>Easy</option>
@@ -742,15 +754,14 @@ const SettingsView = {
                         <div class="settings-section ${SettingsView.currentSection === 'notifications' ? 'active' : ''}" id="section-notifications">
                             <h3>🔔 Notifications</h3>
                             <div class="settings-list">
-                                ${SettingsView.renderToggle('notif-toggle', 'notifications', 'Enable Notifications', 'Receive app notifications', settings.notifications)}
-                                ${SettingsView.renderToggle('streak-toggle', 'streakReminders', 'Streak Reminders', 'Get reminded to maintain your streak', settings.streakReminders)}
-                                ${SettingsView.renderToggle('goal-toggle', 'dailyGoalReminder', 'Daily Goal Reminder', 'Remind me to complete daily goals', settings.dailyGoalReminder)}
-                                ${SettingsView.renderToggle('report-toggle', 'weeklyReport', 'Weekly Report', 'Receive weekly progress summary', settings.weeklyReport)}
+                                ${SettingsView.renderToggle('notif-toggle', 'notifications', 'Enable Notifications', 'Show reminders while the website is open', settings.notifications)}
+                                ${SettingsView.renderToggle('streak-toggle', 'streakReminders', 'Streak Reminders', 'Remind me when my streak needs today\'s goal', settings.streakReminders)}
+                                ${SettingsView.renderToggle('goal-toggle', 'dailyGoalReminder', 'Daily Goal Reminder', 'Remind me if today\'s goal isn\'t finished', settings.dailyGoalReminder)}
                                 
                                 <div class="setting-item">
                                     <div class="setting-info">
                                         <span class="setting-label">Reminder Time</span>
-                                        <span class="setting-desc">When to send daily reminders</span>
+                                        <span class="setting-desc">Remind me after this time, once a day</span>
                                     </div>
                                     <input type="time" id="reminder-time" class="setting-input" 
                                            value="${settings.reminderTime}" 
@@ -767,7 +778,6 @@ const SettingsView = {
                                 ${SettingsView.renderToggle('motion-toggle', 'reducedMotion', 'Reduced Motion', 'Minimize animations and transitions', settings.reducedMotion)}
                                 ${SettingsView.renderToggle('contrast-toggle', 'highContrast', 'High Contrast', 'Increase color contrast for visibility', settings.highContrast)}
                                 ${SettingsView.renderToggle('targets-toggle', 'largeClickTargets', 'Large Click Targets', 'Make buttons and links easier to tap', settings.largeClickTargets)}
-                                ${SettingsView.renderToggle('reader-toggle', 'screenReaderOptimized', 'Screen Reader Optimized', 'Optimize for screen readers', settings.screenReaderOptimized)}
                                 ${SettingsView.renderToggle('dyslexia-toggle', 'dyslexiaFont', 'Dyslexia-Friendly Font', 'Use a font designed for dyslexia', settings.dyslexiaFont)}
                             </div>
                         </div>
@@ -778,7 +788,6 @@ const SettingsView = {
                             <div class="settings-list">
                                 ${SettingsView.renderToggle('leaderboard-toggle', 'showOnLeaderboard', 'Show on Leaderboard', 'Display your name on public leaderboards', settings.showOnLeaderboard)}
                                 ${SettingsView.renderToggle('share-toggle', 'shareProgress', 'Share Progress', 'Allow teachers to see your progress', settings.shareProgress)}
-                                ${SettingsView.renderToggle('analytics-toggle', 'analyticsEnabled', 'Usage Analytics', 'Help improve the app with anonymous data', settings.analyticsEnabled)}
                             </div>
                         </div>
                         
@@ -787,7 +796,6 @@ const SettingsView = {
                             <h3>⌨️ Keyboard Shortcuts</h3>
                             <div class="settings-list">
                                 ${SettingsView.renderToggle('shortcuts-toggle', 'keyboardShortcuts', 'Enable Shortcuts', 'Use keyboard for navigation', settings.keyboardShortcuts)}
-                                ${SettingsView.renderToggle('vim-toggle', 'vimMode', 'Vim Mode', 'Use Vim-style navigation (h/j/k/l)', settings.vimMode)}
                             </div>
                             
                             <div class="shortcuts-list">

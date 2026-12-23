@@ -131,7 +131,7 @@ const KeyboardShortcuts = {
      * @param {KeyboardEvent} e - Keyboard event
      */
     handleKeydown: (e) => {
-        if (!KeyboardShortcuts.enabled) return;
+        if (!KeyboardShortcuts.enabled && e.key !== 'Escape') return;
 
         try {
             // Ignore if typing in input/textarea

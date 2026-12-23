@@ -37,6 +37,10 @@ const PracticeView = {
     
     // Keyboard handler reference for cleanup
     keyboardHandler: null,
+    
+    // Countdown for the current question (Settings > Quiz > Question Timer)
+    questionTimer: null,
+    QUIZ_LENGTHS: [5, 10, 20, 30],
 
     render: () => {
         try {
@@ -86,10 +90,7 @@ const PracticeView = {
                         <div class="option-group">
                             <label>Questions</label>
                             <select id="count-select">
-                                <option value="5">5 Questions</option>
-                                <option value="10" selected>10 Questions</option>
-                                <option value="20">20 Questions</option>
-                                <option value="30">30 Questions</option>
+                                ${PracticeView.QUIZ_LENGTHS.map(n => `<option value="${n}" ${n === PracticeView.defaultLength() ? 'selected' : ''}>${n} Questions</option>`).join('')}
                             </select>
                         </div>
                     </div>
@@ -352,6 +353,7 @@ const PracticeView = {
         PracticeView.removeKeyboardNavigation();
         // Remove swipe gesture listeners
         PracticeView.removeSwipeGestures();
+        PracticeView.stopQuestionTimer();
         // Reset state
         PracticeView.isActive = false;
         PracticeView.hasAnswered = false;
@@ -570,6 +572,7 @@ const PracticeView = {
     switchMode: (mode) => {
         PracticeView.mode = mode;
         PracticeView.hasAnswered = false;
+        PracticeView.stopQuestionTimer();
         
         // Update tab buttons
         document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -611,6 +614,83 @@ const PracticeView = {
         }
     },
 
+    // ==================== QUIZ SETTINGS ====================
+
+    /** Questions per quiz from Settings, as one of the lengths offered here */
+    defaultLength: () => {
+        const wanted = Number(SettingsView.getSettings().defaultQuestionCount) || 10;
+        return PracticeView.QUIZ_LENGTHS.filter(n => n <= wanted).pop() || PracticeView.QUIZ_LENGTHS[0];
+    },
+
+    /** Topics marked as challenging, or with under 70% right after a few answers */
+    weakTopicIds: () => {
+        const ids = new Set(HomeView.getUserPreferences().weakTopics || []);
+        const data = SRSSystem.getData() || {};
+        const tally = {};
+        QUESTIONS.forEach(q => {
+            const card = data[q.id];
+            if (!card || !card.totalReviews) return;
+            const t = tally[q.topic] = tally[q.topic] || { all: 0, right: 0 };
+            t.all += card.totalReviews;
+            t.right += card.correctCount || 0;
+        });
+        Object.keys(tally).forEach(id => {
+            if (tally[id].all >= 5 && tally[id].right / tally[id].all < 0.7) ids.add(id);
+        });
+        return ids;
+    },
+
+    /** Choose a quiz's questions, following Settings > Quiz */
+    pickQuestions: (count, topic) => {
+        const s = SettingsView.getSettings();
+        const all = getQuestionsByTopic(topic);
+        const level = { easy: 1, medium: 2, hard: 3 }[s.difficultyPreference];
+        const pool = level ? all.filter(q => q.level === level) : all;
+        const chosen = new Set();
+        const take = (list, most) => {
+            for (const q of Helpers.shuffle(list)) {
+                if (most-- <= 0 || chosen.size >= count) return;
+                chosen.add(q);
+            }
+        };
+        // A few they got wrong before, then weaker topics, then anything
+        if (s.repeatMissed) {
+            const missed = new Set(PracticeView.weakQuestions());
+            take(pool.filter(q => missed.has(q)), Math.ceil(count * 0.3));
+        }
+        if (s.focusWeakTopics && topic === 'all') {
+            const weak = PracticeView.weakTopicIds();
+            take(pool.filter(q => weak.has(q.topic) && !chosen.has(q)), Math.ceil(count * 0.5));
+        }
+        take(pool.filter(q => !chosen.has(q)), count);
+        take(all.filter(q => !chosen.has(q)), count); // not enough at that difficulty
+
+        const list = [...chosen];
+        if (s.shuffleQuestions) return Helpers.shuffle(list);
+        const order = TOPICS.map(t => t.id);
+        return list.sort((a, b) => order.indexOf(a.topic) - order.indexOf(b.topic) || a.level - b.level || a.id - b.id);
+    },
+
+    stopQuestionTimer: () => {
+        clearInterval(PracticeView.questionTimer);
+        PracticeView.questionTimer = null;
+    },
+
+    startQuestionTimer: () => {
+        PracticeView.stopQuestionTimer();
+        const el = document.getElementById('quiz-timer');
+        if (!el) return; // the timer is off
+        const ends = Date.now() + SettingsView.getSettings().timerDuration * 1000;
+        const tick = () => {
+            const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+            el.querySelector('span').textContent = left;
+            el.classList.toggle('low', left <= 5);
+            if (left === 0) PracticeView.selectAnswer(null, null); // out of time
+        };
+        PracticeView.questionTimer = setInterval(tick, 250);
+        tick();
+    },
+
     // ==================== QUIZ MODE ====================
     /** preset: a list of questions to use instead (e.g. the ones just got wrong) */
     startQuiz: (preset) => {
@@ -627,7 +707,7 @@ const PracticeView = {
             } else if (PracticeView.selectedTopic === 'weak') {
                 PracticeView.questions = shuffle(PracticeView.weakQuestions()).slice(0, count);
             } else {
-                PracticeView.questions = getRandomQuestions(count, PracticeView.selectedTopic);
+                PracticeView.questions = PracticeView.pickQuestions(count, PracticeView.selectedTopic);
             }
             
             if (!PracticeView.questions || PracticeView.questions.length === 0) {
@@ -672,14 +752,19 @@ const PracticeView = {
 
             const topic = typeof getTopicById === 'function' ? getTopicById(q.topic) : null;
             const options = Array.isArray(q.options) ? q.options : [];
+            const settings = SettingsView.getSettings();
             let shuffledOptions = options.map((opt, i) => ({ text: opt, originalIndex: i }));
-            if (typeof Helpers !== 'undefined' && Helpers.shuffle) {
+            if (settings.shuffleAnswers && typeof Helpers !== 'undefined' && Helpers.shuffle) {
                 shuffledOptions = Helpers.shuffle(shuffledOptions);
             }
+
+            // The running score would give the answers away when feedback waits until the end
+            document.querySelector('#quiz-container .quiz-stats')?.classList.toggle('hidden', !settings.immediateFeedback);
 
             const questionCard = document.getElementById('question-card');
             if (questionCard) {
                 questionCard.innerHTML = `
+                    ${settings.questionTimer ? `<div class="quiz-timer" id="quiz-timer" role="timer" aria-label="Seconds left"><i class="fas fa-clock" aria-hidden="true"></i> <span></span></div>` : ''}
                     <div class="question-topic" style="color: ${topic?.color || '#888'}">
                         ${topic?.icon || '📝'} ${topic?.name || 'General'}
                     </div>
@@ -696,6 +781,7 @@ const PracticeView = {
                         Press <kbd>1</kbd>-<kbd>4</kbd> or <kbd>A</kbd>-<kbd>D</kbd> to select • <kbd>Enter</kbd> to continue
                     </div>
                 `;
+                PracticeView.startQuestionTimer();
             }
         } catch (error) {
             console.error('Error showing question:', error);
@@ -703,7 +789,9 @@ const PracticeView = {
         }
     },
 
+    /** answerIndex is null when the question timer ran out */
     selectAnswer: (answerIndex, buttonEl) => {
+        PracticeView.stopQuestionTimer();
         if (PracticeView.hasAnswered) return;
         
         // Check guest limits before allowing answer
@@ -726,10 +814,13 @@ const PracticeView = {
             btn.disabled = true;
         });
 
-        buttonEl.classList.add(isCorrect ? 'correct' : 'incorrect');
+        const { immediateFeedback, showCorrectAnswer, showExplanations } = SettingsView.getSettings();
+        const reveal = isCorrect || showCorrectAnswer;
+
+        if (buttonEl) buttonEl.classList.add(!immediateFeedback ? 'picked' : isCorrect ? 'correct' : 'incorrect');
         
         const correctBtn = document.querySelector(`.option-btn[data-orig="${q.answer}"]`);
-        if (correctBtn && !isCorrect) {
+        if (correctBtn && !isCorrect && immediateFeedback && reveal) {
             correctBtn.classList.add('correct');
         }
 
@@ -740,7 +831,7 @@ const PracticeView = {
             document.getElementById('streak-count').textContent = PracticeView.streak;
             
             // Announce correct answer
-            PracticeView.announce(`Correct! Your score is now ${PracticeView.score}.`);
+            PracticeView.announce(immediateFeedback ? `Correct! Your score is now ${PracticeView.score}.` : 'Answer saved.');
             
             if (PracticeView.streak >= 5) AppState.unlockAchievement('streak_5');
             if (PracticeView.streak >= 10) AppState.unlockAchievement('streak_10');
@@ -749,7 +840,9 @@ const PracticeView = {
             document.getElementById('streak-count').textContent = 0;
             
             // Announce incorrect with correct answer
-            PracticeView.announce(`Incorrect. The correct answer was ${q.options[q.answer]}.`);
+            const verdict = answerIndex === null ? 'Out of time.' : 'Incorrect.';
+            PracticeView.announce(!immediateFeedback ? (answerIndex === null ? verdict : 'Answer saved.')
+                : reveal ? `${verdict} The correct answer was ${q.options[q.answer]}.` : verdict);
         }
 
         PracticeView.answers.push({ question: q, answer: answerIndex, correct: isCorrect });
@@ -769,8 +862,8 @@ const PracticeView = {
 
         // Sound and a little celebration (the same effects as the games)
         try {
-            if (typeof SoundFX !== 'undefined' && SoundFX.play) SoundFX.play(isCorrect ? 'correct' : 'wrong');
-            if (typeof GameJuice !== 'undefined') {
+            if (typeof SoundFX !== 'undefined' && SoundFX.play) SoundFX.play(!immediateFeedback ? 'click' : isCorrect ? 'correct' : 'wrong');
+            if (typeof GameJuice !== 'undefined' && immediateFeedback && buttonEl) {
                 GameJuice.burst(buttonEl, isCorrect);
                 if (isCorrect) GameJuice.floatText(buttonEl, '+10 XP', true);
                 if (isCorrect && [3, 5, 10, 15, 20, 25].includes(PracticeView.streak)) {
@@ -780,12 +873,14 @@ const PracticeView = {
         } catch (e) { /* effects are optional */ }
 
         const card = document.getElementById('question-card');
+        // The explanation names the answer, so it is only shown when the answer may be
+        const outOfTime = answerIndex === null ? '⏰ Out of time' : '';
         card.insertAdjacentHTML('beforeend', `
-            <div class="explanation ${isCorrect ? 'correct' : 'incorrect'}" role="alert">
-                <p><strong>${isCorrect ? '✅ Correct!' : '❌ Incorrect'}</strong></p>
-                ${isCorrect ? '' : `<p class="explanation-right">The right answer: <b>${Helpers.escapeHtml(q.options[q.answer])}</b></p>`}
-                <p>${Helpers.escapeHtml(q.explanation)}</p>
-            </div>
+            ${immediateFeedback ? `<div class="explanation ${isCorrect ? 'correct' : 'incorrect'}" role="alert">
+                <p><strong>${isCorrect ? '✅ Correct!' : outOfTime || '❌ Incorrect'}</strong></p>
+                ${isCorrect || !reveal ? '' : `<p class="explanation-right">The right answer: <b>${Helpers.escapeHtml(q.options[q.answer])}</b></p>`}
+                ${showExplanations && reveal ? `<p>${Helpers.escapeHtml(q.explanation)}</p>` : ''}
+            </div>` : outOfTime ? `<div class="explanation" role="alert"><p><strong>${outOfTime}</strong></p></div>` : ''}
             <button class="btn btn-primary quiz-next-btn" onclick="PracticeView.nextQuestion()">
                 ${PracticeView.currentIndex < PracticeView.questions.length - 1 ? 'Next Question →' : 'See Results 🎉'}
             </button>
@@ -846,7 +941,7 @@ const PracticeView = {
         const item = (a) => `
             <li class="pr-item ${a.correct ? 'ok' : 'bad'}">
                 <p class="pr-q"><span class="pr-num">Q${a.n}</span> ${Helpers.escapeHtml(a.question.question)}</p>
-                ${a.correct ? '' : `<p class="pr-yours"><i class="fa-solid fa-xmark" aria-hidden="true"></i> You said: ${Helpers.escapeHtml(a.question.options[a.answer])}</p>`}
+                ${a.correct ? '' : `<p class="pr-yours"><i class="fa-solid fa-xmark" aria-hidden="true"></i> ${a.answer === null ? 'You ran out of time' : `You said: ${Helpers.escapeHtml(a.question.options[a.answer])}`}</p>`}
                 <p class="pr-right"><i class="fa-solid fa-check" aria-hidden="true"></i> ${Helpers.escapeHtml(a.question.options[a.question.answer])}</p>
                 ${a.question.explanation ? `<p class="pr-why">${Helpers.escapeHtml(a.question.explanation)}</p>` : ''}
             </li>`;
@@ -895,6 +990,7 @@ const PracticeView = {
     },
 
     resetQuiz: () => {
+        PracticeView.stopQuestionTimer();
         PracticeView.isActive = false;
         PracticeView.hasAnswered = false;
         

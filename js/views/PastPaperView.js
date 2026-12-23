@@ -567,9 +567,9 @@ const PastPaperView = {
                     
                     <div class="pp-answer-area">
                         ${q.type === 'code' ? `
-                            <textarea id="pp-answer" class="pp-code-answer" placeholder="Write your answer here..." rows="10">${PastPaperView.answers[PastPaperView.currentQuestionIndex]?.answer ?? ''}</textarea>
+                            <textarea id="pp-answer" class="pp-code-answer" placeholder="Write your answer here..." rows="10">${Helpers.escapeHtml(PastPaperView.answers[PastPaperView.currentQuestionIndex]?.answer ?? '')}</textarea>
                         ` : `
-                            <textarea id="pp-answer" class="pp-written-answer" placeholder="Write your answer here..." rows="6">${PastPaperView.answers[PastPaperView.currentQuestionIndex]?.answer ?? ''}</textarea>
+                            <textarea id="pp-answer" class="pp-written-answer" placeholder="Write your answer here..." rows="6">${Helpers.escapeHtml(PastPaperView.answers[PastPaperView.currentQuestionIndex]?.answer ?? '')}</textarea>
                         `}
                     </div>
                     
@@ -679,6 +679,7 @@ const PastPaperView = {
         PastPaperView.saveAnswer();
         if (PastPaperView.timerInterval) clearInterval(PastPaperView.timerInterval);
         
+        PastPaperView.resultsSaved = false;
         PastPaperView.renderResults();
     },
     
@@ -759,13 +760,19 @@ const PastPaperView = {
         `;
     },
     
-    updateSelfMark: () => {
-        const inputs = document.querySelectorAll('.pp-mark-input');
+    /** Total of the marks they gave themselves, keeping each between 0 and the marks available */
+    selfMarks: () => {
         let total = 0;
-        inputs.forEach(input => {
-            total += parseInt(input.value) || 0;
+        document.querySelectorAll('.pp-mark-input').forEach(input => {
+            const mark = Math.min(Math.max(parseInt(input.value) || 0, 0), Number(input.max));
+            if (input.value !== String(mark)) input.value = mark;
+            total += mark;
         });
-        
+        return total;
+    },
+    
+    updateSelfMark: () => {
+        const total = PastPaperView.selfMarks();
         const paper = PastPaperView.currentPaper;
         const totalMarks = paper.questions.reduce((sum, q) => sum + q.marks, 0);
         const percentage = Math.round((total / totalMarks) * 100);
@@ -784,12 +791,7 @@ const PastPaperView = {
     },
     
     saveResults: () => {
-        const inputs = document.querySelectorAll('.pp-mark-input');
-        let total = 0;
-        inputs.forEach(input => {
-            total += parseInt(input.value) || 0;
-        });
-        
+        const total = PastPaperView.selfMarks();
         const paper = PastPaperView.currentPaper;
         const totalMarks = paper.questions.reduce((sum, q) => sum + q.marks, 0);
         const percentage = Math.round((total / totalMarks) * 100);
@@ -797,7 +799,10 @@ const PastPaperView = {
         const stats = PastPaperView.getStats();
         stats.completed = stats.completed || [];
         stats.scores = stats.scores || {};
-        stats.totalAttempted = (stats.totalAttempted || 0) + paper.questions.length;
+        // Saving again only corrects the score: the questions count once per attempt
+        const firstSave = !PastPaperView.resultsSaved;
+        PastPaperView.resultsSaved = true;
+        if (firstSave) stats.totalAttempted = (stats.totalAttempted || 0) + paper.questions.length;
         
         if (!stats.completed.includes(paper.id)) {
             stats.completed.push(paper.id);
@@ -813,14 +818,21 @@ const PastPaperView = {
         Toast.show(`✅ Results saved! Score: ${percentage}%`, 'success');
         
         // Track with streak system
-        if (typeof StreakSystem !== 'undefined') {
+        if (firstSave && typeof StreakSystem !== 'undefined') {
             paper.questions.forEach(() => StreakSystem.recordActivity('question'));
         }
     },
     
     getStats: () => {
         try {
-            return JSON.parse(localStorage.getItem('csmaster_pastpapers') || '{}');
+            const stats = JSON.parse(localStorage.getItem('csmaster_pastpapers') || '{}');
+            // Scores above 100% could be saved before marks were limited
+            const scores = Object.values(stats.scores || {});
+            if (scores.some(x => x > 100)) {
+                Object.keys(stats.scores).forEach(k => { stats.scores[k] = Math.min(stats.scores[k], 100); });
+                stats.averageScore = Math.round(Object.values(stats.scores).reduce((a, b) => a + b, 0) / scores.length);
+            }
+            return stats;
         } catch (e) {
             return {};
         }

@@ -294,7 +294,7 @@ const ToolsView = {
                 <!-- Bit Shifting Tab -->
                 <div class="conv-content hidden" id="conv-shift">
                     <h4>↔️ Bit Shifting</h4>
-                    <p class="tool-desc">See how left and right shifts multiply/divide by 2</p>
+                    <p class="tool-desc">See how left and right shifts multiply/divide an 8-bit number by 2</p>
                     
                     <div class="shift-input">
                         <label>Enter number (denary):</label>
@@ -336,41 +336,54 @@ const ToolsView = {
         }
     },
 
-    convertFromDenary: (value) => {
-        const num = parseInt(value) || 0;
-        if (num < 0 || num > 255) return;
-        
+    // The converter works with 8 bits (0 to 255). from: the box being typed in.
+    // The other two boxes always show the same number, or are empty.
+    showConversion: (from, num, text) => {
         const binary = Helpers.denaryToBinary(num);
-        const hex = Helpers.denaryToHex(num);
-        
-        document.getElementById('binary-input').value = binary;
-        document.getElementById('hex-input').value = hex;
+        const boxes = { denary: num, binary, hex: Helpers.denaryToHex(num) };
+        Object.keys(boxes).forEach(base => {
+            if (base !== from) document.getElementById(`${base}-input`).value = boxes[base];
+        });
         ToolsView.updateBitVisual(binary);
-        ToolsView.updateConversionWorking('denary', num);
         ToolsView.updateHexBreakdown(binary);
+        ToolsView.updateConversionWorking(from, text);
+    },
+
+    clearConversion: (from, message = 'Enter a number above to see the conversion working') => {
+        ['denary', 'binary', 'hex'].forEach(base => {
+            if (base !== from) document.getElementById(`${base}-input`).value = '';
+        });
+        ToolsView.updateBitVisual('0');
+        ToolsView.updateHexBreakdown('0');
+        document.querySelector('.working-content').textContent = message;
+    },
+
+    convertFromDenary: (value) => {
+        const text = value.trim();
+        if (!text) return ToolsView.clearConversion('denary');
+        const num = Number(text);
+        if (!/^\d+$/.test(text) || num > 255) {
+            return ToolsView.clearConversion('denary', 'Type a whole number from 0 to 255, so it fits in 8 bits.');
+        }
+        ToolsView.showConversion('denary', num, num);
     },
 
     convertFromBinary: (value) => {
-        if (!/^[01]*$/.test(value)) return;
-        const num = Helpers.binaryToDenary(value || '0');
-        
-        document.getElementById('denary-input').value = num;
-        document.getElementById('hex-input').value = Helpers.denaryToHex(num);
-        ToolsView.updateBitVisual(value.padStart(8, '0'));
-        ToolsView.updateConversionWorking('binary', value || '0');
-        ToolsView.updateHexBreakdown(value.padStart(8, '0'));
+        const text = value.trim();
+        if (!text) return ToolsView.clearConversion('binary');
+        if (!/^[01]+$/.test(text)) return ToolsView.clearConversion('binary', 'Binary numbers only use 0 and 1.');
+        const digits = text.replace(/^0+(?=\d)/, '');
+        if (digits.length > 8) return ToolsView.clearConversion('binary', 'Use up to 8 bits (11111111 is 255).');
+        ToolsView.showConversion('binary', Helpers.binaryToDenary(digits), digits);
     },
 
     convertFromHex: (value) => {
-        if (!/^[0-9A-Fa-f]*$/.test(value)) return;
-        const num = Helpers.hexToDenary(value || '0');
-        const binary = Helpers.denaryToBinary(num);
-        
-        document.getElementById('denary-input').value = num;
-        document.getElementById('binary-input').value = binary;
-        ToolsView.updateBitVisual(binary);
-        ToolsView.updateConversionWorking('hex', value || '0');
-        ToolsView.updateHexBreakdown(binary);
+        const text = value.trim();
+        if (!text) return ToolsView.clearConversion('hex');
+        if (!/^[0-9A-Fa-f]+$/.test(text)) return ToolsView.clearConversion('hex', 'Hexadecimal numbers only use 0 to 9 and A to F.');
+        const digits = text.replace(/^0+(?=.)/, '');
+        if (digits.length > 2) return ToolsView.clearConversion('hex', 'Use up to 2 hex digits (FF is 255), so it fits in 8 bits.');
+        ToolsView.showConversion('hex', Helpers.hexToDenary(digits), digits);
     },
 
     toggleBit: (index) => {
@@ -483,34 +496,29 @@ const ToolsView = {
         const sum = dec1 + dec2;
         const overflow = sum > 255;
         
-        // Calculate with carry
-        let carry = '';
+        // Add each column from the right. carries[i] is the 1 brought into column i.
+        const carries = new Array(8).fill('');
         let result = '';
         let carryBit = 0;
         
         for (let i = 7; i >= 0; i--) {
-            const bit1 = parseInt(num1[i]);
-            const bit2 = parseInt(num2[i]);
-            const total = bit1 + bit2 + carryBit;
-            
+            if (carryBit) carries[i] = '1';
+            const total = parseInt(num1[i]) + parseInt(num2[i]) + carryBit;
             result = (total % 2) + result;
             carryBit = Math.floor(total / 2);
-            carry = (i > 0 && (bit1 + bit2 + parseInt(carry[0] || 0)) >= 2 ? '1' : ' ') + carry;
         }
         
-        if (carryBit) {
-            carry = '1' + carry;
-        }
-        
-        document.getElementById('add-carry').textContent = carry.trim() ? `Carry: ${carry}` : '';
+        // Same spacing as the numbers below, so each carry sits above its column
+        document.getElementById('add-carry').innerHTML = carries.includes('1')
+            ? `<span class="num-label">C:</span> ${carries.map(c => c || '&nbsp;').join(' ')}` : '';
         document.getElementById('add-line1').innerHTML = `<span class="num-label">A:</span> ${num1.split('').join(' ')}`;
         document.getElementById('add-line2').innerHTML = `<span class="num-label">B:</span> ${num2.split('').join(' ')} +`;
-        document.getElementById('add-answer').innerHTML = `<span class="num-label">=</span> ${result.split('').join(' ')}`;
+        document.getElementById('add-answer').innerHTML = `<span class="num-label">=&nbsp;</span> ${result.split('').join(' ')}`;
         
         document.getElementById('add-summary').innerHTML = `
             <p>${dec1} + ${dec2} = ${sum}</p>
             <p>Result in binary: <strong>${result}</strong></p>
-            ${overflow ? '<p class="overflow-warning">⚠️ OVERFLOW! Result exceeds 8 bits (255)</p>' : ''}
+            ${overflow ? '<p class="overflow-warning">⚠️ OVERFLOW! Result exceeds 8 bits (255), so the last carry is lost</p>' : ''}
         `;
         
         document.getElementById('addition-result').classList.remove('hidden');
@@ -518,11 +526,20 @@ const ToolsView = {
 
     shiftHistory: [],
 
-    updateShiftDisplay: () => {
-        const num = parseInt(document.getElementById('shift-num').value) || 0;
+    /** The number typed in the shift tool, or null if it doesn't fit in 8 bits */
+    shiftNumber: () => {
+        const text = document.getElementById('shift-num').value.trim();
+        return /^\d+$/.test(text) && Number(text) <= 255 ? Number(text) : null;
+    },
+
+    drawShift: (num) => {
+        const el = document.getElementById('shift-display');
+        if (num === null) {
+            el.textContent = 'Type a whole number from 0 to 255, so it fits in 8 bits.';
+            return;
+        }
         const binary = num.toString(2).padStart(8, '0');
-        
-        document.getElementById('shift-display').innerHTML = `
+        el.innerHTML = `
             <div class="shift-visual">
                 <div class="shift-binary">
                     ${binary.split('').map(b => `<span class="shift-bit ${b === '1' ? 'active' : ''}">${b}</span>`).join('')}
@@ -533,47 +550,41 @@ const ToolsView = {
                 </div>
             </div>
         `;
-        
+    },
+
+    /** A new number was typed: show it and start a new history */
+    updateShiftDisplay: () => {
+        ToolsView.drawShift(ToolsView.shiftNumber());
         ToolsView.shiftHistory = [];
         document.getElementById('history-list').innerHTML = '<p class="empty-history">Perform shifts to see history</p>';
     },
 
     performShift: (direction) => {
-        const input = document.getElementById('shift-num');
-        const current = parseInt(input.value) || 0;
-        let shifted;
-        
-        if (direction === 'left') {
-            shifted = Math.min(current * 2, 255);
-        } else {
-            shifted = Math.floor(current / 2);
+        const current = ToolsView.shiftNumber();
+        if (current === null) {
+            Toast.show('Type a whole number from 0 to 255 first', 'warning');
+            return;
         }
+        const left = direction === 'left';
+        // Only 8 bits are kept: a 1 pushed off either end is lost
+        const shifted = left ? (current << 1) & 255 : current >> 1;
+        const lostBit = left ? current >= 128 : current % 2 === 1;
         
-        // Add to history
-        ToolsView.shiftHistory.push({
-            from: current,
-            to: shifted,
-            direction: direction,
-            operation: direction === 'left' ? '×2' : '÷2'
-        });
-        
-        // Update history display
-        document.getElementById('history-list').innerHTML = ToolsView.shiftHistory.map((h, i) => `
+        ToolsView.shiftHistory.push({ from: current, to: shifted, left });
+        document.getElementById('history-list').innerHTML = ToolsView.shiftHistory.map(h => `
             <div class="history-item">
                 <span>${h.from}</span>
-                <span class="history-arrow">${h.direction === 'left' ? '⬅️' : '➡️'} ${h.operation}</span>
+                <span class="history-arrow">${h.left ? '⬅️ ×2' : '➡️ ÷2'}</span>
                 <span>${h.to}</span>
             </div>
         `).join('');
         
-        input.value = shifted;
-        ToolsView.updateShiftDisplay();
+        document.getElementById('shift-num').value = shifted;
+        ToolsView.drawShift(shifted);
         
-        // Highlight if overflow or truncation
-        if (direction === 'left' && current * 2 > 255) {
-            Toast.show('⚠️ Overflow! Result capped at 255', 'warning');
-        }
-        if (direction === 'right' && current % 2 !== 0) {
+        if (lostBit && left) {
+            Toast.show(`⚠️ Overflow! ${current * 2} needs 9 bits, so the 1 on the left is lost and ${shifted} is left`, 'warning');
+        } else if (lostBit) {
             Toast.show('ℹ️ Remainder lost in right shift', 'info');
         }
     },
@@ -962,11 +973,8 @@ const ToolsView = {
         if (statusEl) {
             statusEl.textContent = 'Stopped';
         }
-        // Restore button visibility
-        const runBtn = document.getElementById('run-btn');
-        const stopBtn = document.getElementById('stop-btn');
-        if (runBtn) runBtn.classList.remove('hidden');
-        if (stopBtn) stopBtn.classList.add('hidden');
+        // runAlgorithm brings the Run button back once the last step has ended.
+        // Bringing it back here let a second run start while the first carried on.
     },
 
     bubbleSortViz: async (delay) => {

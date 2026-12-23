@@ -253,9 +253,9 @@ const StreakSystem = {
                         StreakSystem.showStreakCelebration(data.currentStreak, bonusXP, newReward);
                     }, 500);
                     
-                    // Award XP
+                    // Award XP: the daily bonus, plus the milestone reward if one was reached
                     if (typeof AppState !== 'undefined' && typeof AppState.addXP === 'function') {
-                        AppState.addXP(bonusXP);
+                        AppState.addXP(bonusXP + (newReward ? newReward.xp : 0));
                     }
                     
                     return { completed: true, streak: data.currentStreak, bonusXP, newReward };

@@ -31,10 +31,10 @@
         'csmaster_notes_checks', 'csmaster_notes_exam', 'csmaster_puzzle_modes', 'csmaster_puzzle_stats',
         'csmaster_study_read', 'csmaster_study_rewards', 'csmaster_video_watched',
         'csmaster_cloud_auth', 'csmaster_class_cache', 'csmaster_assign_cache', 'csmaster_my_submissions',
-        'csmaster_sync'
+        'csmaster_sync', 'csmaster_reminded'
     ]);
     // Only useful on this device: never copied online or into a backup file
-    const DEVICE_ONLY = new Set(['csmaster_cloud_auth', 'csmaster_class_cache', 'csmaster_assign_cache', 'csmaster_sync']);
+    const DEVICE_ONLY = new Set(['csmaster_cloud_auth', 'csmaster_class_cache', 'csmaster_assign_cache', 'csmaster_sync', 'csmaster_reminded']);
 
     let ls;
     try { ls = window.localStorage; } catch (e) { ls = null; }

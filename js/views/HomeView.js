@@ -857,7 +857,9 @@ const HomeView = {
             footer: `
                 <button class="btn btn-secondary" id="onboarding-skip">Skip for now</button>
                 <button class="btn btn-primary" id="onboarding-save">Let's Go! 🚀</button>
-            `
+            `,
+            // However it is closed (Skip, the X or Esc), don't ask again on every visit
+            onClose: () => localStorage.setItem(HomeView.ONBOARDING_KEY, 'true')
         });
         
         setTimeout(() => {
@@ -887,7 +889,6 @@ const HomeView = {
             
             // Skip button
             document.getElementById('onboarding-skip')?.addEventListener('click', () => {
-                localStorage.setItem(HomeView.ONBOARDING_KEY, 'true');
                 Modal.close();
             });
             
@@ -905,7 +906,6 @@ const HomeView = {
                 };
                 
                 HomeView.saveUserPreferences(preferences);
-                localStorage.setItem(HomeView.ONBOARDING_KEY, 'true');
                 
                 Modal.close();
                 Toast.show('Welcome! Your preferences have been saved 🎉', 'success');

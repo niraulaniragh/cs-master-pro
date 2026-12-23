@@ -225,7 +225,7 @@ Count: 5</pre>
             description: 'Use a FOR loop to print numbers 1 to 5, each on a new line.',
             hint: 'Use range(1, 6) to get numbers 1 through 5.',
             starterCode: '# Use a for loop to print 1 to 5\n',
-            solution: 'for i in range(1, 5):\n    print(i)',
+            solution: 'for i in range(1, 6):\n    print(i)',
             expectedOutput: '1\n2\n3\n4\n5',
             xp: 20
         },
@@ -431,7 +431,7 @@ Count: 5</pre>
                     <div class="challenge-editor-section">
                         <div class="section-header">
                             <span>📝 Your Code</span>
-                            <button class="btn btn-small btn-ghost" onclick="PlaygroundView.showHint()">💡 Hint</button>
+                            <button class="btn btn-small btn-ghost hint-btn" onclick="PlaygroundView.showHint()">💡 Hint</button>
                         </div>
                         <textarea id="challenge-code" class="challenge-editor" spellcheck="false">${challenge.starterCode}</textarea>
                     </div>
@@ -453,7 +453,7 @@ Count: 5</pre>
                     <button class="btn btn-secondary" onclick="PlaygroundView.resetChallenge()">
                         🔄 Reset
                     </button>
-                    <button class="btn btn-primary btn-large" onclick="PlaygroundView.runChallenge()">
+                    <button class="btn btn-primary btn-large" id="challenge-run" onclick="PlaygroundView.runChallenge()">
                         ▶️ Run & Check
                     </button>
                     <button class="btn btn-ghost" onclick="PlaygroundView.showSolution()">
@@ -492,33 +492,36 @@ Count: 5</pre>
         }
     },
     
-    runChallenge: () => {
+    runChallenge: async () => {
         const challenge = PlaygroundView.currentChallenge;
-        if (!challenge) return;
-        
-        const code = document.getElementById('challenge-code').value;
+        const editor = document.getElementById('challenge-code');
         const outputEl = document.getElementById('challenge-output');
+        const button = document.getElementById('challenge-run');
+        if (!challenge || !editor || !outputEl || (button && button.disabled)) return;
         
-        try {
-            // Simple Python interpreter for checking output
-            const output = PlaygroundView.executePython(code);
-            outputEl.textContent = output;
-            outputEl.className = 'your-output';
-            
-            // Check if correct
-            const expectedNormalized = challenge.expectedOutput.trim();
-            const outputNormalized = output.trim();
-            
-            if (outputNormalized === expectedNormalized) {
-                outputEl.className = 'your-output correct';
-                PlaygroundView.completeChallenge(challenge.id, challenge.xp);
-            } else {
-                outputEl.className = 'your-output incorrect';
-                Toast.show('Not quite right. Check your output!', 'warning');
-            }
-        } catch (error) {
-            outputEl.textContent = 'Error: ' + error.message;
+        if (button) button.disabled = true;
+        outputEl.className = 'your-output';
+        outputEl.textContent = 'Running...';
+        const { output, error } = await PythonRunner.run(editor.value);
+        if (button) button.disabled = false;
+        if (!outputEl.isConnected) return; // they left this challenge while it was running
+        
+        if (error) {
+            outputEl.textContent = output ? `${output.trimEnd()}\n\n${error}` : error;
             outputEl.className = 'your-output error';
+            return;
+        }
+        
+        outputEl.textContent = output || '(Your program did not print anything)';
+        
+        // Spaces at the end of a line can't be seen, so they don't count
+        const tidy = (text) => text.replace(/[ \t]+$/gm, '').trim();
+        if (tidy(output) === tidy(challenge.expectedOutput)) {
+            outputEl.className = 'your-output correct';
+            PlaygroundView.completeChallenge(challenge.id, challenge.xp);
+        } else {
+            outputEl.className = 'your-output incorrect';
+            Toast.show('Not quite right. Check your output!', 'warning');
         }
     },
     
@@ -529,11 +532,7 @@ Count: 5</pre>
             localStorage.setItem('csmaster_completed_challenges', JSON.stringify(completed));
             
             // Award XP
-            if (typeof AppState !== 'undefined') {
-                const user = AppState.getState('user') || {};
-                user.xp = (user.xp || 0) + xp;
-                AppState.setState('user', user);
-            }
+            if (typeof AppState !== 'undefined') AppState.addXP(xp);
             
             // Track with streak
             if (typeof StreakSystem !== 'undefined') {
@@ -843,552 +842,6 @@ Count: 5</pre>
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;');
-    },
-
-    // ==========================================
-    // SIMPLE PYTHON EXECUTOR
-    // ==========================================
-    
-    executePython: (code) => {
-        const output = [];
-        const vars = {};
-        const funcs = {};
-        
-        const lines = code.split('\n');
-        
-        const evaluate = (expr, localVars = {}) => {
-            expr = expr.trim();
-            if (!expr) return undefined;
-            
-            // String literals
-            if ((expr.startsWith('"') && expr.endsWith('"')) || 
-                (expr.startsWith("'") && expr.endsWith("'"))) {
-                return expr.slice(1, -1);
-            }
-            
-            // F-string
-            if (expr.startsWith('f"') || expr.startsWith("f'")) {
-                const str = expr.slice(2, -1);
-                return str.replace(/\{([^}]+)\}/g, (_, e) => {
-                    const val = evaluate(e.trim(), localVars);
-                    if (Array.isArray(val)) return '[' + val.join(', ') + ']';
-                    return String(val);
-                });
-            }
-            
-            // List literal
-            if (expr.startsWith('[') && expr.endsWith(']')) {
-                const inner = expr.slice(1, -1).trim();
-                if (!inner) return [];
-                const items = PlaygroundView.splitByComma(inner);
-                return items.map(item => evaluate(item.trim(), localVars));
-            }
-            
-            // Boolean/None
-            if (expr === 'True') return true;
-            if (expr === 'False') return false;
-            if (expr === 'None') return null;
-            
-            // Numbers
-            if (/^-?\d+$/.test(expr)) return parseInt(expr);
-            if (/^-?\d+\.\d+$/.test(expr)) return parseFloat(expr);
-            
-            // Variable lookup
-            const allVars = { ...vars, ...localVars };
-            if (allVars.hasOwnProperty(expr)) return allVars[expr];
-            
-            // len()
-            if (expr.startsWith('len(') && expr.endsWith(')')) {
-                const arg = evaluate(expr.slice(4, -1), localVars);
-                return arg?.length || 0;
-            }
-            
-            // max(), min(), sum()
-            if (expr.startsWith('max(') && expr.endsWith(')')) {
-                const arg = evaluate(expr.slice(4, -1), localVars);
-                return Array.isArray(arg) ? Math.max(...arg) : arg;
-            }
-            if (expr.startsWith('min(') && expr.endsWith(')')) {
-                const arg = evaluate(expr.slice(4, -1), localVars);
-                return Array.isArray(arg) ? Math.min(...arg) : arg;
-            }
-            if (expr.startsWith('sum(') && expr.endsWith(')')) {
-                const arg = evaluate(expr.slice(4, -1), localVars);
-                return Array.isArray(arg) ? arg.reduce((a, b) => a + b, 0) : arg;
-            }
-            
-            // type()
-            if (expr.startsWith('type(') && expr.endsWith(')')) {
-                const arg = evaluate(expr.slice(5, -1), localVars);
-                if (typeof arg === 'number' && Number.isInteger(arg)) return "<class 'int'>";
-                if (typeof arg === 'number') return "<class 'float'>";
-                if (typeof arg === 'string') return "<class 'str'>";
-                if (typeof arg === 'boolean') return "<class 'bool'>";
-                if (Array.isArray(arg)) return "<class 'list'>";
-                return "<class 'NoneType'>";
-            }
-            
-            // int(), str(), float()
-            if (expr.startsWith('int(') && expr.endsWith(')')) {
-                return parseInt(evaluate(expr.slice(4, -1), localVars)) || 0;
-            }
-            if (expr.startsWith('str(') && expr.endsWith(')')) {
-                const val = evaluate(expr.slice(4, -1), localVars);
-                if (Array.isArray(val)) return '[' + val.map(v => typeof v === 'string' ? `'${v}'` : v).join(', ') + ']';
-                return String(val);
-            }
-            if (expr.startsWith('float(') && expr.endsWith(')')) {
-                return parseFloat(evaluate(expr.slice(6, -1), localVars)) || 0;
-            }
-            
-            // range()
-            if (expr.startsWith('range(') && expr.endsWith(')')) {
-                const args = expr.slice(6, -1).split(',').map(a => evaluate(a.trim(), localVars));
-                const start = args.length > 1 ? args[0] : 0;
-                const end = args.length > 1 ? args[1] : args[0];
-                const step = args[2] || 1;
-                const result = [];
-                for (let i = start; step > 0 ? i < end : i > end; i += step) result.push(i);
-                return result;
-            }
-            
-            // List indexing: list[i]
-            const indexMatch = expr.match(/^(\w+)\[(.+)\]$/);
-            if (indexMatch) {
-                const arr = evaluate(indexMatch[1], localVars);
-                const idx = evaluate(indexMatch[2], localVars);
-                if (Array.isArray(arr) || typeof arr === 'string') {
-                    return idx < 0 ? arr[arr.length + idx] : arr[idx];
-                }
-            }
-            
-            // Slicing: list[a:b]
-            const sliceMatch = expr.match(/^(\w+)\[([^:]*):([^:]*)\]$/);
-            if (sliceMatch) {
-                const arr = evaluate(sliceMatch[1], localVars);
-                const start = sliceMatch[2] ? evaluate(sliceMatch[2], localVars) : 0;
-                const end = sliceMatch[3] ? evaluate(sliceMatch[3], localVars) : arr?.length;
-                if (Array.isArray(arr) || typeof arr === 'string') {
-                    return arr.slice(start, end);
-                }
-            }
-            
-            // String methods
-            if (expr.includes('.upper()')) {
-                const base = evaluate(expr.replace('.upper()', ''), localVars);
-                return String(base).toUpperCase();
-            }
-            if (expr.includes('.lower()')) {
-                const base = evaluate(expr.replace('.lower()', ''), localVars);
-                return String(base).toLowerCase();
-            }
-            if (expr.includes('.strip()')) {
-                const base = evaluate(expr.replace('.strip()', ''), localVars);
-                return String(base).trim();
-            }
-            
-            // Arithmetic with proper operator precedence
-            // Power
-            if (expr.includes('**')) {
-                const parts = expr.split('**');
-                if (parts.length === 2) {
-                    return Math.pow(evaluate(parts[0], localVars), evaluate(parts[1], localVars));
-                }
-            }
-            // Integer division
-            if (expr.includes('//')) {
-                const parts = expr.split('//');
-                if (parts.length === 2) {
-                    return Math.floor(evaluate(parts[0], localVars) / evaluate(parts[1], localVars));
-                }
-            }
-            // Modulus
-            if (expr.includes('%') && !expr.includes('"%')) {
-                const parts = expr.split('%');
-                if (parts.length === 2) {
-                    return evaluate(parts[0], localVars) % evaluate(parts[1], localVars);
-                }
-            }
-            // Multiplication and division
-            if (expr.includes('*') && !expr.includes('**')) {
-                const idx = expr.lastIndexOf('*');
-                return evaluate(expr.slice(0, idx), localVars) * evaluate(expr.slice(idx + 1), localVars);
-            }
-            if (expr.includes('/') && !expr.includes('//')) {
-                const idx = expr.lastIndexOf('/');
-                return evaluate(expr.slice(0, idx), localVars) / evaluate(expr.slice(idx + 1), localVars);
-            }
-            // Addition and subtraction (handle from right to respect precedence)
-            for (let i = expr.length - 1; i >= 0; i--) {
-                if ((expr[i] === '+' || expr[i] === '-') && i > 0) {
-                    const left = evaluate(expr.slice(0, i), localVars);
-                    const right = evaluate(expr.slice(i + 1), localVars);
-                    if (expr[i] === '+') {
-                        if (typeof left === 'string' || typeof right === 'string') {
-                            return String(left) + String(right);
-                        }
-                        return left + right;
-                    }
-                    return left - right;
-                }
-            }
-            
-            // Comparisons
-            if (expr.includes('==')) {
-                const parts = expr.split('==');
-                return evaluate(parts[0], localVars) === evaluate(parts[1], localVars);
-            }
-            if (expr.includes('!=')) {
-                const parts = expr.split('!=');
-                return evaluate(parts[0], localVars) !== evaluate(parts[1], localVars);
-            }
-            if (expr.includes('>=')) {
-                const parts = expr.split('>=');
-                return evaluate(parts[0], localVars) >= evaluate(parts[1], localVars);
-            }
-            if (expr.includes('<=')) {
-                const parts = expr.split('<=');
-                return evaluate(parts[0], localVars) <= evaluate(parts[1], localVars);
-            }
-            if (expr.includes('>')) {
-                const parts = expr.split('>');
-                return evaluate(parts[0], localVars) > evaluate(parts[1], localVars);
-            }
-            if (expr.includes('<')) {
-                const parts = expr.split('<');
-                return evaluate(parts[0], localVars) < evaluate(parts[1], localVars);
-            }
-            
-            // in operator
-            if (expr.includes(' in ')) {
-                const parts = expr.split(' in ');
-                const item = evaluate(parts[0].trim(), localVars);
-                const container = evaluate(parts[1].trim(), localVars);
-                if (typeof container === 'string') return container.includes(item);
-                if (Array.isArray(container)) return container.includes(item);
-                return false;
-            }
-            
-            // Function call
-            const funcMatch = expr.match(/^(\w+)\((.*)\)$/);
-            if (funcMatch && funcs[funcMatch[1]]) {
-                const func = funcs[funcMatch[1]];
-                const argValues = funcMatch[2] ? PlaygroundView.splitByComma(funcMatch[2]).map(a => evaluate(a.trim(), localVars)) : [];
-                const funcVars = {};
-                func.params.forEach((p, i) => funcVars[p] = argValues[i]);
-                return executeBlock(func.body, funcVars);
-            }
-            
-            return expr;
-        };
-        
-        const executeBlock = (blockLines, localVars = {}, returnValue = { value: undefined, returned: false }) => {
-            for (let i = 0; i < blockLines.length && !returnValue.returned; i++) {
-                const line = blockLines[i];
-                const trimmed = line.trim();
-                
-                if (!trimmed || trimmed.startsWith('#')) continue;
-                
-                // Return statement
-                if (trimmed.startsWith('return ')) {
-                    returnValue.value = evaluate(trimmed.slice(7), localVars);
-                    returnValue.returned = true;
-                    return returnValue.value;
-                }
-                if (trimmed === 'return') {
-                    returnValue.returned = true;
-                    return undefined;
-                }
-                
-                // Print statement
-                if (trimmed.startsWith('print(') && trimmed.endsWith(')')) {
-                    const inner = trimmed.slice(6, -1);
-                    if (!inner) {
-                        output.push('');
-                    } else {
-                        const val = evaluate(inner, localVars);
-                        if (Array.isArray(val)) {
-                            output.push('[' + val.map(v => typeof v === 'string' ? `'${v}'` : v).join(', ') + ']');
-                        } else if (val === true) {
-                            output.push('True');
-                        } else if (val === false) {
-                            output.push('False');
-                        } else {
-                            output.push(String(val));
-                        }
-                    }
-                    continue;
-                }
-                
-                // Function definition
-                if (trimmed.startsWith('def ') && trimmed.endsWith(':')) {
-                    const match = trimmed.match(/def\s+(\w+)\s*\(([^)]*)\)\s*:/);
-                    if (match) {
-                        const funcName = match[1];
-                        const params = match[2] ? match[2].split(',').map(p => p.trim()) : [];
-                        
-                        // Collect function body
-                        const bodyLines = [];
-                        const baseIndent = line.search(/\S/);
-                        i++;
-                        while (i < blockLines.length) {
-                            const bodyLine = blockLines[i];
-                            if (bodyLine.trim() === '' || bodyLine.search(/\S/) > baseIndent) {
-                                bodyLines.push(bodyLine);
-                                i++;
-                            } else {
-                                i--;
-                                break;
-                            }
-                        }
-                        funcs[funcName] = { params, body: bodyLines };
-                    }
-                    continue;
-                }
-                
-                // Variable assignment
-                if (trimmed.includes('=') && !trimmed.includes('==') && !trimmed.includes('!=') && 
-                    !trimmed.includes('>=') && !trimmed.includes('<=')) {
-                    
-                    // Compound assignment
-                    if (trimmed.includes('+=')) {
-                        const parts = trimmed.split('+=');
-                        const varName = parts[0].trim();
-                        const target = localVars.hasOwnProperty(varName) ? localVars : vars;
-                        target[varName] = (target[varName] || 0) + evaluate(parts[1].trim(), localVars);
-                    } else if (trimmed.includes('-=')) {
-                        const parts = trimmed.split('-=');
-                        const varName = parts[0].trim();
-                        const target = localVars.hasOwnProperty(varName) ? localVars : vars;
-                        target[varName] = (target[varName] || 0) - evaluate(parts[1].trim(), localVars);
-                    } else if (trimmed.includes('*=')) {
-                        const parts = trimmed.split('*=');
-                        const varName = parts[0].trim();
-                        const target = localVars.hasOwnProperty(varName) ? localVars : vars;
-                        target[varName] = (target[varName] || 1) * evaluate(parts[1].trim(), localVars);
-                    } else {
-                        // Simple assignment
-                        const eqIndex = trimmed.indexOf('=');
-                        const varName = trimmed.slice(0, eqIndex).trim();
-                        const value = evaluate(trimmed.slice(eqIndex + 1).trim(), localVars);
-                        
-                        // Check for list index assignment
-                        const indexAssign = varName.match(/^(\w+)\[(.+)\]$/);
-                        if (indexAssign) {
-                            const arr = vars[indexAssign[1]] || localVars[indexAssign[1]];
-                            const idx = evaluate(indexAssign[2], localVars);
-                            if (Array.isArray(arr)) arr[idx] = value;
-                        } else {
-                            if (localVars.hasOwnProperty(varName)) {
-                                localVars[varName] = value;
-                            } else {
-                                vars[varName] = value;
-                            }
-                        }
-                    }
-                    continue;
-                }
-                
-                // List methods
-                if (trimmed.match(/^\w+\.append\(.+\)$/)) {
-                    const match = trimmed.match(/^(\w+)\.append\((.+)\)$/);
-                    if (match) {
-                        const arr = vars[match[1]] || localVars[match[1]];
-                        if (Array.isArray(arr)) arr.push(evaluate(match[2], localVars));
-                    }
-                    continue;
-                }
-                if (trimmed.match(/^\w+\.sort\(\)$/)) {
-                    const match = trimmed.match(/^(\w+)\.sort\(\)$/);
-                    if (match) {
-                        const arr = vars[match[1]] || localVars[match[1]];
-                        if (Array.isArray(arr)) arr.sort((a, b) => a - b);
-                    }
-                    continue;
-                }
-                
-                // FOR loop
-                if (trimmed.startsWith('for ') && trimmed.endsWith(':')) {
-                    const match = trimmed.match(/for\s+(\w+)\s+in\s+(.+):/);
-                    if (match) {
-                        const loopVar = match[1];
-                        const iterable = evaluate(match[2], localVars);
-                        
-                        // Collect loop body
-                        const bodyLines = [];
-                        const baseIndent = line.search(/\S/);
-                        i++;
-                        while (i < blockLines.length) {
-                            const bodyLine = blockLines[i];
-                            if (bodyLine.trim() === '' || bodyLine.search(/\S/) > baseIndent) {
-                                bodyLines.push(bodyLine);
-                                i++;
-                            } else {
-                                i--;
-                                break;
-                            }
-                        }
-                        
-                        // Execute loop
-                        const items = Array.isArray(iterable) ? iterable : 
-                                     (typeof iterable === 'string' ? iterable.split('') : []);
-                        for (const item of items) {
-                            const loopVars = { ...localVars, [loopVar]: item };
-                            executeBlock(bodyLines, loopVars, returnValue);
-                            if (returnValue.returned) break;
-                        }
-                    }
-                    continue;
-                }
-                
-                // WHILE loop
-                if (trimmed.startsWith('while ') && trimmed.endsWith(':')) {
-                    const condition = trimmed.slice(6, -1).trim();
-                    
-                    // Collect loop body
-                    const bodyLines = [];
-                    const baseIndent = line.search(/\S/);
-                    i++;
-                    while (i < blockLines.length) {
-                        const bodyLine = blockLines[i];
-                        if (bodyLine.trim() === '' || bodyLine.search(/\S/) > baseIndent) {
-                            bodyLines.push(bodyLine);
-                            i++;
-                        } else {
-                            i--;
-                            break;
-                        }
-                    }
-                    
-                    // Execute loop (with safety limit)
-                    let iterations = 0;
-                    while (evaluate(condition, localVars) && iterations < 10000) {
-                        executeBlock(bodyLines, localVars, returnValue);
-                        if (returnValue.returned) break;
-                        iterations++;
-                    }
-                    continue;
-                }
-                
-                // IF statement
-                if (trimmed.startsWith('if ') && trimmed.endsWith(':')) {
-                    const condition = trimmed.slice(3, -1).trim();
-                    
-                    // Collect if body
-                    const ifBody = [];
-                    const baseIndent = line.search(/\S/);
-                    i++;
-                    while (i < blockLines.length) {
-                        const bodyLine = blockLines[i];
-                        const lineIndent = bodyLine.search(/\S/);
-                        const lineTrimmed = bodyLine.trim();
-                        
-                        if (lineTrimmed === '' || lineIndent > baseIndent) {
-                            ifBody.push(bodyLine);
-                            i++;
-                        } else if (lineIndent === baseIndent && (lineTrimmed.startsWith('elif ') || lineTrimmed.startsWith('else:'))) {
-                            break;
-                        } else {
-                            break;
-                        }
-                    }
-                    
-                    // Check for elif/else
-                    const branches = [{ condition, body: ifBody }];
-                    
-                    while (i < blockLines.length) {
-                        const branchLine = blockLines[i];
-                        const branchTrimmed = branchLine.trim();
-                        const branchIndent = branchLine.search(/\S/);
-                        
-                        if (branchIndent === baseIndent && branchTrimmed.startsWith('elif ') && branchTrimmed.endsWith(':')) {
-                            const elifCond = branchTrimmed.slice(5, -1).trim();
-                            const elifBody = [];
-                            i++;
-                            while (i < blockLines.length) {
-                                const bodyLine = blockLines[i];
-                                const lineIndent = bodyLine.search(/\S/);
-                                const lineTrimmed = bodyLine.trim();
-                                if (lineTrimmed === '' || lineIndent > baseIndent) {
-                                    elifBody.push(bodyLine);
-                                    i++;
-                                } else {
-                                    break;
-                                }
-                            }
-                            branches.push({ condition: elifCond, body: elifBody });
-                        } else if (branchIndent === baseIndent && branchTrimmed === 'else:') {
-                            const elseBody = [];
-                            i++;
-                            while (i < blockLines.length) {
-                                const bodyLine = blockLines[i];
-                                const lineIndent = bodyLine.search(/\S/);
-                                if (bodyLine.trim() === '' || lineIndent > baseIndent) {
-                                    elseBody.push(bodyLine);
-                                    i++;
-                                } else {
-                                    break;
-                                }
-                            }
-                            branches.push({ condition: 'True', body: elseBody });
-                            break;
-                        } else {
-                            break;
-                        }
-                    }
-                    i--; // Adjust for outer loop increment
-                    
-                    // Execute first matching branch
-                    for (const branch of branches) {
-                        if (evaluate(branch.condition, localVars)) {
-                            executeBlock(branch.body, localVars, returnValue);
-                            break;
-                        }
-                    }
-                    continue;
-                }
-            }
-            
-            return returnValue.value;
-        };
-        
-        executeBlock(lines);
-        return output.join('\n');
-    },
-    
-    splitByComma: (str) => {
-        const result = [];
-        let current = '';
-        let depth = 0;
-        let inString = false;
-        let stringChar = '';
-        
-        for (let i = 0; i < str.length; i++) {
-            const char = str[i];
-            
-            if (!inString && (char === '"' || char === "'")) {
-                inString = true;
-                stringChar = char;
-            } else if (inString && char === stringChar) {
-                inString = false;
-            }
-            
-            if (!inString) {
-                if (char === '[' || char === '(' || char === '{') depth++;
-                if (char === ']' || char === ')' || char === '}') depth--;
-                
-                if (char === ',' && depth === 0) {
-                    result.push(current.trim());
-                    current = '';
-                    continue;
-                }
-            }
-            
-            current += char;
-        }
-        
-        if (current.trim()) result.push(current.trim());
-        return result;
     },
 
     // ==========================================

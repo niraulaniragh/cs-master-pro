@@ -1009,3 +1009,23 @@ html.light-mode .notes-content .extra-note { background: rgba(168, 90, 7, 0.05) 
 @media print {
     .lx-top, .lx-cta, .lx-foot { display: none !important; }
 }
+
+/* ---------- 16. Settings and small fixes ---------- */
+/* Pop-ups cover the menu bar on phones too (the bar sits above everything else there) */
+body.modal-open #main-nav { z-index: 400 !important; }
+.modal { max-height: 90dvh; }
+
+/* Quiz: countdown, and the chosen answer when feedback waits until the end */
+.quiz-timer { float: right; padding: 4px 12px; border-radius: 999px; background: var(--bg-elevated); color: var(--text-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
+.quiz-timer.low { color: var(--error-light); }
+.option-btn.picked { border-color: var(--primary); background: var(--bg-hover); }
+
+/* Settings > Study > Show Hints */
+.no-hints .hint-btn, .no-hints .fc-hint-btn { display: none !important; }
+
+/* Settings > Accessibility > Large Click Targets */
+.large-targets :is(.btn, .tab-btn, .conv-tab, .mode-tab, .settings-nav-item, .nav-link, .option-btn, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"])) { min-height: 52px; }
+.large-targets :is(.modal-close, .sound-toggle, .user-menu-btn, .bit) { min-width: 52px; min-height: 52px; }
+
+/* Binary addition: the small carries use the same letter spacing as the numbers below them */
+.add-carry { letter-spacing: 8px; font-size: 1em; height: auto; }

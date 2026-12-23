@@ -100,6 +100,7 @@ const App = (() => {
             });
 
             safeInit('MobileMenu', setupMobileMenu);
+            safeInit('Reminders', Reminders.init);
 
             // Bring in anything this account saved in another browser, behind the
             // loading screen (it waits a few seconds at most)
@@ -897,6 +898,12 @@ const App = (() => {
                     App.showProfile();
                 });
             }
+            // Enter in the password box: without this the browser reloads the page
+            // with the password in its address
+            document.getElementById('delete-account-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (confirmBtn) confirmBtn.click();
+            });
             if (confirmBtn) {
                 confirmBtn.addEventListener('click', () => {
                     const form = document.getElementById('delete-account-form');

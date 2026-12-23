@@ -270,9 +270,22 @@ const Router = (() => {
 
             // Handle browser back/forward
             window.addEventListener('popstate', (e) => {
-                const route = (e.state && e.state.route) || 'home';
+                const hash = window.location.hash.slice(1);
+                let route = e.state && e.state.route;
+                if (!route) {
+                    // An address typed by hand or a plain #link has no saved page.
+                    // One that isn't a page (such as "Skip to main content") stays on
+                    // this page, and is saved with it so Back can return here.
+                    if (hash && !routes[hash]) {
+                        try { history.replaceState({ route: getCurrentRoute(), params: {} }, ''); } catch (err) { /* non-critical */ }
+                        return;
+                    }
+                    route = hash || (Auth.isLoggedIn() ? 'home' : 'landing');
+                }
                 const params = (e.state && e.state.params) || {};
-                navigate(route, params, false);
+                // Pressed while another page is still opening: go there straight after,
+                // or the page shown wouldn't match the address
+                whenShown(() => navigate(route, params, false));
             });
 
             // Check for initial hash route
@@ -291,6 +304,8 @@ const Router = (() => {
             }
             
             isInitialized = true;
+            // Remember which page this is, so Back can return to it
+            try { history.replaceState({ route: initialRoute, params: {} }, ''); } catch (e) { /* non-critical */ }
             navigate(initialRoute, {}, false);
             
         } catch (error) {

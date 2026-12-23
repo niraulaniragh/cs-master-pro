@@ -152,6 +152,8 @@ const Leaderboard = {
 
                     localUsers = Object.values(users)
                         .filter(user => user && typeof user === 'object')
+                        // Settings > Privacy > "Show on Leaderboard": hidden from everyone else
+                        .filter(user => user.email === currentEmail || !(user.profile && user.profile.settings && user.profile.settings.showOnLeaderboard === false))
                         .map(user => {
                             const profile = user.profile || {};
                             const isCurrentUser = (currentEmail && user.email && user.email.toLowerCase() === currentEmail.toLowerCase()) ||
