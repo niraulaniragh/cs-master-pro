@@ -14,7 +14,7 @@ const GuestLimiter = (function() {
         topics: 2,           // Topics accessible in learn view
         tools: 2,            // Tools accessible
         notes: 1,            // Notes viewable per topic
-        pastPapers: 0        // Past papers (premium only)
+        pastPapers: 0        // Exam-style papers (account needed)
     };
     
     // Track guest usage in session (persisted to sessionStorage)
@@ -211,7 +211,7 @@ const GuestLimiter = (function() {
         if (sessionUsage.topicsViewed.length >= LIMITS.topics) {
             return {
                 allowed: false,
-                reason: `You've explored ${LIMITS.topics} topics. Sign up to access all 10 IGCSE topics!`,
+                reason: `You've explored ${LIMITS.topics} topics. Sign up to access all 10 International GCSE topics!`,
                 showSignup: true
             };
         }
@@ -313,7 +313,7 @@ const GuestLimiter = (function() {
                         <li>✅ ${gameCount()} games, including arcade and skill games</li>
                         <li>✅ Progress tracking & XP</li>
                         <li>✅ Achievements & streaks</li>
-                        <li>✅ Past paper practice</li>
+                        <li>✅ Exam-style practice papers</li>
                     </ul>
                 </div>
                 <div class="guest-limit-actions">

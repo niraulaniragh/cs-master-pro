@@ -5,7 +5,7 @@
  * order to rebuild it. From level 3 a trap line joins the pile: a line with a
  * classic bug, which explains itself if you pick it. Two slips are allowed per
  * program; the third shows the full answer. Original programs written for
- * CS Master Pro (Edexcel IGCSE 4CP0, Python 3).
+ * CS Master Pro (Edexcel International GCSE 4CP0, Python 3).
  */
 const CodeShuffle = (() => {
     'use strict';

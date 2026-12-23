@@ -859,10 +859,10 @@ const TeacherView = {
     getGameTitle: (gameType) => {
         const titles = {
             'race': '🏎️ Car Race',
-            'crypto': '🔐 Crypto Hack',
+            'crypto': '🔐 Vault Breaker',
             'tower': '🛡️ Firewall Defense',
             'factory': '🏭 Factory',
-            'gold': '💰 Gold Quest',
+            'gold': '💰 Code Miner',
             'speedrun': '⚡ Speed Run',
             'battle': '⚔️ Battle Mode'
         };
@@ -889,7 +889,7 @@ const TeacherView = {
                             </button>
                             <button type="button" class="game-type-btn" data-type="crypto" onclick="TeacherView.selectGameType('crypto', this)">
                                 <span class="type-icon">🔐</span>
-                                <span class="type-name">Crypto Hack</span>
+                                <span class="type-name">Vault Breaker</span>
                                 <span class="type-desc">Hack the vault!</span>
                             </button>
                             <button type="button" class="game-type-btn" data-type="tower" onclick="TeacherView.selectGameType('tower', this)">
@@ -904,7 +904,7 @@ const TeacherView = {
                             </button>
                             <button type="button" class="game-type-btn" data-type="gold" onclick="TeacherView.selectGameType('gold', this)">
                                 <span class="type-icon">💰</span>
-                                <span class="type-name">Gold Quest</span>
+                                <span class="type-name">Code Miner</span>
                                 <span class="type-desc">Mine for gold!</span>
                             </button>
                             <button type="button" class="game-type-btn" data-type="speedrun" onclick="TeacherView.selectGameType('speedrun', this)">

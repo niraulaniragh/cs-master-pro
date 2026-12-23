@@ -154,7 +154,7 @@ const BossBattle = {
             name: 'The Examinator',
             topic: 'all',
             icon: '💀',
-            description: 'Ultimate IGCSE Challenge',
+            description: 'Ultimate International GCSE Challenge',
             hp: 200,
             attack: 22,
             color: '#fbbf24',

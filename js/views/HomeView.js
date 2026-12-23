@@ -156,7 +156,7 @@ const HomeView = {
                             <button class="quick-btn-new" onclick="Router.navigate('pastpapers')">
                                 <div class="quick-icon-lg" style="background: linear-gradient(135deg, #ec4899, #f472b6);">📝</div>
                                 <div class="quick-info">
-                                    <span class="quick-title">Past Papers</span>
+                                    <span class="quick-title">Exam-Style Papers</span>
                                     <span class="quick-desc">Exam practice</span>
                                 </div>
                             </button>

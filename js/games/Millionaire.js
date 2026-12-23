@@ -1,8 +1,7 @@
 /**
- * Millionaire.js - Who Wants to Be a Millionaire Style Quiz
+ * Millionaire.js - "Million XP Challenge", a 15-question quiz
  * 15 questions of escalating difficulty
- * Features: Lifelines, dramatic reveals, XP milestones
- * Enhanced with TV show atmosphere!
+ * Features: Power-ups, dramatic reveals, XP milestones
  */
 
 const Millionaire = {
@@ -29,7 +28,7 @@ const Millionaire = {
     hostCommentary: {
         intro: [
             "Welcome back! The tension is palpable...",
-            "Let's play Who Wants to Be a CS Master!",
+            "Let's play the Million XP Challenge!",
             "The stakes couldn't be higher!"
         ],
         newQuestion: [
@@ -39,7 +38,7 @@ const Millionaire = {
         ],
         thinking: [
             "Take your time, there's no rush...",
-            "The audience is on the edge of their seats...",
+            "The next checkpoint is waiting...",
             "Think carefully now..."
         ],
         highStakes: [
@@ -58,7 +57,7 @@ const Millionaire = {
             "The correct answer was right there..."
         ],
         finalAnswer: [
-            "Is that your final answer?",
+            "Happy with that answer?",
             "You're locking that in?",
             "No going back after this!"
         ]
@@ -156,7 +155,7 @@ const Millionaire = {
                 
                 <div class="game-header millionaire-header">
                     <div class="game-icon">💰</div>
-                    <h2>Who Wants to Be a CS Master?</h2>
+                    <h2>Million XP Challenge</h2>
                     <p>Answer 15 questions to win 1,000,000 XP!</p>
                 </div>
                 
@@ -180,26 +179,26 @@ const Millionaire = {
                         <h4>📜 Rules</h4>
                         <ul>
                             <li>Answer 15 questions of increasing difficulty</li>
-                            <li>Questions 5, 10, and 15 are <strong>safe havens</strong></li>
-                            <li>Wrong answer = Game over (keep safe haven XP)</li>
-                            <li>You can walk away at any time with your current XP</li>
+                            <li>Questions 5, 10, and 15 are <strong>checkpoints</strong></li>
+                            <li>Wrong answer = Game over (keep your checkpoint XP)</li>
+                            <li>You can stop at any time and keep your current XP</li>
                         </ul>
                     </div>
                     
                     <div class="mill-lifelines-preview">
-                        <h4>🆘 Lifelines</h4>
+                        <h4>⚡ Power-ups</h4>
                         <div class="mill-lifeline-icons">
                             <div class="mill-ll-icon">
-                                <span>50:50</span>
-                                <small>Remove 2 wrong answers</small>
+                                <span>🧹</span>
+                                <small>Debug: remove 2 wrong answers</small>
                             </div>
                             <div class="mill-ll-icon">
                                 <span>👥</span>
-                                <small>Ask the Audience</small>
+                                <small>Class Poll</small>
                             </div>
                             <div class="mill-ll-icon">
-                                <span>📞</span>
-                                <small>Phone a Friend</small>
+                                <span>💡</span>
+                                <small>Ask a Tutor</small>
                             </div>
                         </div>
                     </div>
@@ -211,6 +210,15 @@ const Millionaire = {
                 </div>
             </div>
         `;
+    },
+
+    // 15 questions, easiest first: five of each level, topped up from the rest
+    // when a topic doesn't have enough of one level
+    pickByLevel: (list) => {
+        const level = (q) => q.level || 2;
+        const picked = [1, 2, 3].flatMap(l => list.filter(q => level(q) === l).slice(0, 5));
+        const rest = list.filter(q => !picked.includes(q));
+        return picked.concat(rest.slice(0, 15 - picked.length)).sort((a, b) => level(a) - level(b));
     },
 
     startGame: () => {
@@ -228,12 +236,9 @@ const Millionaire = {
                 ? shuffleArray 
                 : (arr) => [...arr].sort(() => Math.random() - 0.5);
             
-            // Get questions sorted by difficulty
-            const allQuestions = shuffle(typeof GameJuice !== 'undefined' ? GameJuice.pool({ min: 15, count: 15 }) : [...QUESTIONS]);
-            
-            // Try to pick questions of increasing difficulty
-            // For now, just shuffle and pick 15
-            Millionaire.questions = allQuestions.slice(0, 15);
+            // Five easy questions, then five medium, then five hard
+            const allQuestions = shuffle(typeof GameJuice !== 'undefined' ? GameJuice.pool({ min: 15, count: 90 }) : [...QUESTIONS]);
+            Millionaire.questions = Millionaire.pickByLevel(allQuestions);
             
             if (Millionaire.questions.length < 15) {
                 if (typeof Toast !== 'undefined' && Toast?.show) {
@@ -278,7 +283,7 @@ const Millionaire = {
             <div class="mill-game-view">
                 <div class="mill-top-bar">
                     <button class="mill-walk-away" onclick="Millionaire.walkAway()">
-                        🚶 Walk Away
+                        💾 Stop & Keep XP
                     </button>
                     <div class="mill-current-prize" id="mill-current-prize">
                         ${Millionaire.currentPrize.toLocaleString()} XP
@@ -299,15 +304,15 @@ const Millionaire = {
                     <div class="mill-lifelines" id="mill-lifelines">
                         <button class="mill-lifeline ${Millionaire.lifelines.fiftyFifty ? '' : 'used'}" 
                                 onclick="Millionaire.useFiftyFifty()" id="ll-fifty">
-                            50:50
+                            🧹 Debug
                         </button>
                         <button class="mill-lifeline ${Millionaire.lifelines.askAudience ? '' : 'used'}" 
                                 onclick="Millionaire.useAskAudience()" id="ll-audience">
-                            👥 Audience
+                            👥 Class Poll
                         </button>
                         <button class="mill-lifeline ${Millionaire.lifelines.phoneFriend ? '' : 'used'}" 
                                 onclick="Millionaire.usePhoneFriend()" id="ll-phone">
-                            📞 Friend
+                            💡 Tutor
                         </button>
                     </div>
                     
@@ -338,7 +343,9 @@ const Millionaire = {
     },
 
     showQuestion: () => {
-        if (!Millionaire.isPlaying || Millionaire.currentQuestion >= Millionaire.questions.length) {
+        // Closed or stopped while waiting for the next question: that isn't a win
+        if (!Millionaire.isPlaying) return;
+        if (Millionaire.currentQuestion >= Millionaire.questions.length) {
             Millionaire.winGame();
             return;
         }
@@ -467,7 +474,7 @@ const Millionaire = {
             </p>
             <div class="mill-confirm-buttons">
                 <button class="btn btn-primary ${isHigh ? 'pulse-attention' : ''}" onclick="Millionaire.lockAnswer()">
-                    ✅ Final Answer!
+                    ✅ Submit Answer
                 </button>
                 <button class="btn btn-secondary" onclick="this.parentElement.parentElement.remove()">
                     🔄 Change Answer
@@ -578,6 +585,7 @@ const Millionaire = {
             }
             
             setTimeout(() => {
+                if (!Millionaire.isPlaying) return;
                 if (isCorrect) {
                     Millionaire.correctAnswer();
                 } else {
@@ -615,7 +623,7 @@ const Millionaire = {
     wrongAnswer: () => {
         Millionaire.isPlaying = false;
         
-        // Calculate winnings (drop to last safe haven)
+        // Calculate winnings (drop to last checkpoint)
         let finalPrize = 0;
         for (let i = Millionaire.currentQuestion - 1; i >= 0; i--) {
             if (Millionaire.safeHavens.includes(i)) {
@@ -628,7 +636,7 @@ const Millionaire = {
     },
 
     walkAway: async () => {
-        if (!(await Ask.confirm({ title: 'Walk away?', message: `You keep ${Millionaire.currentPrize.toLocaleString()} XP and the game ends.`, ok: 'Walk away', cancel: 'Keep playing', icon: 'fa-person-walking-arrow-right' }))) {
+        if (!(await Ask.confirm({ title: 'Stop here?', message: `You keep ${Millionaire.currentPrize.toLocaleString()} XP and the game ends.`, ok: 'Stop and keep it', cancel: 'Keep playing', icon: 'fa-person-walking-arrow-right' }))) {
             return;
         }
         if (!Millionaire.isPlaying) return;
@@ -682,7 +690,7 @@ const Millionaire = {
         Millionaire.showHostCommentary("Two wrong answers have been removed!");
         
         if (typeof Toast !== 'undefined' && Toast?.show) {
-            Toast.show('50:50 used! Two wrong answers removed.', 'info');
+            Toast.show('Debug used! Two wrong answers removed.', 'info');
         }
     },
 
@@ -725,8 +733,8 @@ const Millionaire = {
         // Show results with animation
         const resultsHtml = `
             <div class="mill-audience-results">
-                <h4>👥 Audience Poll Results</h4>
-                <div class="audience-poll-intro">The audience has voted...</div>
+                <h4>👥 Class Poll Results</h4>
+                <div class="audience-poll-intro">The class has voted...</div>
                 <div class="audience-bars">
                     ${['A', 'B', 'C', 'D'].map((letter, i) => `
                         <div class="audience-bar">
@@ -758,7 +766,7 @@ const Millionaire = {
             }, 100);
         }
         
-        Millionaire.showHostCommentary("Let's see what the audience thinks!");
+        Millionaire.showHostCommentary("Let's see what the class thinks!");
     },
 
     usePhoneFriend: () => {
@@ -792,7 +800,7 @@ const Millionaire = {
             ? (70 + Math.floor(Math.random() * 25)) 
             : (30 + Math.floor(Math.random() * 40));
         
-        const friendNames = ['Professor Alex', 'Dr. Sam', 'Tech Guru Jordan', 'Casey from MIT', 'Morgan the Developer'];
+        const friendNames = ['Professor Alex', 'Dr. Sam', 'Tech Guru Jordan', 'Casey the Coder', 'Morgan the Developer'];
         const friendName = shuffleArray(friendNames)[0];
         
         const suggestedLetter = letters[suggestedIndex] || 'A';
@@ -803,9 +811,9 @@ const Millionaire = {
         
         const dialogHtml = `
             <div class="mill-phone-dialog">
-                <div class="phone-ringing">📞 Calling ${Millionaire.escapeHtml(friendName)}...</div>
+                <div class="phone-ringing">💡 Asking ${Millionaire.escapeHtml(friendName)}...</div>
                 <div class="phone-connected" style="display:none">
-                    <h4>📞 ${Millionaire.escapeHtml(friendName)}</h4>
+                    <h4>💡 ${Millionaire.escapeHtml(friendName)}</h4>
                     <p class="phone-message">
                         "Hmm, let me think... I'm pretty sure it's 
                         <strong>${suggestedLetter}: ${Millionaire.escapeHtml(suggestedText)}</strong>. 
@@ -831,7 +839,7 @@ const Millionaire = {
             }, 1500);
         }
         
-        Millionaire.showHostCommentary("Let's phone a friend!");
+        Millionaire.showHostCommentary("Let's ask a tutor!");
     },
 
     endGame: (walkedAway, prize, isMillionaire = false) => {
@@ -869,7 +877,7 @@ const Millionaire = {
             
             <div class="mill-results">
                 <div class="mill-result-banner ${isMillionaire ? 'millionaire' : walkedAway ? 'walked' : 'lost'}">
-                    ${isMillionaire ? '🎉 YOU\'RE A CS MILLIONAIRE! 🎉' : walkedAway ? '🚶 You walked away!' : '💔 Game Over'}
+                    ${isMillionaire ? '🎉 YOU EARNED 1,000,000 XP! 🎉' : walkedAway ? '💾 You stopped and kept your XP!' : '💔 Game Over'}
                 </div>
                 
                 ${isMillionaire ? '<div class="mill-confetti">🎊✨🎉✨🎊</div>' : ''}

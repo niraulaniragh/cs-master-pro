@@ -211,7 +211,7 @@ const GamesView = {
         },
         {
             id: 'type-racer',
-            name: 'Type Racer',
+            name: 'Code Typer',
             icon: '⌨️',
             color: '#06b6d4',
             description: 'Boost your typing speed with code snippets and definitions.',
@@ -222,11 +222,11 @@ const GamesView = {
         },
         {
             id: 'millionaire',
-            name: 'Who Wants to Be a CS Master?',
+            name: 'Million XP Challenge',
             icon: '💰',
             color: '#3b82f6',
-            description: 'Answer 15 escalating questions to win 1,000,000 XP! Use lifelines wisely.',
-            features: ['Lifelines', 'Safe havens', 'Escalating difficulty'],
+            description: 'Answer 15 escalating questions to win 1,000,000 XP! Use your power-ups wisely.',
+            features: ['Power-ups', 'Checkpoints', 'Escalating difficulty'],
             action: 'Millionaire.open()',
             difficulty: 'Hard',
             category: 'battle'
@@ -255,7 +255,7 @@ const GamesView = {
         },
         {
             id: 'gold-quest',
-            name: 'Gold Quest',
+            name: 'Code Miner',
             icon: '⛏️',
             color: '#fbbf24',
             description: 'Mine for treasure by answering questions. Upgrade your gear!',
@@ -467,7 +467,7 @@ const GamesView = {
                     ${GameJuice.topicChoices().map(c => `<option value="${c.id}" ${c.id === current ? 'selected' : ''}>${GamesView.escapeHtml(c.label)}</option>`).join('')}
                 </select>
             </div>
-            <p class="gp-note">Used by the arcade games, Fact or Fake, Speed Run, Battle Mode, Millionaire, Gold Quest, Code Factory and Firewall Defense. The other skill games make their own endless questions. <b>Calculation drills</b> are endless fresh questions on binary, hex, shifts, file sizes, logic and more, each with the working shown.</p>
+            <p class="gp-note">Used by the arcade games, Fact or Fake, Speed Run, Battle Mode, Million XP Challenge, Code Miner, Code Factory and Firewall Defense. The other skill games make their own endless questions. <b>Calculation drills</b> are endless fresh questions on binary, hex, shifts, file sizes, logic and more, each with the working shown.</p>
             <div class="gp-actions">
                 <button class="gp-btn primary" onclick="GamesView.playDrills('packet-runner')">🔢 Drill in Packet Runner</button>
                 <button class="gp-btn" onclick="GamesView.playDrills('speed-run')">⚡ Drill in Speed Run</button>
@@ -685,7 +685,7 @@ const GamesView = {
             const millStats = GamesView.safeParseJSON('csmaster_millionaire_stats');
             total += parseInt(millStats.gamesPlayed) || 0;
             
-            // Type Racer
+            // Code Typer
             const trStats = GamesView.safeParseJSON('csmaster_typeracer_stats');
             total += parseInt(trStats.racesCompleted) || 0;
             
@@ -829,7 +829,7 @@ const GamesView = {
                     allEntries.push({
                         username: entry?.username || 'Anonymous',
                         score: parseInt(entry?.score) || 0,
-                        game: 'Millionaire',
+                        game: 'Million XP Challenge',
                         icon: '💰'
                     });
                 });
@@ -855,10 +855,10 @@ const GamesView = {
             if (top5.length === 0) {
                 const demoEntries = [
                     { username: 'DemoStudent', score: 3850, game: 'Speed Run', icon: '⚡' },
-                    { username: 'CodeNinja', score: 1000000, game: 'Millionaire', icon: '💰' },
+                    { username: 'CodeNinja', score: 1000000, game: 'Million XP Challenge', icon: '💰' },
                     { username: 'AlgoQueen', score: 45800, game: 'Boss Battle', icon: '⚔️' },
                     { username: 'ByteWizard', score: 3200, game: 'Speed Run', icon: '⚡' },
-                    { username: 'DataDragon', score: 500000, game: 'Millionaire', icon: '💰' }
+                    { username: 'DataDragon', score: 500000, game: 'Million XP Challenge', icon: '💰' }
                 ];
                 
                 // Only use showcase data in demo presentation mode
@@ -924,10 +924,10 @@ const GamesView = {
                 { id: 'speed_master', name: 'Speed Master', icon: '🏎️', description: 'Score 2000+ in Speed Run' },
                 { id: 'battle_veteran', name: 'Battle Veteran', icon: '⚔️', description: 'Win 10 battles' },
                 { id: 'undefeated', name: 'Undefeated', icon: '🏆', description: '5 win streak in Battle Mode' },
-                { id: 'speed_typist', name: 'Speed Typist', icon: '⌨️', description: '60+ WPM in Type Racer' },
-                { id: 'perfect_accuracy', name: 'Perfect Accuracy', icon: '🎯', description: '100% accuracy in Type Racer' },
-                { id: 'millionaire', name: 'CS Millionaire', icon: '💰', description: 'Win 1,000,000 XP in Millionaire' },
-                { id: 'quiz_master', name: 'Quiz Master', icon: '🧠', description: 'Reach question 10 in Millionaire' },
+                { id: 'speed_typist', name: 'Speed Typist', icon: '⌨️', description: '60+ WPM in Code Typer' },
+                { id: 'perfect_accuracy', name: 'Perfect Accuracy', icon: '🎯', description: '100% accuracy in Code Typer' },
+                { id: 'millionaire', name: 'Million XP Club', icon: '💰', description: 'Win 1,000,000 XP in the Million XP Challenge' },
+                { id: 'quiz_master', name: 'Quiz Master', icon: '🧠', description: 'Reach question 10 in the Million XP Challenge' },
                 { id: 'boss_slayer', name: 'Boss Slayer', icon: '🗡️', description: 'Defeat any boss' },
                 { id: 'champion', name: 'Champion', icon: '👑', description: 'Defeat The Examinator' },
                 { id: 'flawless', name: 'Flawless Victory', icon: '⭐', description: 'Defeat boss with full HP' }

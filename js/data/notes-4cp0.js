@@ -170,10 +170,6 @@ NotesSpec.addTo('problem-solving', 'Algorithms & Flowcharts', `
 </table>
 `);
 
-NotesSpec.addTo('problem-solving', 'Pseudocode Examples', `
-<div class="info-box">These examples use a simplified pseudocode style. Exam questions use Pearson's command set (<code>SET … TO</code>, <code>SEND … TO DISPLAY</code>), which is explained in the <strong>Pseudocode</strong> section.</div>
-`, 'start');
-
 NotesSpec.place('problem-solving', 'Decomposition', {
     content: `
 <h2>Decomposition and Problem Analysis</h2>

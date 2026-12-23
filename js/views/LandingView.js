@@ -19,7 +19,8 @@ const LandingView = {
             topics,
             questions: roundDown(quiz + exam),
             quizQuestions: roundDown(quiz),
-            games: 14
+            // the same count as the Games page
+            games: typeof GamesView !== 'undefined' && GamesView.getGames ? GamesView.getGames().length : 19
         };
     },
 
@@ -127,7 +128,7 @@ const LandingView = {
         const inside = [
             ['notes', 'Study notes', 'Short notes for every part of the 4CP0 specification. Each one has a plain-English summary, common mistakes and an exam question you mark yourself.'],
             ['quiz', 'Practice questions', `${c.quizQuestions} questions with an explanation for every answer, plus flashcards. Questions you get wrong come back for review.`],
-            ['papers', 'Past papers', 'Exam-style papers with mark schemes, timed like the real exam.'],
+            ['papers', 'Exam-style papers', 'Timed practice papers with mark schemes, so you can check your own answers.'],
             ['games', 'Games', `${c.games} games built on exam-style questions, from quick quizzes to arcade and tower-defence games.`],
             ['code', 'Code playground', 'Write and run Python in your browser, ready for the Paper 2 practical. Nothing to install.'],
             ['tools', 'Tools', 'Binary and hex converters, logic gates, a file-size calculator, ciphers and trace tables.']
@@ -156,8 +157,8 @@ const LandingView = {
                     <div class="lx-in">
                         <div class="lx-hero-copy">
                             <p class="lx-kicker">Edexcel International GCSE Computer Science (4CP0)</p>
-                            <h1>Everything you need to revise for IGCSE Computer Science</h1>
-                            <p class="lx-lead">Short notes for every part of the specification, ${c.quizQuestions} practice questions with explanations, timed exam papers and ${c.games} games. It's free, and it saves your progress.</p>
+                            <h1>Everything you need to revise for International GCSE Computer Science</h1>
+                            <p class="lx-lead">Short notes for every part of the specification, ${c.quizQuestions} practice questions with explanations, timed exam-style papers and ${c.games} games. It's free, and it saves your progress.</p>
                             <div class="lx-ctas">
                                 <button type="button" class="lx-btn primary" onclick="${signup}">Create a free account</button>
                                 <button type="button" class="lx-btn ghost" onclick="${login}">Log in</button>

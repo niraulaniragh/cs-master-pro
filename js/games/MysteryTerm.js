@@ -4,7 +4,7 @@
  * A key term hides behind three clues, from vague to almost a giveaway. Guess
  * after the first clue for the most points, or ask for another clue to play
  * safe. Recalling a word from its meaning is exactly what exam definitions
- * need. Original clues written for CS Master Pro (Edexcel IGCSE 4CP0).
+ * need. Original clues written for CS Master Pro (Edexcel International GCSE 4CP0).
  */
 const MysteryTerm = (() => {
     'use strict';

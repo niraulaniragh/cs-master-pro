@@ -1,5 +1,5 @@
 /**
- * PracticeView.js - Quiz, Flashcard & Past Paper Study Mode
+ * PracticeView.js - Quiz, Flashcard & Exam-Style Question Mode
  * With keyboard navigation and touch gesture support
  */
 
@@ -65,7 +65,7 @@ const PracticeView = {
                         🗂️ Flashcards
                     </button>
                     <button class="tab-btn" data-mode="pastpaper" onclick="PracticeView.switchMode('pastpaper')">
-                        📄 Past Papers
+                        📄 Exam-Style
                     </button>
                 </div>
                 
@@ -128,8 +128,8 @@ const PracticeView = {
                 
                 <!-- Past Paper Setup -->
                 <div class="pastpaper-setup hidden" id="pastpaper-setup">
-                    <h2>📄 Past Paper Questions</h2>
-                    <p>Practice exam-style extended response questions</p>
+                    <h2>📄 Exam-Style Questions</h2>
+                    <p>Practice writing longer answers. These are not official past paper questions.</p>
                     
                     <div class="setup-options">
                         <div class="option-group">
@@ -153,7 +153,7 @@ const PracticeView = {
                             <span class="info-icon">📋</span>
                             <div class="info-text">
                                 <strong>Check the mark scheme</strong>
-                                <span>Compare your answer against examiner's points</span>
+                                <span>Compare your answer against the marking points</span>
                             </div>
                         </div>
                         <div class="info-card">
@@ -1315,14 +1315,14 @@ const PracticeView = {
     startPastPaper: () => {
         try {
             if (typeof getPastPaperQuestionsByTopic !== 'function') {
-                Toast.show('Past paper system not available', 'error');
+                Toast.show('Exam-style questions are not available', 'error');
                 return;
             }
             
             PracticeView.pastPaperQuestions = getPastPaperQuestionsByTopic(PracticeView.selectedTopic);
             
             if (!PracticeView.pastPaperQuestions || PracticeView.pastPaperQuestions.length === 0) {
-                Toast.show('No past paper questions available for this topic', 'warning');
+                Toast.show('No exam-style questions available for this topic', 'warning');
                 return;
             }
             
@@ -1338,10 +1338,10 @@ const PracticeView = {
             if (containerEl) containerEl.classList.remove('hidden');
 
             PracticeView.showPastPaperQuestion();
-            PracticeView.announce(`Past paper practice started. Question 1 of ${PracticeView.pastPaperQuestions.length}.`);
+            PracticeView.announce(`Exam-style practice started. Question 1 of ${PracticeView.pastPaperQuestions.length}.`);
         } catch (error) {
             console.error('Error starting past paper practice:', error);
-            Toast.show('Failed to start past paper practice. Please try again.', 'error');
+            Toast.show('Failed to start exam-style practice. Please try again.', 'error');
         }
     },
 
@@ -1370,7 +1370,7 @@ const PracticeView = {
                     </div>
                     
                     <div class="pp-question-text">
-                        <p>${q.question || 'Question not available'}</p>
+                        <p>${Helpers.escapeHtml(q.question || 'Question not available')}</p>
                     </div>
                     
                     <div class="pp-answer-area">
@@ -1406,7 +1406,7 @@ const PracticeView = {
         }
         
         const markSchemeList = Array.isArray(q.markScheme) 
-            ? q.markScheme.map(point => `<li>${point}</li>`).join('')
+            ? q.markScheme.map(point => `<li>${Helpers.escapeHtml(point)}</li>`).join('')
             : '<li>Mark scheme not available</li>';
 
         const questionEl = document.getElementById('pastpaper-question');
@@ -1419,13 +1419,13 @@ const PracticeView = {
                     </div>
                     
                     <div class="pp-question-text">
-                        <p><strong>Question:</strong> ${q.question || ''}</p>
+                        <p><strong>Question:</strong> ${Helpers.escapeHtml(q.question || '')}</p>
                     </div>
                     
                     ${userAnswer ? `
                         <div class="pp-user-answer-review">
                             <h4>Your Answer:</h4>
-                            <p>${userAnswer}</p>
+                            <p>${Helpers.escapeHtml(userAnswer)}</p>
                         </div>
                     ` : `
                         <div class="pp-user-answer-review empty">
@@ -1443,7 +1443,7 @@ const PracticeView = {
                     
                     <div class="pp-sample-answer">
                         <h4>📝 Sample Answer:</h4>
-                        <p>${q.sampleAnswer || 'Sample answer not available'}</p>
+                        <p>${Helpers.escapeHtml(q.sampleAnswer || 'Sample answer not available')}</p>
                     </div>
                     
                     <div class="pp-self-assess">
@@ -1527,7 +1527,7 @@ const PracticeView = {
         const questionEl = document.getElementById('pastpaper-question');
         if (questionEl) {
             questionEl.innerHTML = `
-                <div class="results-card" role="region" aria-label="Past Paper Practice Results">
+                <div class="results-card" role="region" aria-label="Exam-Style Practice Results">
                     <h2>📄 Practice Complete!</h2>
                     <p>You practiced ${total} exam-style question${total !== 1 ? 's' : ''}!</p>
                     <div class="result-xp">+XP earned for practice!</div>

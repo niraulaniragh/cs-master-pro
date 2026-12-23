@@ -4,7 +4,7 @@
  * One card at a time: is it an input or an output device, lossy or lossless,
  * a virus or a worm, an integer or a string? Pick the right bin before the
  * timer runs out. Sets change every few cards and each wrong answer explains
- * why. Original content written for CS Master Pro (Edexcel IGCSE 4CP0).
+ * why. Original content written for CS Master Pro (Edexcel International GCSE 4CP0).
  */
 const SortSquad = (() => {
     'use strict';

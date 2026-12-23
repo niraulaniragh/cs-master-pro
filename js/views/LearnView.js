@@ -415,7 +415,7 @@ const LearnView = {
                 <body>
                     <div class="header">
                         <h1>${topicIcon} ${topicName}</h1>
-                        <p>CS Master Pro - Edexcel IGCSE Computer Science (4CP0)</p>
+                        <p>CS Master Pro - Edexcel International GCSE Computer Science (4CP0)</p>
                     </div>
             `;
 

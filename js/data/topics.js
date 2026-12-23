@@ -1,5 +1,5 @@
 /**
- * topics.js - Topic Definitions for Edexcel IGCSE 4CP0
+ * topics.js - Topic Definitions for Edexcel International GCSE 4CP0
  * Complete Paper 1 & Paper 2 Syllabus
  */
 
