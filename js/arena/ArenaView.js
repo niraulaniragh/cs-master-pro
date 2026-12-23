@@ -22,6 +22,7 @@ const ArenaView = (() => {
     // ---------- opening and closing ----------
     const open = (canvas, paper, o = {}) => {
         const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        if (!gl.capabilities.isWebGL2) { gl.dispose(); throw new Error('3D needs WebGL 2'); }      // the loader then opens the simple view
         gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.setClearColor('#000000', 0);
         const cam = new T.PerspectiveCamera(FOV, 1, 1, 140);
         V = {
