@@ -66,31 +66,41 @@
     <script>
         // Generate version from current deploy time (this file's last modified)
         // When you push to GitHub, this timestamp changes automatically
-        window.APP_VERSION = '20261223215753';
+        window.APP_VERSION = '20261223234751';
         
         // Helper to add version to URLs
         window.versioned = function(url) {
             return url + '?v=' + window.APP_VERSION;
         };
+        
+        // People who are logged in wait for their own page; visitors can already read the welcome page
+        try { if (localStorage.getItem('csmaster_session')) document.documentElement.classList.add('has-session'); } catch (e) { /* storage blocked */ }
     </script>
+    
+    <!-- If the scripts never arrive, the loading screen goes away by itself: the welcome page is underneath -->
+    <style>
+        @keyframes stop-waiting { to { opacity: 0; visibility: hidden; } }
+        .loading-screen { animation: stop-waiting 0.5s 15s forwards; }
+        .has-session .loading-screen { animation: none; }
+    </style>
 
     <!-- Our Styles -->
-    <link rel="stylesheet" href="styles/main.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/games.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/enhancements.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/theme.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/arcade.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/play.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/learn.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/pro.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/puzzle.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/study.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/video.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/classes.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/dialog.css?v=20261223215753">
-    <link rel="stylesheet" href="styles/games2.css?v=20261223215753">
+    <link rel="stylesheet" href="styles/main.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/games.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/enhancements.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/theme.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/arcade.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/play.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/learn.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/pro.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/puzzle.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/study.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/video.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/classes.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/dialog.css?v=20261223234751">
+    <link rel="stylesheet" href="styles/games2.css?v=20261223234751">
 </head>
-<body>
+<body class="landing-mode">
     <!-- Loading Screen -->
     <div id="loading-screen" class="loading-screen" role="status" aria-live="polite" aria-label="Loading application">
         <div class="loader-content">
@@ -120,7 +130,7 @@
     
     <div id="app">
         <!-- Navigation -->
-        <nav class="main-nav" id="main-nav" role="navigation" aria-label="Main navigation">
+        <nav class="main-nav hidden" id="main-nav" role="navigation" aria-label="Main navigation">
             <!-- Mobile Hamburger Menu Button -->
             <button class="hamburger-menu" id="hamburger-menu" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
                 <span class="hamburger-line"></span>
@@ -198,11 +208,158 @@
 
         <!-- Main Content Area -->
         <main class="main-content" id="main-content" role="main">
-            <!-- Dynamic content loaded here by router -->
+<!-- The welcome page. scripts/build-notes.js writes it here from js/views/LandingView.js -->
+<div class="lx landing-page">
+<header class="lx-top">
+<div class="lx-in">
+<button type="button" class="lx-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="CS Master Pro, back to top"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="lxLogoTop" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="50%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient><filter id="lxLogoTopGlow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0b1020" stroke="url(#lxLogoTop)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#lxLogoTop)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#lxLogoTop)" stroke-width="1.5" filter="url(#lxLogoTopGlow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#lxLogoTop)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#lxLogoTop)"/><circle cx="22" cy="34" r="1.5" fill="url(#lxLogoTop)"/></svg><span class="lx-word">CS Master</span></button>
+<nav class="lx-nav" aria-label="Page sections">
+<button type="button" onclick="LandingView.scrollTo('lx-inside')">What's inside</button>
+<button type="button" onclick="LandingView.scrollTo('lx-how')">How it works</button>
+<button type="button" onclick="LandingView.scrollTo('lx-topics')">Topics</button>
+</nav>
+<div class="lx-top-actions">
+<button type="button" class="lx-btn ghost small" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('login')">Log in</button>
+<button type="button" class="lx-btn primary small" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('signup')">Create account</button>
+</div>
+</div>
+</header>
+<section class="lx-band lx-hero">
+<div class="lx-in">
+<div class="lx-hero-copy">
+<p class="lx-kicker">Edexcel International GCSE Computer Science (4CP0)</p>
+<h1>Everything you need to revise for International GCSE Computer Science</h1>
+<p class="lx-lead">Short notes for every part of the specification, 350+ practice questions with explanations, timed exam-style papers and 25 games. It's free, and it saves your progress.</p>
+<div class="lx-ctas">
+<button type="button" class="lx-btn primary" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('signup')">Create a free account</button>
+<button type="button" class="lx-btn ghost" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('login')">Log in</button>
+</div>
+<button type="button" class="lx-link" onclick="LandingView.enterAsGuest()">Try it without an account</button>
+<div class="lx-facts">
+<span><i class="fa-solid fa-check" aria-hidden="true"></i>Free for every student</span>
+<span><i class="fa-solid fa-check" aria-hidden="true"></i>Works on phone and laptop</span>
+<span><i class="fa-solid fa-check" aria-hidden="true"></i>No ads</span>
+</div>
+</div>
+<div class="lx-try-wrap">
+<div class="lx-try" id="lx-try" aria-live="polite">
+<div class="lx-try-head"><span>Try a question</span><span class="lx-try-topic">Computer systems</span></div>
+<p class="lx-try-q">What is the job of the ALU in the CPU?</p>
+<div class="lx-opts">
+<button type="button" class="lx-opt" onclick="LandingView.answer(0)"><b>A</b><span>Stores the address of the next instruction</span></button><button type="button" class="lx-opt" onclick="LandingView.answer(1)"><b>B</b><span>Carries out arithmetic and logic operations</span></button><button type="button" class="lx-opt" onclick="LandingView.answer(2)"><b>C</b><span>Sets the clock speed of the processor</span></button><button type="button" class="lx-opt" onclick="LandingView.answer(3)"><b>D</b><span>Fetches data from secondary storage</span></button>
+</div>
+<p class="lx-why" hidden></p>
+<div class="lx-try-foot">
+<span class="lx-dots" aria-label="Question 1 of 3"><i class="on"></i><i class=""></i><i class=""></i></span>
+<button type="button" class="lx-next" onclick="LandingView.nextTry()">Next question →</button>
+</div></div>
+</div>
+</div>
+</section>
+<section class="lx-band lx-figures" aria-label="In numbers">
+<div class="lx-in">
+<div class="lx-fig"><b>9</b><span>topics, covering the whole specification</span></div>
+<div class="lx-fig hot"><b>400+</b><span>questions, each with a worked explanation</span></div>
+<div class="lx-fig"><b>25</b><span>games built on exam-style questions</span></div>
+<div class="lx-fig"><b>2</b><span>papers prepared for: theory and Python programming</span></div>
+</div>
+</section>
+<section class="lx-band" id="lx-inside">
+<div class="lx-in">
+<div class="lx-head">
+<h2>One place for notes, practice and exam preparation</h2>
+<p>Everything is built around the Edexcel International GCSE Computer Science specification, so you only revise what can come up.</p>
+</div>
+<div class="lx-inside">
+<div class="lx-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+<h3>Study notes</h3>
+<p>Short notes for every part of the 4CP0 specification. Each one has a plain-English summary, common mistakes and an exam question you mark yourself.</p>
+</div>
+<div class="lx-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+<h3>Practice questions</h3>
+<p>350+ questions with an explanation for every answer, plus flashcards. Questions you get wrong come back for review.</p>
+</div>
+<div class="lx-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8"/></svg>
+<h3>Exam-style papers</h3>
+<p>Timed practice papers with mark schemes, so you can check your own answers.</p>
+</div>
+<div class="lx-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="13" r=".6"/><circle cx="18" cy="11" r=".6"/></svg>
+<h3>Games</h3>
+<p>25 games built on exam-style questions, from quick quizzes to arcade and tower-defence games.</p>
+</div>
+<div class="lx-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+<h3>Code playground</h3>
+<p>Write and run Python in your browser, ready for the Paper 2 practical. Nothing to install.</p>
+</div>
+<div class="lx-item">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+<h3>Tools</h3>
+<p>Binary and hex converters, logic gates, a file-size calculator, ciphers and trace tables.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="lx-band lx-how" id="lx-how">
+<div class="lx-in">
+<div class="lx-head">
+<h2>A routine that works for every topic</h2>
+<p>Read it, test yourself, then come back to it in a game.</p>
+</div>
+<div class="lx-steps">
+<div class="lx-step"><span class="lx-step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg></span><h3>Read the notes</h3><p>Each topic is split into short sections with a plain-English summary, worked examples and common mistakes.</p></div>
+<div class="lx-step"><span class="lx-step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><h3>Answer questions</h3><p>Instant feedback and an explanation for every answer, with exam questions you mark against the mark scheme.</p></div>
+<div class="lx-step"><span class="lx-step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="13" r=".6"/><circle cx="18" cy="11" r=".6"/></svg></span><h3>Play to remember</h3><p>The games reuse the same exam-style questions, so going over a topic again never feels like a chore.</p></div>
+</div>
+</div>
+</section>
+<section class="lx-band" id="lx-topics">
+<div class="lx-in">
+<div class="lx-head">
+<h2>Covers the whole specification</h2>
+<p>Every topic for Paper 1 and Paper 2. You can <a href="notes/">read all the notes</a> without an account.</p>
+</div>
+<div class="lx-topics">
+<a class="lx-topic" href="/notes/problem-solving/"><span>Problem Solving</span><small>12 sections</small></a><a class="lx-topic" href="/notes/programming/"><span>Programming</span><small>15 sections</small></a><a class="lx-topic" href="/notes/data-representation/"><span>Data Representation</span><small>12 sections</small></a><a class="lx-topic" href="/notes/computer-systems/"><span>Computer Systems</span><small>14 sections</small></a><a class="lx-topic" href="/notes/networks/"><span>Networks &amp; Internet</span><small>13 sections</small></a><a class="lx-topic" href="/notes/databases/"><span>Databases</span><small>4 sections</small></a><a class="lx-topic" href="/notes/web-development/"><span>Web Development</span><small>2 sections</small></a><a class="lx-topic" href="/notes/boolean-logic/"><span>Boolean Logic</span><small>2 sections</small></a><a class="lx-topic" href="/notes/bigger-picture/"><span>The Bigger Picture</span><small>7 sections</small></a>
+</div>
+</div>
+</section>
+<section class="lx-band lx-cta">
+<div class="lx-in">
+<div>
+<h2>Start revising today</h2>
+<p>Everything is free. Create an account to save your progress, or try it first as a guest.</p>
+</div>
+<div class="lx-ctas">
+<button type="button" class="lx-btn primary" onclick="if(typeof AuthModal!=='undefined')AuthModal.show('signup')">Create a free account</button>
+<button type="button" class="lx-btn ghost" onclick="LandingView.enterAsGuest()">Try as a guest</button>
+</div>
+</div>
+</section>
+<footer class="lx-foot">
+<div class="lx-in">
+<div>
+<span class="lx-brand" aria-hidden="true"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><linearGradient id="lxLogoFoot" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#818cf8"/><stop offset="50%" stop-color="#a78bfa"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient><filter id="lxLogoFootGlow"><feGaussianBlur stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0b1020" stroke="url(#lxLogoFoot)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#lxLogoFoot)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#lxLogoFoot)" stroke-width="1.5" filter="url(#lxLogoFootGlow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#lxLogoFoot)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#lxLogoFoot)"/><circle cx="22" cy="34" r="1.5" fill="url(#lxLogoFoot)"/></svg><span class="lx-word">CS Master</span></span>
+<p>Revision notes, practice questions and games for Edexcel International GCSE Computer Science (4CP0). An independent revision site, not affiliated with Pearson Edexcel.</p>
+</div>
+<nav aria-label="Notes and legal pages">
+<a href="notes/">All notes</a>
+<a href="privacy.html">Privacy policy</a>
+<a href="terms.html">Terms of service</a>
+<a href="cookies.html">Cookie policy</a>
+</nav>
+<p class="lx-copy">© 2026 CS Master Pro</p>
+</div>
+</footer>
+</div>
         </main>
 
         <!-- Footer -->
-        <footer class="main-footer">
+        <footer class="main-footer hidden">
             <p class="footer-brand"><strong>CS Master Pro</strong> · Revision for Edexcel International GCSE Computer Science (4CP0)</p>
             <div class="footer-links">
                 <a href="notes/">All notes</a>
@@ -241,109 +398,109 @@
     <!-- Scripts - Auto-versioned with deployment timestamp -->
     <!-- Data files -->
     <!-- Must load first: keeps each account's saved data separate -->
-    <script src="js/core/UserStorage.js?v=20261223215753"></script>
-    <script src="js/data/topics.js?v=20261223215753"></script>
-    <script src="js/data/questions.js?v=20261223215753"></script>
-    <script src="js/data/notes.js?v=20261223215753"></script>
-    <script src="js/data/notes-4cp0.js?v=20261223215753"></script>
-    <script src="js/data/learn-1.js?v=20261223215753"></script>
-    <script src="js/data/learn-2.js?v=20261223215753"></script>
-    <script src="js/data/learn-3.js?v=20261223215753"></script>
-    <script src="js/data/learn-4.js?v=20261223215753"></script>
+    <script src="js/core/UserStorage.js?v=20261223234751"></script>
+    <script src="js/data/topics.js?v=20261223234751"></script>
+    <script src="js/data/questions.js?v=20261223234751"></script>
+    <script src="js/data/notes.js?v=20261223234751"></script>
+    <script src="js/data/notes-4cp0.js?v=20261223234751"></script>
+    <script src="js/data/learn-1.js?v=20261223234751"></script>
+    <script src="js/data/learn-2.js?v=20261223234751"></script>
+    <script src="js/data/learn-3.js?v=20261223234751"></script>
+    <script src="js/data/learn-4.js?v=20261223234751"></script>
     
     <!-- Utilities -->
-    <script src="js/utils/helpers.js?v=20261223215753"></script>
-    <script src="js/utils/storage.js?v=20261223215753"></script>
-    <script src="js/utils/python.js?v=20261223215753"></script>
+    <script src="js/utils/helpers.js?v=20261223234751"></script>
+    <script src="js/utils/storage.js?v=20261223234751"></script>
+    <script src="js/utils/python.js?v=20261223234751"></script>
     
     <!-- Components -->
-    <script src="js/components/IconSwap.js?v=20261223215753"></script>
-    <script src="js/components/Toast.js?v=20261223215753"></script>
-    <script src="js/components/Modal.js?v=20261223215753"></script>
-    <script src="js/components/Ask.js?v=20261223215753"></script>
-    <script src="js/components/AuthModal.js?v=20261223215753"></script>
-    <script src="js/components/SoundEffects.js?v=20261223215753"></script>
-    <script src="js/components/DailyChallenge.js?v=20261223215753"></script>
-    <script src="js/components/StudyTimer.js?v=20261223215753"></script>
-    <script src="js/components/Leaderboard.js?v=20261223215753"></script>
-    <script src="js/components/SearchNotes.js?v=20261223215753"></script>
-    <script src="js/components/KeyboardShortcuts.js?v=20261223215753"></script>
-    <script src="js/components/BookmarkSystem.js?v=20261223215753"></script>
-    <script src="js/components/PWAUtils.js?v=20261223215753"></script>
-    <script src="js/components/Reminders.js?v=20261223215753"></script>
+    <script src="js/components/IconSwap.js?v=20261223234751"></script>
+    <script src="js/components/Toast.js?v=20261223234751"></script>
+    <script src="js/components/Modal.js?v=20261223234751"></script>
+    <script src="js/components/Ask.js?v=20261223234751"></script>
+    <script src="js/components/AuthModal.js?v=20261223234751"></script>
+    <script src="js/components/SoundEffects.js?v=20261223234751"></script>
+    <script src="js/components/DailyChallenge.js?v=20261223234751"></script>
+    <script src="js/components/StudyTimer.js?v=20261223234751"></script>
+    <script src="js/components/Leaderboard.js?v=20261223234751"></script>
+    <script src="js/components/SearchNotes.js?v=20261223234751"></script>
+    <script src="js/components/KeyboardShortcuts.js?v=20261223234751"></script>
+    <script src="js/components/BookmarkSystem.js?v=20261223234751"></script>
+    <script src="js/components/PWAUtils.js?v=20261223234751"></script>
+    <script src="js/components/Reminders.js?v=20261223234751"></script>
     
     <!-- Views -->
-    <script src="js/views/LandingView.js?v=20261223215753"></script>
-    <script src="js/views/HomeView.js?v=20261223215753"></script>
-    <script src="js/components/NotesLearn.js?v=20261223215753"></script>
-    <script src="js/components/UnderNotes.js?v=20261223215753"></script>
-    <script src="js/components/StudyStars.js?v=20261223215753"></script>
-    <script src="js/components/VideoScenes.js?v=20261223215753"></script>
-    <script src="js/components/VideoLessons.js?v=20261223215753"></script>
-    <script src="js/views/LearnView.js?v=20261223215753"></script>
-    <script src="js/views/PracticeView.js?v=20261223215753"></script>
-    <script src="js/views/ToolsView.js?v=20261223215753"></script>
-    <script src="js/views/PlaygroundView.js?v=20261223215753"></script>
-    <script src="js/views/GamesView.js?v=20261223215753"></script>
-    <script src="js/views/TeacherView.js?v=20261223215753"></script>
-    <script src="js/views/AssignmentView.js?v=20261223215753"></script>
-    <script src="js/views/AnalyticsView.js?v=20261223215753"></script>
-    <script src="js/views/PastPaperView.js?v=20261223215753"></script>
-    <script src="js/views/ProfileView.js?v=20261223215753"></script>
-    <script src="js/views/SettingsView.js?v=20261223215753"></script>
+    <script src="js/views/LandingView.js?v=20261223234751"></script>
+    <script src="js/views/HomeView.js?v=20261223234751"></script>
+    <script src="js/components/NotesLearn.js?v=20261223234751"></script>
+    <script src="js/components/UnderNotes.js?v=20261223234751"></script>
+    <script src="js/components/StudyStars.js?v=20261223234751"></script>
+    <script src="js/components/VideoScenes.js?v=20261223234751"></script>
+    <script src="js/components/VideoLessons.js?v=20261223234751"></script>
+    <script src="js/views/LearnView.js?v=20261223234751"></script>
+    <script src="js/views/PracticeView.js?v=20261223234751"></script>
+    <script src="js/views/ToolsView.js?v=20261223234751"></script>
+    <script src="js/views/PlaygroundView.js?v=20261223234751"></script>
+    <script src="js/views/GamesView.js?v=20261223234751"></script>
+    <script src="js/views/TeacherView.js?v=20261223234751"></script>
+    <script src="js/views/AssignmentView.js?v=20261223234751"></script>
+    <script src="js/views/AnalyticsView.js?v=20261223234751"></script>
+    <script src="js/views/PastPaperView.js?v=20261223234751"></script>
+    <script src="js/views/ProfileView.js?v=20261223234751"></script>
+    <script src="js/views/SettingsView.js?v=20261223234751"></script>
     
     <!-- Games -->
-    <script src="js/games/QuestionGen.js?v=20261223215753"></script>
-    <script src="js/games/GameJuice.js?v=20261223215753"></script>
-    <script src="js/games/SpeedRun.js?v=20261223215753"></script>
-    <script src="js/games/BattleMode.js?v=20261223215753"></script>
-    <script src="js/games/MemoryMatch.js?v=20261223215753"></script>
-    <script src="js/games/TypeRacer.js?v=20261223215753"></script>
-    <script src="js/games/Millionaire.js?v=20261223215753"></script>
-    <script src="js/games/FillCode.js?v=20261223215753"></script>
-    <script src="js/games/BossBattle.js?v=20261223215753"></script>
-    <script src="js/games/CarRace.js?v=20261223215753"></script>
-    <script src="js/games/CryptoHack.js?v=20261223215753"></script>
-    <script src="js/games/Factory.js?v=20261223215753"></script>
-    <script src="js/games/GoldQuest.js?v=20261223215753"></script>
-    <script src="js/games/ArcadeKit.js?v=20261223215753"></script>
-    <script src="js/games/PacketRunner.js?v=20261223215753"></script>
-    <script src="js/games/ByteSnake.js?v=20261223215753"></script>
-    <script src="js/games/BugBlaster.js?v=20261223215753"></script>
-    <script src="js/games/TowerDefense.js?v=20261223215753"></script>
-    <script src="js/games/PuzzleKit.js?v=20261223215753"></script>
-    <script src="js/games/BitFlip.js?v=20261223215753"></script>
-    <script src="js/games/LogicLab.js?v=20261223215753"></script>
-    <script src="js/games/SortSeek.js?v=20261223215753"></script>
-    <script src="js/games/TraceRace.js?v=20261223215753"></script>
-    <script src="js/games/FactOrFake.js?v=20261223215753"></script>
-    <script src="js/games/DataGlider.js?v=20261223215753"></script>
-    <script src="js/games/ByteBreaker.js?v=20261223215753"></script>
-    <script src="js/games/CacheCatcher.js?v=20261223215753"></script>
-    <script src="js/games/SortSquad.js?v=20261223215753"></script>
-    <script src="js/games/MysteryTerm.js?v=20261223215753"></script>
-    <script src="js/games/CodeShuffle.js?v=20261223215753"></script>
-    <script src="js/games/ByteArena.js?v=20261223215753"></script>
-    <script src="js/components/GameExit.js?v=20261223215753"></script>
+    <script src="js/games/QuestionGen.js?v=20261223234751"></script>
+    <script src="js/games/GameJuice.js?v=20261223234751"></script>
+    <script src="js/games/SpeedRun.js?v=20261223234751"></script>
+    <script src="js/games/BattleMode.js?v=20261223234751"></script>
+    <script src="js/games/MemoryMatch.js?v=20261223234751"></script>
+    <script src="js/games/TypeRacer.js?v=20261223234751"></script>
+    <script src="js/games/Millionaire.js?v=20261223234751"></script>
+    <script src="js/games/FillCode.js?v=20261223234751"></script>
+    <script src="js/games/BossBattle.js?v=20261223234751"></script>
+    <script src="js/games/CarRace.js?v=20261223234751"></script>
+    <script src="js/games/CryptoHack.js?v=20261223234751"></script>
+    <script src="js/games/Factory.js?v=20261223234751"></script>
+    <script src="js/games/GoldQuest.js?v=20261223234751"></script>
+    <script src="js/games/ArcadeKit.js?v=20261223234751"></script>
+    <script src="js/games/PacketRunner.js?v=20261223234751"></script>
+    <script src="js/games/ByteSnake.js?v=20261223234751"></script>
+    <script src="js/games/BugBlaster.js?v=20261223234751"></script>
+    <script src="js/games/TowerDefense.js?v=20261223234751"></script>
+    <script src="js/games/PuzzleKit.js?v=20261223234751"></script>
+    <script src="js/games/BitFlip.js?v=20261223234751"></script>
+    <script src="js/games/LogicLab.js?v=20261223234751"></script>
+    <script src="js/games/SortSeek.js?v=20261223234751"></script>
+    <script src="js/games/TraceRace.js?v=20261223234751"></script>
+    <script src="js/games/FactOrFake.js?v=20261223234751"></script>
+    <script src="js/games/DataGlider.js?v=20261223234751"></script>
+    <script src="js/games/ByteBreaker.js?v=20261223234751"></script>
+    <script src="js/games/CacheCatcher.js?v=20261223234751"></script>
+    <script src="js/games/SortSquad.js?v=20261223234751"></script>
+    <script src="js/games/MysteryTerm.js?v=20261223234751"></script>
+    <script src="js/games/CodeShuffle.js?v=20261223234751"></script>
+    <script src="js/games/ByteArena.js?v=20261223234751"></script>
+    <script src="js/components/GameExit.js?v=20261223234751"></script>
     
     <!-- Core (must be last) -->
-    <script src="js/core/EventBus.js?v=20261223215753"></script>
-    <script src="js/core/cloud-config.js?v=20261223215753"></script>
-    <script src="js/core/Cloud.js?v=20261223215753"></script>
-    <script src="js/core/ClassStore.js?v=20261223215753"></script>
-    <script src="js/core/Classroom.js?v=20261223215753"></script>
-    <script src="js/core/Assignment.js?v=20261223215753"></script>
-    <script src="js/core/LiveGame.js?v=20261223215753"></script>
-    <script src="js/core/Auth.js?v=20261223215753"></script>
-    <script src="js/core/AccountTransfer.js?v=20261223215753"></script>
-    <script src="js/core/State.js?v=20261223215753"></script>
-    <script src="js/core/StreakSystem.js?v=20261223215753"></script>
-    <script src="js/core/SRSSystem.js?v=20261223215753"></script>
-    <script src="js/core/GuestLimiter.js?v=20261223215753"></script>
-    <script src="js/core/Router.js?v=20261223215753"></script>
-    <script src="js/core/AccountSync.js?v=20261223215753"></script>
-    <script src="js/core/DemoMode.js?v=20261223215753"></script>
-    <script src="js/core/App.js?v=20261223215753"></script>
+    <script src="js/core/EventBus.js?v=20261223234751"></script>
+    <script src="js/core/cloud-config.js?v=20261223234751"></script>
+    <script src="js/core/Cloud.js?v=20261223234751"></script>
+    <script src="js/core/ClassStore.js?v=20261223234751"></script>
+    <script src="js/core/Classroom.js?v=20261223234751"></script>
+    <script src="js/core/Assignment.js?v=20261223234751"></script>
+    <script src="js/core/LiveGame.js?v=20261223234751"></script>
+    <script src="js/core/Auth.js?v=20261223234751"></script>
+    <script src="js/core/AccountTransfer.js?v=20261223234751"></script>
+    <script src="js/core/State.js?v=20261223234751"></script>
+    <script src="js/core/StreakSystem.js?v=20261223234751"></script>
+    <script src="js/core/SRSSystem.js?v=20261223234751"></script>
+    <script src="js/core/GuestLimiter.js?v=20261223234751"></script>
+    <script src="js/core/Router.js?v=20261223234751"></script>
+    <script src="js/core/AccountSync.js?v=20261223234751"></script>
+    <script src="js/core/DemoMode.js?v=20261223234751"></script>
+    <script src="js/core/App.js?v=20261223234751"></script>
     
     <!-- PWA functionality has been removed -->
     

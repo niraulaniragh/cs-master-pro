@@ -75,6 +75,18 @@ const Router = (() => {
     };
 
     /**
+     * The welcome page is in index.html itself (scripts/build-notes.js writes it there), so it can be
+     * read before the scripts arrive. If one of them never does, this puts it back instead of an error.
+     */
+    let welcome = '';
+    const keepWelcome = (route) => {
+        const container = document.getElementById('main-content');
+        if (route !== 'landing' || !welcome || !container) return false;
+        container.innerHTML = welcome;
+        return true;
+    };
+
+    /**
      * Navigate to a route
      * @param {string} route - Route name
      * @param {object} params - Optional parameters
@@ -152,6 +164,10 @@ const Router = (() => {
             // Get the view
             const View = getView(route);
             if (!View) {
+                if (keepWelcome(route)) {
+                    isNavigating = false;
+                    return;
+                }
                 if (route !== 'home') {
                     isNavigating = false;
                     navigate('home', {}, false);
@@ -178,6 +194,13 @@ const Router = (() => {
             // Get container
             const container = document.getElementById('main-content');
             if (!container) {
+                isNavigating = false;
+                return;
+            }
+            
+            // A visitor's first page came with index.html: there is nothing left to draw
+            if (route === 'landing' && !currentView && container.querySelector('.landing-page')) {
+                currentView = View;
                 isNavigating = false;
                 return;
             }
@@ -221,7 +244,7 @@ const Router = (() => {
                     
                 } catch (error) {
                     console.error(`Router: could not show "${route}"`, error);
-                    showError(container, 'Failed to load the page. Please try again.');
+                    if (!keepWelcome(route)) showError(container, 'Failed to load the page. Please try again.');
                 } finally {
                     isNavigating = false;
                     if (navigationTimeoutId) {
@@ -240,7 +263,7 @@ const Router = (() => {
             }
             
             const container = document.getElementById('main-content');
-            if (container) {
+            if (container && !keepWelcome(route)) {
                 showError(container);
             }
         }
@@ -263,6 +286,9 @@ const Router = (() => {
         }
         
         try {
+            const main = document.getElementById('main-content');
+            if (main && main.querySelector('.landing-page')) welcome = main.innerHTML;
+            
             // Use event delegation for nav clicks (more performant)
             const navHandler = (e) => {
                 const link = e.target.closest('.nav-link');

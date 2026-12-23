@@ -94,7 +94,7 @@ const App = (() => {
             });
             
             safeInit('MobileMenu', setupMobileMenu);
-            safeInit('Reminders', Reminders.init);
+            safeInit('Reminders', () => typeof Reminders !== 'undefined' && Reminders.init());
 
             // Bring in anything this account saved in another browser, behind the
             // loading screen (it waits a few seconds at most)
@@ -265,6 +265,8 @@ const App = (() => {
      */
     const showErrorState = () => {
         const mainContent = document.getElementById('main-content');
+        const visitor = typeof Auth === 'undefined' || !Auth.isLoggedIn || !Auth.isLoggedIn();
+        if (visitor && mainContent && mainContent.querySelector('.landing-page')) return; // the welcome page works without the rest
         if (mainContent) {
             mainContent.innerHTML = `
                 <div class="error-state" style="text-align: center; padding: 4rem;">

@@ -11,6 +11,9 @@
  * Don't change those files by hand: the next deploy writes them again. The text comes
  * from js/data/, the look from styles/note-pages.css, the quick checks from js/note-pages.js.
  *
+ * It also writes the welcome page (js/views/LandingView.js) into <main> of index.html. Google and
+ * visitors can then read it when some of the site's many scripts are slow or never arrive.
+ *
  *   node scripts/build-notes.js
  */
 'use strict';
@@ -20,12 +23,12 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const EXAM = 'Edexcel International GCSE Computer Science (4CP0)';
 
 // ---------- the notes ----------
-const FILES = ['js/data/topics.js', 'js/data/questions.js', 'js/data/notes.js', 'js/data/notes-4cp0.js', 'js/data/learn-1.js', 'js/data/learn-2.js', 'js/data/learn-3.js', 'js/data/learn-4.js', 'js/components/NotesLearn.js'];
-const quiet = () => {}, box = { console: { log: quiet, warn: quiet, error: console.error } };
+const FILES = ['js/data/topics.js', 'js/data/questions.js', 'js/data/notes.js', 'js/data/notes-4cp0.js', 'js/data/learn-1.js', 'js/data/learn-2.js', 'js/data/learn-3.js', 'js/data/learn-4.js', 'js/components/NotesLearn.js', 'js/utils/helpers.js', 'js/views/GamesView.js', 'js/views/LandingView.js'];
+const quiet = () => {}, box = { console: { log: quiet, warn: quiet, error: console.error }, document: { addEventListener: quiet } };
 box.window = box;
 vm.createContext(box);
-vm.runInContext(`${FILES.map(read).join('\n;\n')}\n;window.__site = { TOPICS, NOTES, NOTES_LEARN, NotesLearn, notePage, pageName };`, box);
-const { TOPICS, NOTES, NOTES_LEARN, NotesLearn, notePage, pageName } = box.__site;
+vm.runInContext(`${FILES.map(read).join('\n;\n')}\n;window.__site = { TOPICS, NOTES, NOTES_LEARN, NotesLearn, LandingView, notePage, pageName };`, box);
+const { TOPICS, NOTES, NOTES_LEARN, NotesLearn, LandingView, notePage, pageName } = box.__site;
 const topics = TOPICS.map(t => ({ ...t, url: notePage(t.id), sections: Object.keys(NOTES[t.id] || {}).map(name => ({ name, url: notePage(t.id, name), note: NOTES[t.id][name], extra: (NOTES_LEARN[t.id] || {})[name] || null })) })).filter(t => t.sections.length);
 const all = topics.flatMap(t => t.sections.map(s => ({ ...s, topic: t })));
 const extra = (s) => s.note.content.includes('<strong>Extra topic:</strong>');       // useful to know, but not in the exam
@@ -191,6 +194,15 @@ ${[simple(x), contents(heads), `<div class="text">${html}</div>`, keyPoints(s.no
     });
 });
 files.set('404.html', page({ url: '/404.html', hidden: true, title: 'Page not found | CS Master Pro', description: 'This page doesn\'t exist.', main: `<h1>This page doesn't exist</h1><p class="lead">The link may be old, or there's a small mistake in the address.</p><p class="ways"><a class="btn" href="/notes/">See all the notes</a><a class="btn quiet" href="/">Go to the home page</a></p>` }));
+
+// The welcome page, in the page visitors open first
+const inMain = /(<main class="main-content" id="main-content" role="main">)[\s\S]*?(<\/main>)/;
+if (!inMain.test(index)) throw new Error('index.html has no place for the welcome page');
+const welcome = LandingView.render().split('\n').map(line => line.trim()).filter(Boolean).join('\n');
+files.set('index.html', index.replace(inMain, (_, open, close) => `${open}
+<!-- The welcome page. scripts/build-notes.js writes it here from js/views/LandingView.js -->
+${welcome}
+        ${close}`));
 
 // The date in the sitemap only changes when the text of a page does
 const day = new Date().toISOString().slice(0, 10), same = (a, b) => a.replace(/\?v=\w+/g, '') === b.replace(/\?v=\w+/g, '');

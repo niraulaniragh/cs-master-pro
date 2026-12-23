@@ -3,6 +3,7 @@
  * Deep-sea design: a question you can answer as the main picture, the key
  * figures set large, what's inside, how it works, the topics and a footer.
  * Headline numbers are computed from the content files, so it never over-claims.
+ * Every deploy also writes this page into index.html, so it can be read before the scripts arrive.
  */
 
 const LandingView = {

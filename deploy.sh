@@ -32,7 +32,7 @@ echo "📦 Deploying with version: $VERSION"
 
 # Update ?v=<digits> cache-busting versions. "[?]" is a literal "?" and at least
 # one digit is required, so nothing else in the page can be rewritten.
-# arena/ is Byte Arena's own page; its sw.js keeps a copy of the game for playing offline.
+# arena/ is a page of its own; its sw.js keeps a copy of that page for playing offline.
 # (sed -i works differently on Mac and Linux; with a suffix it works on both)
 for page in index.html arena/index.html; do
     sed -i.old -e "s/[?]v=[0-9][0-9]*/?v=$VERSION/g" -e "s/APP_VERSION = '[0-9]*'/APP_VERSION = '$VERSION'/g" "$page"
