@@ -817,6 +817,8 @@ const ArcadeKit = (() => {
                 returnFocus = null;
             },
             isOpen: () => !!modal,
+            /** Skip the start screen (live class games) */
+            start: () => { if (modal && ['menu', 'over'].includes(g.state)) startRun(); },
             // For automated tests
             _state: () => g
         };

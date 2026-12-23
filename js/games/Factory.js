@@ -4,6 +4,10 @@
  */
 
 const Factory = {
+    // During a teacher's live class game (LiveGame.js) everyone starts with an empty
+    // factory, and the student's own factory is left as it was
+    inClass: false,
+    classStats: {},
     isPlaying: false,
     products: 0,
     money: 0,
@@ -40,6 +44,7 @@ const Factory = {
     open: () => {
         if (document.getElementById('factory-modal')) {
             Factory.close();
+            if (Factory.inClass) document.getElementById('factory-modal').remove(); // still fading out
         }
         const modal = document.createElement('div');
         modal.id = 'factory-modal';
@@ -47,10 +52,8 @@ const Factory = {
         modal.innerHTML = `<div class="game-container factory-container">${Factory.renderMenu()}</div>`;
         document.body.appendChild(modal);
         Factory.injectTycoonStyles();
+        if (Factory.inClass) Factory.start('normal');
     },
-    
-    startAsHost: (game) => { Factory.open(); },
-    startAsPlayer: (game) => { Factory.open(); },
 
     close: () => {
         Factory.cleanup();
@@ -464,6 +467,7 @@ const Factory = {
     },
     
     start: (shiftType) => {
+        if (Factory.inClass) Factory.classStats = {};
         Factory.isPlaying = true;
         Factory.isAnswering = false;
         Factory.products = 0;
@@ -831,32 +835,18 @@ const Factory = {
         Modal.show({
             title: '⬆️ Factory Upgrades',
             content: `
-                <div class="factory-upgrades">
-                    <p class="upgrade-money">Current Money: <strong>${Factory.money} 💰</strong></p>
-                    <div class="upgrade-list">
-                        <div class="upgrade-item">
-                            <div class="upgrade-info">
-                                <span class="upgrade-name">👷 Workers (${workers}/6)</span>
-                                <span class="upgrade-desc">+1 base production per correct answer</span>
-                            </div>
-                            ${workers < 6 ? `<button class="btn btn-small btn-primary" onclick="Factory.upgrade('worker')" ${canUpgrade('worker', workers-1) ? '' : 'disabled'}>${getCost('worker', workers-1)} 💰</button>` : '<span class="upgrade-max">MAX</span>'}
-                        </div>
-                        <div class="upgrade-item">
-                            <div class="upgrade-info">
-                                <span class="upgrade-name">⚙️ Machines (${machines}/6)</span>
-                                <span class="upgrade-desc">×${machines} production multiplier</span>
-                            </div>
-                            ${machines < 6 ? `<button class="btn btn-small btn-primary" onclick="Factory.upgrade('machine')" ${canUpgrade('machine', machines-1) ? '' : 'disabled'}>${getCost('machine', machines-1)} 💰</button>` : '<span class="upgrade-max">MAX</span>'}
-                        </div>
-                        <div class="upgrade-item">
-                            <div class="upgrade-info">
-                                <span class="upgrade-name">⭐ Quality (${quality}/5)</span>
-                                <span class="upgrade-desc">+${quality * 10}% bonus to all production</span>
-                            </div>
-                            ${quality < 5 ? `<button class="btn btn-small btn-primary" onclick="Factory.upgrade('quality')" ${canUpgrade('quality', quality) ? '' : 'disabled'}>${getCost('quality', quality)} 💰</button>` : '<span class="upgrade-max">MAX</span>'}
-                        </div>
-                    </div>
-                    <p class="upgrade-formula"><small>Formula: Workers × Machines × (1 + Quality×10%) × Streak Bonus</small></p>
+                <div class="game-shop">
+                    <p>You have <strong>${Factory.money} coins</strong></p>
+                    ${[
+                        ['worker', '👷', 'Workers', 'One more product for every right answer', workers, 6, workers - 1],
+                        ['machine', '⚙️', 'Machines', `Multiply what your workers make (now ×${machines})`, machines, 6, machines - 1],
+                        ['quality', '⭐', 'Quality', `10% more of everything per level (now +${quality * 10}%)`, quality, 5, quality]
+                    ].map(([type, icon, name, what, level, top, at]) => `
+                    <div class="game-shop-item">
+                        <span class="game-shop-icon no-icons">${icon}</span>
+                        <div><b>${name}</b><small>${what} · level ${level} of ${top}</small></div>
+                        ${level < top ? `<button class="btn btn-small btn-primary" onclick="Factory.upgrade('${type}')" ${canUpgrade(type, at) ? '' : 'disabled'}>Buy for ${getCost(type, at)}</button>` : '<span class="game-shop-max">Top level</span>'}
+                    </div>`).join('')}
                 </div>
             `,
             footer: '<button class="btn btn-secondary" onclick="Modal.close()">Close</button>'
@@ -1010,6 +1000,7 @@ const Factory = {
     },
     
     getStats: () => {
+        if (Factory.inClass) return Factory.classStats;
         try {
             const data = localStorage.getItem('csmaster_factory');
             if (!data) return {};
@@ -1024,6 +1015,7 @@ const Factory = {
     saveStats: (stats) => {
         try {
             if (typeof stats !== 'object' || stats === null) return;
+            if (Factory.inClass) { Factory.classStats = stats; return; }
             localStorage.setItem('csmaster_factory', JSON.stringify(stats));
         } catch (e) {
             console.warn('Factory: Failed to save stats', e);

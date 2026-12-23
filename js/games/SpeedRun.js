@@ -5,6 +5,7 @@
  */
 
 const SpeedRun = {
+    inClass: false, // true during a teacher's live class game (LiveGame.js)
     isPlaying: false,
     questions: [],
     currentIndex: 0,
@@ -36,6 +37,7 @@ const SpeedRun = {
         try {
             // Clean up any existing modal first
             SpeedRun.cleanup();
+            if (SpeedRun.inClass) document.getElementById('speed-run-modal')?.remove(); // still fading out
             
             const modal = document.createElement('div');
             modal.className = 'game-modal speed-run-modal';
@@ -44,6 +46,7 @@ const SpeedRun = {
             document.body.appendChild(modal);
             
             requestAnimationFrame(() => modal.classList.add('active'));
+            if (SpeedRun.inClass) SpeedRun.startGame();
         } catch (error) {
             console.error('SpeedRun.open error:', error);
             Toast?.show?.('Failed to open Speed Run', 'error');

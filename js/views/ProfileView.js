@@ -427,6 +427,10 @@ const ProfileView = {
         [['carrace', 'Car Race', '🚗'], ['cryptohack', 'Vault Breaker', '🔐']].forEach(([id, name, icon]) => {
             if (games[id] && games[id].played > 0) gameList.push({ id, name, icon, legacyOnly: true });
         });
+        // The two games that are only played in class
+        [['car-race', 'Car Race', '🚗'], ['vault-breaker', 'Vault Breaker', '🔐']].forEach(([id, name, icon]) => {
+            if (records[id] && records[id].plays > 0) gameList.push({ id, name, icon });
+        });
         const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
         const statsFor = (game) => {
             const r = records[game.id];

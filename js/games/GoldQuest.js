@@ -58,12 +58,14 @@ const GoldQuest = {
     },
 
     open: () => {
+        if (GoldQuest.inClass) document.getElementById('goldquest-modal')?.remove(); // still fading out
         const modal = document.createElement('div');
         modal.id = 'goldquest-modal';
         modal.className = 'game-modal active';
         modal.innerHTML = `<div class="game-container goldquest-container">${GoldQuest.renderMenu()}</div>`;
         document.body.appendChild(modal);
         GoldQuest.injectStyles();
+        if (GoldQuest.inClass) GoldQuest.start('medium');
     },
     
     injectStyles: () => {
@@ -221,8 +223,7 @@ const GoldQuest = {
         document.head.appendChild(style);
     },
     
-    startAsHost: (game) => { GoldQuest.open(); },
-    startAsPlayer: (game) => { GoldQuest.open(); },
+    inClass: false, // true during a teacher's live class game (LiveGame.js)
 
     close: () => {
         GoldQuest.cleanup();
@@ -279,15 +280,13 @@ const GoldQuest = {
         GoldQuest.rareTreasures = [];
         GoldQuest.goldMultiplier = difficulty === 'easy' ? 1 : difficulty === 'medium' ? 2 : 3;
         
-        // Load saved equipment with proper defaults
-        const stats = GoldQuest.getStats();
-        if (stats.equipment) {
-            GoldQuest.equipment = {
-                pickaxe: { ...GoldQuest.equipment.pickaxe, level: stats.equipment.pickaxe?.level || 1 },
-                helmet: { ...GoldQuest.equipment.helmet, level: stats.equipment.helmet?.level || 0 },
-                cart: { ...GoldQuest.equipment.cart, level: stats.equipment.cart?.level || 0 }
-            };
-        }
+        // Saved equipment. In a class game everyone starts with the same basic tools.
+        const saved = (GoldQuest.inClass ? null : GoldQuest.getStats().equipment) || {};
+        GoldQuest.equipment = {
+            pickaxe: { ...GoldQuest.equipment.pickaxe, level: saved.pickaxe?.level || 1 },
+            helmet: { ...GoldQuest.equipment.helmet, level: saved.helmet?.level || 0 },
+            cart: { ...GoldQuest.equipment.cart, level: saved.cart?.level || 0 }
+        };
         
         if (typeof GameJuice !== 'undefined') {
             GoldQuest.questions = GameJuice.pool({ min: 20, count: 20 }).sort(() => Math.random() - 0.5).slice(0, 20);
@@ -510,7 +509,8 @@ const GoldQuest = {
         const depthLevel = GoldQuest.getCurrentDepthLevel();
         
         // Check for gem discovery
-        if (Math.random() < depthLevel.gemChance) {
+        // Each level of the mining cart finds gems more often (the cart used to do nothing)
+        if (Math.random() < depthLevel.gemChance + GoldQuest.equipment.cart.level * 0.05) {
             GoldQuest.gemsFound++;
             GoldQuest.gold += 25;
             const gem = GoldQuest.gemTypes[Math.floor(Math.random() * GoldQuest.gemTypes.length)];
@@ -658,34 +658,18 @@ const GoldQuest = {
         Modal.show({
             title: '🛒 Mining Shop',
             content: `
-                <div class="gq-shop">
-                    <p class="shop-gold">Current Gold: <strong>${GoldQuest.gold} 🪙</strong></p>
-                    <div class="shop-items">
-                        <div class="shop-item">
-                            <div class="item-info">
-                                <span class="item-icon" style="font-size: 32px;">${pickaxeIcon}</span>
-                                <span class="item-name">${pickaxeName} Pickaxe</span>
-                                <span class="item-level">Lv ${eq.pickaxe.level}/6</span>
-                            </div>
-                            ${eq.pickaxe.level < 6 ? `<button class="btn btn-small btn-primary" onclick="GoldQuest.upgrade('pickaxe')" ${canUpgrade('pickaxe') ? '' : 'disabled'}>${getUpgradeCost('pickaxe')} 🪙</button>` : '<span class="max-badge">MAX</span>'}
-                        </div>
-                        <div class="shop-item">
-                            <div class="item-info">
-                                <span class="item-icon" style="font-size: 32px;">${helmetIcon}</span>
-                                <span class="item-name">Mining Helmet</span>
-                                <span class="item-level">Lv ${eq.helmet.level}/5</span>
-                            </div>
-                            ${eq.helmet.level < 5 ? `<button class="btn btn-small btn-primary" onclick="GoldQuest.upgrade('helmet')" ${canUpgrade('helmet') ? '' : 'disabled'}>${getUpgradeCost('helmet')} 🪙</button>` : '<span class="max-badge">MAX</span>'}
-                        </div>
-                        <div class="shop-item">
-                            <div class="item-info">
-                                <span class="item-icon" style="font-size: 32px;">${cartIcon}</span>
-                                <span class="item-name">Mining Cart</span>
-                                <span class="item-level">Lv ${eq.cart.level}/5</span>
-                            </div>
-                            ${eq.cart.level < 5 ? `<button class="btn btn-small btn-primary" onclick="GoldQuest.upgrade('cart')" ${canUpgrade('cart') ? '' : 'disabled'}>${getUpgradeCost('cart')} 🪙</button>` : '<span class="max-badge">MAX</span>'}
-                        </div>
-                    </div>
+                <div class="game-shop">
+                    <p>You have <strong>${GoldQuest.gold} gold</strong></p>
+                    ${[
+                        ['pickaxe', pickaxeIcon, `${pickaxeName} pickaxe`, 'More gold from every right answer', 6],
+                        ['helmet', helmetIcon, 'Mining helmet', 'Extra gold from every right answer', 5],
+                        ['cart', cartIcon, 'Mining cart', 'Finds gems more often', 5]
+                    ].map(([type, icon, name, what, top]) => `
+                    <div class="game-shop-item">
+                        <span class="game-shop-icon no-icons">${icon}</span>
+                        <div><b>${name}</b><small>${what} · level ${eq[type].level} of ${top}</small></div>
+                        ${eq[type].level < top ? `<button class="btn btn-small btn-primary" onclick="GoldQuest.upgrade('${type}')" ${canUpgrade(type) ? '' : 'disabled'}>Buy for ${getUpgradeCost(type)}</button>` : '<span class="game-shop-max">Top level</span>'}
+                    </div>`).join('')}
                 </div>
             `,
             footer: '<button class="btn btn-secondary" onclick="Modal.close()">Close</button>'
@@ -714,7 +698,7 @@ const GoldQuest = {
         
         // Save updated equipment
         const stats = GoldQuest.getStats();
-        stats.equipment = GoldQuest.equipment;
+        if (!GoldQuest.inClass) stats.equipment = GoldQuest.equipment;
         GoldQuest.saveStats(stats);
         
         // Update gold display in HUD if visible
@@ -779,7 +763,7 @@ const GoldQuest = {
         stats.deepestMine = Math.max(stats.deepestMine || 0, GoldQuest.mineDepth);
         stats.gemsFound = (stats.gemsFound || 0) + GoldQuest.gemsFound;
         stats.treasuresFound = (stats.treasuresFound || 0) + GoldQuest.rareTreasures.length;
-        stats.equipment = GoldQuest.equipment;
+        if (!GoldQuest.inClass) stats.equipment = GoldQuest.equipment;
         GoldQuest.saveStats(stats);
         
         const xpEarned = Math.round(GoldQuest.gold / 5);

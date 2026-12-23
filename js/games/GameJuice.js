@@ -75,7 +75,11 @@ const GameJuice = (() => {
         && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 4 && String(q.question || '').trim();
     const allQuestions = () => (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS) ? QUESTIONS.filter(validQ) : []);
 
+    // In a teacher's live class game everyone gets the topic the teacher chose
+    let classTopic = '';
+    const setClassTopic = (t) => { classTopic = String(t || ''); };
     const topic = () => {
+        if (classTopic) return classTopic;
         const t = read(KEYS.topic, 'exam');
         return typeof t === 'string' && t ? t : 'exam';
     };
@@ -251,6 +255,9 @@ const GameJuice = (() => {
         return run;
     };
 
+    // Live class games listen to these to show the class how everyone is doing
+    const tell = (what, detail) => { try { document.dispatchEvent(new CustomEvent('gamejuice:' + what, { detail })); } catch (e) { /* old browser */ } };
+
     /**
      * Record one answer. opts: el (element to burst from), chosen (text of the
      * option picked), points (floating "+N"), quiet (no "why" card: the game
@@ -258,6 +265,7 @@ const GameJuice = (() => {
      */
     const answered = (q, isCorrect, opts = {}) => {
         if (!run) begin(opts.game || 'game');
+        tell('answer', { game: run.game, id: q && !q.generated ? q.id : undefined, correct: !!isCorrect });
         if (isCorrect) {
             run.correct++;
             run.streak++;
@@ -315,6 +323,7 @@ const GameJuice = (() => {
         changed();
         last = { ...r, score, won: !!opts.won, newBest, best: rec.best };
         questEvent('finish', last);
+        tell('finish', last);
         if (newBest && !opts.quietBest) {
             setTimeout(() => { banner('🏆 New personal best!'); confetti(); sfx('victory'); }, 350);
         }
@@ -472,7 +481,7 @@ const GameJuice = (() => {
 
     return {
         // questions
-        pool, topic, setTopic, topicChoices, topicLabel, EXTRA_TOPICS,
+        pool, topic, setTopic, setClassTopic, topicChoices, topicLabel, EXTRA_TOPICS,
         // runs
         begin, answered, finish, lastRun, reviewHTML, why, hideWhy,
         // records & quests

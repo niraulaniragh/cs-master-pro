@@ -93,12 +93,6 @@ const App = (() => {
                 }
             });
             
-            safeInit('GameCleanup', () => {
-                if (typeof Classroom !== 'undefined' && typeof Classroom.cleanupGames === 'function') {
-                    Classroom.cleanupGames();
-                }
-            });
-
             safeInit('MobileMenu', setupMobileMenu);
 
             // Bring in anything this account saved in another browser, behind the
