@@ -746,6 +746,7 @@ const TeacherView = {
         TeacherView.currentTab = tab;
         TeacherView.openCode = null;
         TeacherView.paint();
+        if (tab === 'games') LiveGame.loadHosted();
     },
 
     // ---------- drawing and updates ----------
@@ -773,6 +774,7 @@ const TeacherView = {
         if (!r.success) TeacherView.toast(r.error, 'error');
         TeacherView.paint();
         if (TeacherView.currentTab === 'assignments' && !TeacherView.openCode) TeacherView.loadAllAssignments(true);
+        if (TeacherView.currentTab === 'games' && !TeacherView.openCode) LiveGame.loadHosted();
     },
 
     init: () => {
@@ -788,6 +790,7 @@ const TeacherView = {
         Classroom.refreshTeacher({ force: true }).then(r => {
             if (!r.success) TeacherView.toast(r.error, 'error');
             TeacherView.paint();
+            if (TeacherView.currentTab === 'games') LiveGame.loadHosted();
         });
         if (TeacherView._poll) clearInterval(TeacherView._poll);
         // Requests every minute (cheap); everything else every 5 minutes or on Refresh
@@ -799,345 +802,113 @@ const TeacherView = {
     },
 
     cleanup: () => {
-        if (TeacherView.lobbyPollInterval) { clearInterval(TeacherView.lobbyPollInterval); TeacherView.lobbyPollInterval = null; }
         if (TeacherView._poll) { clearInterval(TeacherView._poll); TeacherView._poll = null; }
         if (TeacherView._off) { TeacherView._off(); TeacherView._off = null; }
     },
 
-    // ==================== LIVE GAMES (run on one device) ====================
+    // ==================== LIVE GAMES (LiveGame.js) ====================
 
     renderActiveGames: () => {
-        try {
-            const currentUser = typeof Auth !== 'undefined' && Auth.getCurrentUser ? Auth.getCurrentUser() : null;
-            const allGames = typeof Classroom !== 'undefined' ? Classroom.getAvailableGames() : [];
-            const games = Array.isArray(allGames) ? allGames.filter(g => g.hostId === currentUser?.id) : [];
-            
-            const escapeHtml = (str) => {
-                if (typeof Helpers !== 'undefined' && Helpers.escapeHtml) {
-                    return Helpers.escapeHtml(str);
-                }
-                return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-            };
-            
-            if (games.length === 0) {
-                return `
-                    <div class="empty-state">
-                        <span class="empty-icon">🎮</span>
-                    <h3>No Active Games</h3>
-                    <p>Host a game from one of your classrooms!</p>
-                </div>
-            `;
+        const games = LiveGame.hosted(), classes = Classroom.getTeacherClassrooms();
+        const say = { waiting: 'Waiting to start', playing: 'Being played', finished: 'Finished' };
+        const button = classes.length ? '<button class="btn btn-primary" onclick="TeacherView.hostGameForClassroom()"><i class="fas fa-plus"></i> Host a game</button>' : '';
+        if (!games.length) {
+            return `
+                <div class="empty-state tv-empty">
+                    <span class="empty-icon"><i class="fas fa-gamepad"></i></span>
+                    <h3>Play together, live</h3>
+                    <p>${classes.length ? 'Choose a game and a topic, show the game code on your screen, and your students play on their own phones and laptops while you watch the scores.' : 'Create a class first. Then you can host games for it.'}</p>
+                    ${button || '<button class="btn btn-primary" onclick="TeacherView.showCreateClassroom()">Create class</button>'}
+                </div>`;
         }
-        
         return `
-            <div class="games-list">
-                ${games.map(game => `
-                    <div class="game-item ${game.status || 'waiting'}">
-                        <div class="game-info">
-                            <h4>${TeacherView.getGameTitle(game.gameType)}</h4>
-                            <p>Classroom: ${escapeHtml(game.classroomName || 'Unknown')}</p>
-                            <div class="game-join-code">
-                                <span class="code-label">Join Code:</span>
-                                <span class="code-value">${escapeHtml(game.joinCode || '')}</span>
-                                <button class="btn btn-tiny" onclick="Helpers.copyWithToast('${escapeHtml(game.joinCode || '')}')">📋</button>
-                            </div>
-                            <span class="game-status status-${game.status || 'waiting'}">${game.status || 'waiting'}</span>
-                        </div>
-                        <div class="game-players">
-                            <span>${Array.isArray(game.players) ? game.players.length : 0} player${(game.players?.length || 0) !== 1 ? 's' : ''}</span>
-                        </div>
-                        <div class="game-actions">
-                            <button class="btn btn-small btn-secondary" onclick="TeacherView.showGameJoinCode(typeof Classroom !== 'undefined' ? Classroom.getGame('${game.id}') : null)">
-                                📺 Show Code
-                            </button>
-                            ${game.status === 'waiting' ? `
-                                <button class="btn btn-small btn-primary" onclick="TeacherView.launchGame('${game.id}')">
-                                    Start Game
-                                </button>
-                            ` : `
-                                <button class="btn btn-small btn-secondary" onclick="TeacherView.viewGame('${game.id}')">
-                                    View
-                                </button>
-                            `}
-                        </div>
+            <div class="tv-toolbar"><p class="tv-muted">Games you are hosting now.</p>${button}</div>
+            ${games.map(g => {
+                const T = LiveGame.TYPES[g.type], n = g.players.length;
+                return `
+                <article class="tv-assign" data-game="${g.id}">
+                    <div>
+                        <h4><i class="fas ${T.icon}"></i> ${T.name}</h4>
+                        <div class="tv-assign-meta"><span>${TeacherView.esc(g.className)}</span><span>Game code <b class="tv-code-val">${g.id}</b></span><span>${say[g.status]}</span><span>${n} player${n === 1 ? '' : 's'}</span></div>
                     </div>
-                `).join('')}
-            </div>
-        `;
-        } catch (error) {
-            console.error('Error rendering active games:', error);
-            return '<div class="error-message">Failed to load games</div>';
-        }
-    },
-    
-    getGameTitle: (gameType) => {
-        const titles = {
-            'race': '🏎️ Car Race',
-            'crypto': '🔐 Vault Breaker',
-            'tower': '🛡️ Firewall Defense',
-            'factory': '🏭 Factory',
-            'gold': '💰 Code Miner',
-            'speedrun': '⚡ Speed Run',
-            'battle': '⚔️ Battle Mode'
-        };
-        return titles[gameType] || gameType || 'Unknown Game';
+                    <div class="tv-assign-btns">
+                        <button class="btn btn-small btn-secondary" onclick="TeacherView.removeGame('${g.code}','${g.id}')">Remove</button>
+                        <button class="btn btn-small btn-primary" onclick="TeacherView.openGame('${g.code}','${g.id}',this)">${g.status === 'finished' ? 'See results' : 'Open'}</button>
+                    </div>
+                </article>`;
+            }).join('')}`;
     },
 
-    hostGameForClassroom: (code) => {
-        const classroom = Classroom.get(code);
-        if (!classroom) return;
-        
+    openGame: async (code, id, btn) => {
+        btn && btn.classList.add('is-busy');
+        const r = await LiveGame.open(code, id);
+        btn && btn.classList.remove('is-busy');
+        if (!r.success && r.error) TeacherView.toast(r.error, 'error');
+    },
+    removeGame: async (code, id) => {
+        const g = LiveGame.hosted().find(x => x.id === id);
+        if (g && g.status !== 'finished' && g.players.length && !(await Ask.confirm({ title: 'Remove this game?', message: 'It closes for everyone who is in it.', ok: 'Remove', danger: true }))) return;
+        await LiveGame.removeHosted(code, id);
+    },
+
+    /** The "Host a game" form. again: pick another game for the people who just played */
+    hostGameForClassroom: (code, again = false) => {
+        const classes = Classroom.getTeacherClassrooms();
+        if (!classes.length) return;
+        const chosen = Classroom.get(code) || classes[0], now = again ? LiveGame.current() : null;
+        const topic = now ? now.topic : 'exam', count = now ? now.count : 10;
+        let type = now ? now.type : 'race';
+        const strip = (label) => label.replace(/^[^A-Za-z]+/, '');
         Modal.show({
-            title: '🎮 Host a Game',
+            title: again ? 'Another game' : 'Host a game',
             content: `
-                <div class="host-game-form">
-                    <p>Hosting game for: <strong>${Helpers.escapeHtml(classroom.name)}</strong></p>
-                    
-                    <div class="form-group">
-                        <label>Game Type</label>
-                        <div class="game-type-grid">
-                            <button type="button" class="game-type-btn active" data-type="race" onclick="TeacherView.selectGameType('race', this)">
-                                <span class="type-icon">🏎️</span>
-                                <span class="type-name">Car Race</span>
-                                <span class="type-desc">Race to finish!</span>
-                            </button>
-                            <button type="button" class="game-type-btn" data-type="crypto" onclick="TeacherView.selectGameType('crypto', this)">
-                                <span class="type-icon">🔐</span>
-                                <span class="type-name">Vault Breaker</span>
-                                <span class="type-desc">Hack the vault!</span>
-                            </button>
-                            <button type="button" class="game-type-btn" data-type="tower" onclick="TeacherView.selectGameType('tower', this)">
-                                <span class="type-icon">🛡️</span>
-                                <span class="type-name">Firewall Defense</span>
-                                <span class="type-desc">Stop the malware!</span>
-                            </button>
-                            <button type="button" class="game-type-btn" data-type="factory" onclick="TeacherView.selectGameType('factory', this)">
-                                <span class="type-icon">🏭</span>
-                                <span class="type-name">Factory</span>
-                                <span class="type-desc">Build & produce!</span>
-                            </button>
-                            <button type="button" class="game-type-btn" data-type="gold" onclick="TeacherView.selectGameType('gold', this)">
-                                <span class="type-icon">💰</span>
-                                <span class="type-name">Code Miner</span>
-                                <span class="type-desc">Mine for gold!</span>
-                            </button>
-                            <button type="button" class="game-type-btn" data-type="speedrun" onclick="TeacherView.selectGameType('speedrun', this)">
-                                <span class="type-icon">⚡</span>
-                                <span class="type-name">Speed Run</span>
-                                <span class="type-desc">Answer fast!</span>
-                            </button>
-                        </div>
+                <div class="host-game-form lg-form">
+                    ${again || classes.length < 2 ? '' : `
+                    <label class="tv-field">Class
+                        <select id="game-class">${classes.map(c => `<option value="${TeacherView.id(c.code)}" ${c.code === chosen.code ? 'selected' : ''}>${TeacherView.esc(c.name)}</option>`).join('')}</select>
+                    </label>`}
+                    <div class="lg-types" role="radiogroup" aria-label="Game">
+                        ${Object.entries(LiveGame.TYPES).map(([id, T]) => `
+                        <button type="button" class="lg-type" role="radio" data-type="${id}" aria-checked="${id === type}">
+                            <i class="fas ${T.icon}"></i><b>${T.name}</b><small>${T.hint}</small>
+                        </button>`).join('')}
                     </div>
-                    
-                    <div class="form-group">
-                        <label for="game-topic">Topic</label>
-                        <select id="game-topic">
-                            <option value="all">All Topics</option>
-                            ${TOPICS.map(t => `<option value="${t.id}">${t.name}</option>`).join('')}
-                        </select>
+                    <div class="lg-form-row">
+                        <label class="tv-field">Questions about
+                            <select id="game-topic">${GameJuice.topicChoices().map(c => `<option value="${c.id}" ${c.id === topic ? 'selected' : ''}>${TeacherView.esc(strip(c.label))}</option>`).join('')}</select>
+                        </label>
+                        <label class="tv-field" id="game-count-field">How long
+                            <select id="game-questions">${[5, 10, 15, 20].map(n => `<option value="${n}" ${n === count ? 'selected' : ''}>${n} questions</option>`).join('')}</select>
+                        </label>
                     </div>
-                    
-                    <div class="form-group">
-                        <label for="game-questions">Number of Questions</label>
-                        <select id="game-questions">
-                            <option value="5">5 questions</option>
-                            <option value="10" selected>10 questions</option>
-                            <option value="15">15 questions</option>
-                            <option value="20">20 questions</option>
-                        </select>
-                    </div>
-                </div>
-            `,
+                    <p class="tv-muted" id="game-note"></p>
+                </div>`,
             footer: `
                 <button class="btn btn-secondary" id="modal-host-cancel">Cancel</button>
-                <button class="btn btn-primary" id="modal-host-start">Create Game</button>
-            `
+                <button class="btn btn-primary" id="modal-host-start">${again ? 'Use this game' : 'Create game'}</button>`
         });
-        
-        TeacherView.selectedGameType = 'race';
-        
         setTimeout(() => {
-            document.getElementById('modal-host-cancel')?.addEventListener('click', Modal.close);
-            document.getElementById('modal-host-start')?.addEventListener('click', () => {
-                const topic = document.getElementById('game-topic').value;
-                const questionCount = parseInt(document.getElementById('game-questions').value);
-                
-                const result = Classroom.hostGame(code, TeacherView.selectedGameType, {
-                    topic,
-                    questionCount
-                });
-                
-                if (result.success) {
-                    Modal.close();
-                    // Show the join code screen
-                    TeacherView.showGameJoinCode(result.game);
-                } else {
-                    Toast.show(result.error, 'error');
-                }
+            const pick = (id) => {
+                type = id;
+                document.querySelectorAll('.lg-type').forEach(b => b.setAttribute('aria-checked', String(b.dataset.type === id)));
+                const quiz = LiveGame.TYPES[id].quiz;
+                document.getElementById('game-count-field').hidden = !quiz;
+                document.getElementById('game-note').textContent = quiz ? '' : 'Students can play as often as they like, and their best score counts. The game goes on until you end it.';
+            };
+            document.querySelectorAll('.lg-type').forEach(b => b.addEventListener('click', () => pick(b.dataset.type)));
+            pick(type);
+            document.getElementById('modal-host-cancel').addEventListener('click', Modal.close);
+            document.getElementById('modal-host-start').addEventListener('click', async (e) => {
+                const btn = e.currentTarget, settings = { topic: document.getElementById('game-topic').value, questionCount: Number(document.getElementById('game-questions').value) };
+                const cls = document.getElementById('game-class');
+                btn.disabled = true;
+                btn.classList.add('is-busy');
+                const r = again ? { success: await LiveGame.again(type, settings) } : await LiveGame.create(cls ? cls.value : chosen.code, type, settings);
+                btn.disabled = false;
+                btn.classList.remove('is-busy');
+                if (r.success) Modal.close();
+                else if (r.error) TeacherView.toast(r.error, 'error');
             });
         }, 0);
-    },
-    
-    // Display large join code for students
-    showGameJoinCode: (game) => {
-        Modal.show({
-            title: `${TeacherView.getGameTitle(game.gameType)}`,
-            content: `
-                <div class="game-join-code-display">
-                    <p class="join-instruction">Students: Join at</p>
-                    <div class="join-url">csmasterpro.lol</div>
-                    
-                    <div class="join-code-mega">
-                        <span class="code-label-small">Game Code</span>
-                        <div class="mega-code">${game.joinCode}</div>
-                    </div>
-                    
-                    <div class="waiting-players">
-                        <div class="spinner-dots">
-                            <span></span><span></span><span></span>
-                        </div>
-                        <p>Waiting for players to join...</p>
-                        <div class="player-count" id="player-count-display">
-                            <span class="count-number">${game.players.length}</span>
-                            <span class="count-label">players joined</span>
-                        </div>
-                    </div>
-                    
-                    <div class="joined-players" id="joined-players-list">
-                        ${game.players.map(p => `<span class="player-tag">${Helpers.escapeHtml(p.username)}</span>`).join('')}
-                    </div>
-                </div>
-            `,
-            footer: `
-                <button class="btn btn-secondary" id="cancel-game-btn">Cancel Game</button>
-                <button class="btn btn-primary btn-large" id="start-game-btn" ${game.players.length === 0 ? 'disabled' : ''}>
-                    🚀 Start Game
-                </button>
-            `,
-            className: 'modal-fullscreen modal-game-lobby'
-        });
-        
-        // Poll for new players
-        TeacherView.lobbyGameId = game.id;
-        TeacherView.lobbyPollInterval = setInterval(() => {
-            TeacherView.updateLobbyPlayers(game.id);
-        }, 1000);
-        
-        setTimeout(() => {
-            document.getElementById('cancel-game-btn')?.addEventListener('click', () => {
-                clearInterval(TeacherView.lobbyPollInterval);
-                // Delete the game
-                const games = Classroom.getActiveGames();
-                delete games[game.id];
-                Classroom.saveActiveGames(games);
-                Modal.close();
-                Toast.show('Game cancelled', 'info');
-            });
-            
-            document.getElementById('start-game-btn')?.addEventListener('click', () => {
-                clearInterval(TeacherView.lobbyPollInterval);
-                Modal.close();
-                TeacherView.launchGame(game.id);
-            });
-        }, 0);
-    },
-    
-    updateLobbyPlayers: (gameId) => {
-        const game = Classroom.getGame(gameId);
-        if (!game) return;
-        
-        const countEl = document.getElementById('player-count-display');
-        const listEl = document.getElementById('joined-players-list');
-        const startBtn = document.getElementById('start-game-btn');
-        
-        if (countEl) {
-            countEl.innerHTML = `
-                <span class="count-number">${game.players.length}</span>
-                <span class="count-label">players joined</span>
-            `;
-        }
-        
-        if (listEl) {
-            listEl.innerHTML = game.players.map(p => `<span class="player-tag">${Helpers.escapeHtml(p.username)}</span>`).join('');
-        }
-        
-        if (startBtn) {
-            startBtn.disabled = game.players.length === 0;
-        }
-    },
-    
-    launchGame: (gameId) => {
-        const game = Classroom.getGame(gameId);
-        if (!game) return;
-        
-        // Close the modal first
-        Modal.close();
-        
-        // Update game status
-        game.status = 'playing';
-        game.startedAt = new Date().toISOString();
-        const games = Classroom.getActiveGames();
-        games[gameId] = game;
-        Classroom.saveActiveGames(games);
-        
-        Toast.show('Game started!', 'success');
-        
-        // Small delay to ensure modal is fully closed
-        setTimeout(() => {
-            // Launch appropriate game
-            switch(game.gameType) {
-                case 'race':
-                    CarRace.startAsHost(game);
-                    break;
-                case 'crypto':
-                    CryptoHack.startAsHost(game);
-                    break;
-                case 'tower':
-                    TowerDefense.startAsHost(game);
-                    break;
-                case 'factory':
-                    Factory.startAsHost(game);
-                    break;
-                case 'gold':
-                    GoldQuest.startAsHost(game);
-                    break;
-                default:
-                    Toast.show('Game type not implemented yet', 'warning');
-            }
-        }, 100);
-    },
-    
-    lobbyGameId: null,
-    lobbyPollInterval: null,
-    
-    selectedGameType: 'race',
-    
-    selectGameType: (type, btn) => {
-        TeacherView.selectedGameType = type;
-        document.querySelectorAll('.game-type-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-    },
-    
-    startHostedGame: (gameId) => {
-        const result = Classroom.startGame(gameId);
-        if (result.success) {
-            Toast.show('Game started!', 'success');
-            TeacherView.refresh();
-            
-            // Navigate to game
-            const game = result.game;
-            if (game.gameType === 'race') {
-                CarRace.startAsHost(game);
-            }
-        } else {
-            Toast.show(result.error, 'error');
-        }
-    },
-    
-    viewGame: (gameId) => {
-        const game = Classroom.getGame(gameId);
-        if (game && game.gameType === 'race') {
-            CarRace.startAsHost(game);
-        }
     }
 };

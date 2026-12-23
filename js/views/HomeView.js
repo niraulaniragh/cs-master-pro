@@ -51,6 +51,7 @@ const HomeView = {
 
         return `
             <div class="home-view-new">
+                <div id="live-now">${HomeView.renderLiveGames()}</div>
                 <!-- Hero Section -->
                 <section class="hero-new">
                     <div class="hero-left">
@@ -443,7 +444,6 @@ const HomeView = {
             const esc = (s) => Helpers.escapeHtml(String(s == null ? '' : s));
             const st = Classroom.studentState();
             const cls = st.cls;
-            const games = Classroom.getAvailableGames();
             const req = st.myRequest;
             const joinWaits = st.joinRequests || [];
             const homework = cls && typeof Assignment !== 'undefined' ? Assignment.getStudentAssignments() : [];
@@ -516,22 +516,6 @@ const HomeView = {
                     <p class="hint">Ask your teacher for the class code. In a class you get homework, a class leaderboard, and your teacher can see what to help you with.</p>
                 </div>`}`}
                 ${cls ? `<button class="cl-link-btn" onclick="HomeView.showJoinGame()"><i class="fas fa-gamepad"></i> Join a live game</button>` : ''}
-                ${games.length ? `
-                    <div class="live-games">
-                        <h4>🎮 Live Games</h4>
-                        <div class="live-games-list">
-                            ${games.map(g => `
-                                <div class="live-game-card">
-                                    <span class="game-icon">${g.gameType === 'race' ? '🏎️' : '⚡'}</span>
-                                    <div class="game-details">
-                                        <span class="game-name">${g.gameType === 'race' ? 'Car Race' : 'Speed Run'}</span>
-                                        <span class="game-classroom">${esc(g.classroomName)}</span>
-                                        <span class="game-status-badge status-${esc(g.status)}">${esc(g.status)}</span>
-                                    </div>
-                                    <button class="btn btn-small btn-primary" onclick="HomeView.joinGame('${Classroom.key(g.id)}')">${g.status === 'waiting' ? 'Join' : 'Watch'}</button>
-                                </div>`).join('')}
-                        </div>
-                    </div>` : ''}
             </section>`;
         } catch (error) {
             console.error('Classroom section render error:', error);
@@ -557,6 +541,8 @@ const HomeView = {
     redrawClass: () => {
         const el = document.getElementById('cl-home');
         if (!el) return;
+        const live = document.getElementById('live-now');
+        if (live) live.innerHTML = HomeView.renderLiveGames();
         const html = HomeView.renderClassroomSection();
         if (!html) return;
         const t = document.createElement('div');
@@ -592,6 +578,7 @@ const HomeView = {
         Classroom.refreshStudent().then(() => {
             HomeView.loadBoard();
             if (typeof Assignment !== 'undefined') Assignment.refreshStudent();
+            LiveGame.watchHome();
         });
         HomeView.loadBoard();
     },
@@ -698,87 +685,60 @@ const HomeView = {
         HomeView.redrawClass();
     },
 
-    joinGame: (gameId) => {
-        if (typeof Classroom === 'undefined') {
-            Toast.show('Classroom system unavailable', 'error');
-            return;
-        }
-        const result = Classroom.joinGame(gameId);
-        if (result.success) {
-            const game = result.game;
-            if (game.gameType === 'race' && typeof CarRace !== 'undefined') {
-                CarRace.startAsPlayer(game);
-            } else if (game.gameType === 'crypto' && typeof CryptoHack !== 'undefined') {
-                CryptoHack.startAsPlayer(game);
-            } else if (game.gameType === 'tower' && typeof TowerDefense !== 'undefined') {
-                TowerDefense.startAsPlayer(game);
-            } else if (game.gameType === 'factory' && typeof Factory !== 'undefined') {
-                Factory.startAsPlayer(game);
-            } else if (game.gameType === 'gold' && typeof GoldQuest !== 'undefined') {
-                GoldQuest.startAsPlayer(game);
-            } else {
-                Toast.show('Game module not available', 'error');
-            }
-        } else {
-            Toast.show(result.error, 'error');
-        }
+    /** Join a live game by its code. Returns what went wrong, or '' */
+    joinGame: async (code, btn) => {
+        if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
+        const r = await LiveGame.join(code);
+        if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+        if (r.success) return '';
+        if (btn && btn.dataset.now && r.error) { Toast.show(r.error, 'error'); LiveGame.look(); }
+        return r;
     },
-    
+
+    /** The games a teacher is hosting for this student's class right now */
+    renderLiveGames: () => (typeof LiveGame === 'undefined' ? [] : LiveGame.forStudent()).map(g => {
+        const T = LiveGame.TYPES[g.type], me = ClassStore.uid(), inIt = g.players.some(p => p.uid === me && !p.final);
+        return `
+            <div class="lg-now">
+                <span class="lg-ico"><i class="fas ${T.icon}"></i></span>
+                <div><b>${T.name}${g.status === 'waiting' ? ' is about to start' : ' is on now'}</b><small>${Helpers.escapeHtml(g.hostName)} is hosting a live game</small></div>
+                <button class="btn btn-primary" data-now="1" onclick="HomeView.joinGame('${g.id}', this)">${inIt ? 'Carry on' : 'Join'}</button>
+            </div>`;
+    }).join(''),
+
     showJoinGame: () => {
         Modal.show({
-            title: '🎮 Join a Game',
+            title: 'Join a live game',
             content: `
-                <div class="join-game-form">
-                    <p>Enter the game code from your teacher:</p>
-                    <div class="code-input-wrapper large-code">
-                        <input type="text" id="game-code-input" 
-                               placeholder="XXXXXX" 
-                               maxlength="6"
-                               autocomplete="off"
-                               style="text-transform: uppercase; font-family: var(--font-mono); font-size: 2rem; text-align: center; letter-spacing: 0.4em; padding: 15px;">
-                    </div>
-                    <p class="join-hint">Game codes are 6 characters long</p>
-                </div>
-            `,
+                <div class="cl-join">
+                    <label for="game-code-input">Type the game code on your teacher's screen:</label>
+                    <input type="text" id="game-code-input" class="cl-code-input" placeholder="K7MP2Q" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12">
+                    <div class="cl-join-msg" id="game-join-msg" role="status" aria-live="polite"></div>
+                </div>`,
             footer: `
                 <button class="btn btn-secondary" id="game-join-cancel">Cancel</button>
-                <button class="btn btn-primary" id="game-join-submit">Join Game</button>
-            `
+                <button class="btn btn-primary" id="game-join-submit">Join game</button>`
         });
-        
         setTimeout(() => {
-            const input = document.getElementById('game-code-input');
-            input?.focus();
-            
-            // Auto-uppercase while typing
-            input?.addEventListener('input', (e) => {
-                e.target.value = e.target.value.toUpperCase();
-            });
-            
-            document.getElementById('game-join-cancel')?.addEventListener('click', Modal.close);
-            document.getElementById('game-join-submit')?.addEventListener('click', () => {
-                const code = document.getElementById('game-code-input').value.trim().toUpperCase();
-                if (code.length !== 6) {
-                    Toast.show('Please enter a 6-character game code', 'error');
-                    return;
-                }
-                
-                // Find the game by code
-                if (typeof Classroom === 'undefined' || typeof Classroom.findGameByCode !== 'function') {
-                    Toast.show('Game system unavailable', 'error');
-                    return;
-                }
-                const game = Classroom.findGameByCode(code);
-                if (game) {
-                    Modal.close();
-                    HomeView.joinGame(game.id);
-                } else {
-                    Toast.show('Game not found. Check the code and try again.', 'error');
-                }
-            });
+            const input = document.getElementById('game-code-input'), btn = document.getElementById('game-join-submit'), msg = document.getElementById('game-join-msg');
+            if (!input || !btn) return;
+            input.focus();
+            const go = async () => {
+                if (btn.disabled) return;
+                msg.className = 'cl-join-msg info';
+                msg.textContent = 'Looking for the game…';
+                const r = await HomeView.joinGame(input.value, btn);
+                if (!r) { Modal.close(); return; }
+                msg.className = 'cl-join-msg error';
+                msg.innerHTML = `<p>${Helpers.escapeHtml(r.error || '')}</p>${r.needsClass ? '<button class="btn btn-small btn-primary" id="game-join-class">Join a class</button>' : ''}`;
+                document.getElementById('game-join-class')?.addEventListener('click', () => HomeView.showJoinClassroom());
+            };
+            btn.addEventListener('click', go);
+            input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+            document.getElementById('game-join-cancel').addEventListener('click', Modal.close);
         }, 0);
     },
-    
+
     // ==========================================
     // ONBOARDING FLOW
     // ==========================================

@@ -24,3 +24,8 @@
 .ask-btns .btn { min-width: 120px; }
 @media (max-width: 420px) { .ask-btns .btn { flex: 1; min-width: 0; } }
 @media (prefers-reduced-motion: reduce) { .ask-overlay, .ask-box { transition: none; } }
+
+/* What sits on top of what: pages, games (1000-3000), windows opened from a game such as its shop,
+   messages (10000), then questions like "Log out?" (.ask-overlay above) */
+.modal-overlay { z-index: 4000; }
+.auth-modal-overlay { z-index: 4100; }

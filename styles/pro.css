@@ -1011,8 +1011,7 @@ html.light-mode .notes-content .extra-note { background: rgba(168, 90, 7, 0.05) 
 }
 
 /* ---------- 16. Settings and small fixes ---------- */
-/* Pop-ups cover the menu bar on phones too (the bar sits above everything else there) */
-body.modal-open #main-nav { z-index: 400 !important; }
+/* Fits the space left when a phone browser shows its own bars */
 .modal { max-height: 90dvh; }
 
 /* Quiz: countdown, and the chosen answer when feedback waits until the end */

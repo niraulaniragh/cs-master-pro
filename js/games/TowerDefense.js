@@ -630,8 +630,9 @@ const TowerDefense = (() => {
     };
 
     const api = ArcadeKit.create(def);
-    // Live class games (Teacher / Home) call these; both just open the game
-    api.startAsHost = () => api.open();
-    api.startAsPlayer = () => api.open();
+    // In a live class game (LiveGame.js) it starts straight away
+    const open = api.open;
+    api.inClass = false;
+    api.open = () => { open(); if (api.inClass) api.start(); };
     return api;
 })();

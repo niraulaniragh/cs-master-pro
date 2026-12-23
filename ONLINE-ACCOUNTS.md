@@ -18,6 +18,7 @@ see the same classes. It was set up on 23 December 2026.
 | `js/core/AccountSync.js` | Keeps an account's progress the same in every browser. |
 | `js/core/Auth.js` | Sign up, log in, change password, delete account. |
 | `js/core/ClassStore.js`, `Classroom.js`, `Assignment.js` | Classes and homework. |
+| `js/core/LiveGame.js` | Live games a teacher hosts for a class. |
 | `firestore.rules` | Who may read and change what. |
 
 **If `firestore.rules` changes**, open Firestore Database → Rules in the
@@ -28,7 +29,8 @@ the website does not update the rules.
 
 - Free daily limit: 50,000 reads and 20,000 writes. If it is ever reached,
   progress stays in each browser and is saved online the next day.
-  Usage: Firestore Database → Usage.
+  Usage: Firestore Database → Usage. As a rough guide, one live game with 30
+  students uses about 4,000 reads and 400 writes, so about ten a day fit.
 - Someone forgot their password: they press "Forgot password?" and get an email.
   You can also send it from Authentication → Users → ⋮ → Reset password.
 - Accounts made before 23 December 2026 go online when their owner opens the
