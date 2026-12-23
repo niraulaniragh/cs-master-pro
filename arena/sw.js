@@ -5,7 +5,7 @@
  * website is never kept, so it can't get stuck on an old version. deploy.sh writes
  * the version below; each new one replaces the old copy.
  */
-const VERSION = '20261223190556';
+const VERSION = '20261223215753';
 const CACHE = `byte-arena-${VERSION}`, FONTS = 'byte-arena-fonts';
 const up = (p) => new URL(`../${p}`, self.location).href, here = (p) => new URL(p, self.location).href;
 const PAGE = here('./');
