@@ -597,8 +597,8 @@ const CryptoHack = {
         }, 2000);
     },
     
-    endGame: () => {
-        if (!confirm('End the game for all players?')) {
+    endGame: async () => {
+        if (!(await Ask.confirm({ title: 'End the game?', message: 'The game ends for all players.', ok: 'End game', danger: true }))) {
             return;
         }
         

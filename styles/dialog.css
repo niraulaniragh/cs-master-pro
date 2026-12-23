@@ -1,0 +1,23 @@
+/* dialog.css - the site's own confirm / alert / prompt windows (Ask.js) */
+.ask-overlay { position: fixed; inset: 0; z-index: 200000; display: grid; place-items: center; padding: 20px;
+    background: rgba(5, 8, 20, .62); backdrop-filter: blur(3px); opacity: 0; transition: opacity .15s ease; }
+.ask-overlay.in { opacity: 1; }
+.ask-box { width: min(440px, 100%); padding: 24px 24px 20px; border-radius: var(--radius-xl, 18px); text-align: center;
+    background: var(--bg-elevated, var(--bg-card)); color: var(--text-primary); border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg); transform: translateY(8px) scale(.98); transition: transform .15s ease; }
+.ask-overlay.in .ask-box { transform: none; }
+.ask-icon { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; font-size: 1.35rem;
+    background: rgba(var(--primary-rgb), .14); color: var(--primary-light); }
+.ask-box.danger .ask-icon { background: rgba(var(--error-rgb), .14); color: var(--error); }
+.ask-title { margin: 0 0 8px; font-size: 1.2rem; font-family: var(--font-display); }
+.ask-msg { color: var(--text-secondary); font-size: .96rem; line-height: 1.5; }
+.ask-msg p { margin: 0 0 8px; }
+.ask-msg p:last-child { margin-bottom: 0; }
+.ask-input { width: 100%; box-sizing: border-box; margin-top: 14px; padding: 11px 14px; border-radius: var(--radius-md);
+    border: 1px solid var(--border); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 1.05rem; text-align: center; letter-spacing: .08em; }
+.ask-input:focus { outline: 2px solid var(--border-focus); outline-offset: 1px; }
+.ask-err { min-height: 1.2em; margin-top: 6px; color: var(--error); font-size: .86rem; }
+.ask-btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+.ask-btns .btn { min-width: 120px; }
+@media (max-width: 420px) { .ask-btns .btn { flex: 1; min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .ask-overlay, .ask-box { transition: none; } }

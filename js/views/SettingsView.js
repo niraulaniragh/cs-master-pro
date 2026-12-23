@@ -321,12 +321,12 @@ const SettingsView = {
                 return;
             }
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
                     let backup;
                     try { backup = JSON.parse(e.target.result); }
                     catch (err) { throw new Error("That file isn't a CS Master Pro backup."); }
-                    const result = AccountTransfer.restore(backup);
+                    const result = await AccountTransfer.restore(backup);
                     if (typeof Toast !== 'undefined') {
                         Toast.show(`${result.username}'s account and progress are on this device now. Refreshing...`, 'success');
                     }
@@ -391,9 +391,8 @@ const SettingsView = {
                 `
             });
         } else {
-            if (confirm('This will delete all your data. Are you sure?')) {
-                SettingsView.confirmClearData();
-            }
+            Ask.confirm({ title: 'Reset all progress?', message: 'This deletes your XP, streaks and progress on this device.', ok: 'Reset my progress', danger: true })
+                .then(ok => { if (ok) SettingsView.confirmClearData(); });
         }
     },
 
@@ -451,9 +450,8 @@ const SettingsView = {
                 `
             });
         } else {
-            if (confirm('Reset all settings to defaults?')) {
-                SettingsView.confirmReset();
-            }
+            Ask.confirm({ title: 'Reset settings?', message: 'All settings go back to how they started. Your progress is kept.', ok: 'Reset settings' })
+                .then(ok => { if (ok) SettingsView.confirmReset(); });
         }
     },
 

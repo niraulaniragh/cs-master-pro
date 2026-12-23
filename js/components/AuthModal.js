@@ -542,7 +542,7 @@ const AuthModal = {
         if (typeof AccountTransfer === 'undefined') return;
         try {
             const backup = await AccountTransfer.pickFile();
-            const result = AccountTransfer.restore(backup);
+            const result = await AccountTransfer.restore(backup);
             AuthModal.mode = 'login';
             AuthModal.render();
             const field = document.getElementById('auth-email');

@@ -21,8 +21,8 @@ const GameJuice = (() => {
 
     const KEYS = { records: 'csmaster_game_records', quests: 'csmaster_game_quests', topic: 'csmaster_game_topic' };
     const EXTRA_TOPICS = ['databases', 'web-development'];
-    const ARCADE = ['packet-runner', 'byte-snake', 'bug-blaster', 'tower-defense'];
-    const SKILL = ['bit-flip', 'logic-lab', 'sort-seek', 'trace-race', 'fact-or-fake'];
+    const ARCADE = ['packet-runner', 'byte-snake', 'bug-blaster', 'tower-defense', 'data-glider', 'byte-breaker', 'cache-catcher'];
+    const SKILL = ['bit-flip', 'logic-lab', 'sort-seek', 'trace-race', 'fact-or-fake', 'sort-squad', 'mystery-term', 'code-shuffle'];
     const GAME_NAMES = {
         'packet-runner': 'Packet Runner', 'byte-snake': 'Byte Snake', 'bug-blaster': 'Bug Blaster',
         'speed-run': 'Speed Run', 'battle-mode': 'Battle Mode', 'memory-match': 'Memory Match',
@@ -30,7 +30,9 @@ const GameJuice = (() => {
         'boss-battle': 'Boss Battles', 'gold-quest': 'Gold Quest', 'factory': 'Code Factory',
         'tower-defense': 'Firewall Defense', 'daily-challenge': 'Daily Challenge',
         'bit-flip': 'Bit Flip', 'logic-lab': 'Logic Lab', 'sort-seek': 'Sort & Seek',
-        'trace-race': 'Trace Race', 'fact-or-fake': 'Fact or Fake'
+        'trace-race': 'Trace Race', 'fact-or-fake': 'Fact or Fake',
+        'data-glider': 'Data Glider', 'byte-breaker': 'Byte Breaker', 'cache-catcher': 'Cache Catcher',
+        'sort-squad': 'Sort Squad', 'mystery-term': 'Mystery Term', 'code-shuffle': 'Code Shuffle'
     };
 
     // ---------- helpers ----------

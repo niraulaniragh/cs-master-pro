@@ -184,7 +184,7 @@ const AssignmentView = {
 
     deleteAssignment: async (code, id) => {
         const a = Assignment.cachedFor(code).find(x => x.id === id);
-        if (!confirm(`Delete "${a ? a.title : 'this assignment'}" and all its results?`)) return;
+        if (!(await Ask.confirm({ title: 'Delete assignment?', message: `"${a ? a.title : 'This assignment'}" and all its results will be deleted.`, ok: 'Delete', danger: true }))) return;
         const r = await Assignment.delete(code, id);
         Toast.show(r.success ? 'Assignment deleted' : r.error, r.success ? 'info' : 'error');
         AssignmentView.redrawTeacher(code);
@@ -354,8 +354,8 @@ const AssignmentView = {
         AssignmentView.timerInterval = setInterval(tick, 1000);
     },
 
-    confirmExit: () => {
-        if (confirm('Leave this assignment? Your answers so far will be lost.')) {
+    confirmExit: async () => {
+        if (await Ask.confirm({ title: 'Leave this assignment?', message: "Your answers so far won't be saved.", ok: 'Leave', cancel: 'Keep going', danger: true })) {
             AssignmentView.cleanup();
             Router.navigate('home');
         }
@@ -364,7 +364,7 @@ const AssignmentView = {
     submitAssignment: async (force) => {
         if (AssignmentView.submitting) return;
         const unanswered = AssignmentView.answers.filter(a => a === null).length;
-        if (!force && unanswered > 0 && !confirm(`You haven't answered ${unanswered} question${unanswered === 1 ? '' : 's'}. Hand it in anyway?`)) return;
+        if (!force && unanswered > 0 && !(await Ask.confirm({ title: 'Hand it in?', message: `You haven't answered ${unanswered} question${unanswered === 1 ? '' : 's'}.`, ok: 'Hand it in', cancel: 'Go back' }))) return;
         AssignmentView.submitting = true;
         AssignmentView.cleanup();
         const secs = Math.floor((Date.now() - AssignmentView.startTime) / 1000);

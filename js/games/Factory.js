@@ -511,7 +511,7 @@ const Factory = {
         if (typeof Toast !== 'undefined' && Toast.show) {
             Toast.show(message, 'error');
         } else {
-            alert(message);
+            Ask.alert({ title: 'Something went wrong', message });
         }
     },
     
@@ -945,16 +945,9 @@ const Factory = {
     
     confirmEndShift: () => {
         if (Factory.currentQuestionIndex < Factory.questions.length) {
-            if (typeof Modal !== 'undefined' && Modal.confirm) {
-                Modal.confirm({
-                    title: 'End Shift Early?',
-                    message: `You have ${Factory.questions.length - Factory.currentQuestionIndex} questions remaining. End shift now?`,
-                    confirmText: 'End Shift',
-                    onConfirm: () => Factory.endShift()
-                });
-            } else if (confirm(`You have ${Factory.questions.length - Factory.currentQuestionIndex} questions remaining. End shift now?`)) {
-                Factory.endShift();
-            }
+            const left = Factory.questions.length - Factory.currentQuestionIndex;
+            Ask.confirm({ title: 'End your shift early?', message: `You have ${left} question${left === 1 ? '' : 's'} left.`, ok: 'End shift', cancel: 'Keep working' })
+                .then(ok => { if (ok) Factory.endShift(); });
         } else {
             Factory.endShift();
         }

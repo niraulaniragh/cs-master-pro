@@ -659,8 +659,8 @@ const PastPaperView = {
         return `${mins}:${secs.toString().padStart(2, '0')}`;
     },
     
-    exitExam: () => {
-        if (confirm('Are you sure you want to exit? Your progress will be lost.')) {
+    exitExam: async () => {
+        if (await Ask.confirm({ title: 'Leave this paper?', message: "Your answers on this paper won't be saved.", ok: 'Leave', cancel: 'Keep going', danger: true })) {
             if (PastPaperView.timerInterval) clearInterval(PastPaperView.timerInterval);
             const container = document.querySelector('.pp-content');
             if (container) {

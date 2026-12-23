@@ -96,7 +96,7 @@ const AccountTransfer = {
     }),
 
     /** Add the account in a backup to this device. Returns { username, email }. */
-    restore: (obj) => {
+    restore: async (obj) => {
         if (obj && obj.kind === AccountTransfer.KIND) return AccountTransfer.restoreAccount(obj);
         if (obj && obj.data && typeof obj.data === 'object') return AccountTransfer.restoreOldBackup(obj);
         throw new Error("That file isn't a CS Master Pro backup.");
@@ -116,7 +116,7 @@ const AccountTransfer = {
         return clean;
     },
 
-    restoreAccount: (obj) => {
+    restoreAccount: async (obj) => {
         const acc = AccountTransfer.cleanAccount(obj.account);
         if (!acc) throw new Error('This backup file is incomplete or damaged.');
 
@@ -129,7 +129,8 @@ const AccountTransfer = {
         const oldXP = existing && existing.profile ? (existing.profile.xp || 0) : 0;
         const newXP = acc.profile ? (acc.profile.xp || 0) : 0;
         if (existing && oldXP > newXP &&
-            !confirm(`This device already has ${acc.username} with more XP (${oldXP} here, ${newXP} in the file). Replace it with the copy from the file?`)) {
+            !(await Ask.confirm({ title: 'Replace this account?', danger: true, ok: 'Replace it', cancel: 'Keep this one',
+                message: `This device already has ${acc.username} with more XP (${oldXP} here, ${newXP} in the file).\n\nReplace it with the copy from the file?` }))) {
             throw new Error('Import cancelled. Nothing was changed.');
         }
 

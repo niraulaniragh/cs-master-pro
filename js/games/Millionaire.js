@@ -627,10 +627,11 @@ const Millionaire = {
         Millionaire.endGame(false, finalPrize);
     },
 
-    walkAway: () => {
-        if (!confirm('Are you sure you want to walk away with ' + Millionaire.currentPrize.toLocaleString() + ' XP?')) {
+    walkAway: async () => {
+        if (!(await Ask.confirm({ title: 'Walk away?', message: `You keep ${Millionaire.currentPrize.toLocaleString()} XP and the game ends.`, ok: 'Walk away', cancel: 'Keep playing', icon: 'fa-person-walking-arrow-right' }))) {
             return;
         }
+        if (!Millionaire.isPlaying) return;
         
         Millionaire.isPlaying = false;
         Millionaire.endGame(true, Millionaire.currentPrize);

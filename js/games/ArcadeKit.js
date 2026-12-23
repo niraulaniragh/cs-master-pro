@@ -645,6 +645,7 @@ const ArcadeKit = (() => {
 
         const onKeyDown = (e) => {
             if (!modal) return;
+            if (typeof Ask !== 'undefined' && Ask.isOpen()) return; // a site dialog is on top
             if (!modal.isConnected) { api.close(); return; } // never keep the keyboard after the window has gone
             // Keys belong to the game while its window is open: stop site shortcuts seeing them
             e.stopPropagation();
@@ -675,6 +676,7 @@ const ArcadeKit = (() => {
         };
         const onKeyUp = (e) => {
             if (!modal) return;
+            if (typeof Ask !== 'undefined' && Ask.isOpen()) return;
             if (!modal.isConnected) { api.close(); return; }
             e.stopPropagation();
             const act = KEYMAP[e.key];

@@ -846,9 +846,9 @@ const CarRace = {
         }
     },
     
-    endRace: () => {
+    endRace: async () => {
         try {
-            if (!confirm('Are you sure you want to end the race?')) return;
+            if (!(await Ask.confirm({ title: 'End the race?', message: 'The race ends for everyone.', ok: 'End race', danger: true }))) return;
             
             if (typeof Classroom !== 'undefined' && Classroom.endGame && CarRace.game?.id) {
                 Classroom.endGame(CarRace.game.id);

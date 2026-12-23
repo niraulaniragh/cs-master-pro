@@ -571,7 +571,7 @@ const TeacherView = {
     removeStudent: async (code, uid) => {
         const c = Classroom.get(code);
         const m = c && c.students.find(x => (x.uid || x._id) === uid);
-        if (!confirm(`Remove ${m ? m.username : 'this student'} from "${c ? c.name : 'the class'}"? They can join again with the code.`)) return;
+        if (!(await Ask.confirm({ title: `Remove ${m ? m.username : 'this student'}?`, message: `They leave "${c ? c.name : 'the class'}". They can join again with the code.`, ok: 'Remove', danger: true }))) return;
         const r = await Classroom.removeStudent(code, uid);
         TeacherView.toast(r.success ? 'Student removed' : r.error, r.success ? 'info' : 'error');
         TeacherView.paint();
@@ -599,9 +599,10 @@ const TeacherView = {
     deleteClass: async (code, btn) => {
         const c = Classroom.get(code);
         if (!c) return;
-        const typed = prompt(`This deletes "${c.name}" for everyone and can't be undone.\n\nType the class code ${c.code} to confirm:`);
+        const typed = await Ask.prompt({ title: `Delete "${c.name}"?`, danger: true, ok: 'Delete class', placeholder: c.code,
+            message: `This deletes the class, its requests and assignments for everyone. It can't be undone.\n\nType the class code ${c.code} to confirm.`,
+            check: (v) => (Classroom.normalizeCode(v) === c.code ? '' : `Type ${c.code} exactly to delete.`) });
         if (typed === null) return;
-        if (Classroom.normalizeCode(typed) !== c.code) { TeacherView.toast("The code didn't match, so nothing was deleted.", 'warning'); return; }
         TeacherView.busy(btn, true);
         const r = await Classroom.delete(code);
         TeacherView.busy(btn, false);
@@ -616,7 +617,7 @@ const TeacherView = {
 
     moveOnline: async () => {
         const list = Classroom.deviceOnlyClasses();
-        if (!confirm(`Put ${list.length} class${list.length === 1 ? '' : 'es'} online? Each gets a new code. Students must join again with the new code.`)) return;
+        if (!(await Ask.confirm({ title: `Put ${list.length} class${list.length === 1 ? '' : 'es'} online?`, message: 'Each gets a new code. Students must join again with the new code.', ok: 'Put online', icon: 'fa-cloud-arrow-up' }))) return;
         const r = await Classroom.moveDeviceClassesOnline();
         if (r.success) {
             TeacherView.toast(`Done. New codes: ${r.made.map(m => `${m.name} ${m.to}`).join(', ')}`, 'success');

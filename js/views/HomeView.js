@@ -656,7 +656,7 @@ const HomeView = {
     leaveClassroom: async () => {
         const cls = Classroom.myClass();
         if (!cls) return;
-        if (!confirm(`Ask ${cls.teacherName} to let you leave "${cls.name}"? You stay in the class until they approve.`)) return;
+        if (!(await Ask.confirm({ title: 'Leave this class?', message: `${cls.teacherName} has to approve it. You stay in "${cls.name}" until they do.`, ok: 'Ask to leave', icon: 'fa-door-open' }))) return;
         const r = await Classroom.requestLeave();
         Toast.show(r.success ? `Request sent to ${cls.teacherName}.` : r.error, r.success ? 'success' : 'error');
         HomeView.redrawClass();

@@ -245,7 +245,7 @@ body.puzzle-open .toast-container { top: auto !important; bottom: 20px !importan
 .pz-btn:disabled { opacity: 0.4; cursor: default; }
 .pz-btn.primary { --text-primary: #06121a; min-width: 170px; color: #06121a; background: var(--pz); border-color: transparent; box-shadow: 0 14px 32px -12px var(--pz); }
 .pz-btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--pz); }
-.pz-btn kbd, .pz-opt kbd, .sk-tile kbd {
+.pz-btn kbd, .pz-opt kbd, .sk-tile kbd, .cs-tile kbd {
     display: inline-grid;
     place-items: center;
     min-width: 22px;

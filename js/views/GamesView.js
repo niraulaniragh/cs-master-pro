@@ -50,6 +50,78 @@ const GamesView = {
             category: 'arcade'
         },
         {
+            id: 'data-glider',
+            name: 'Data Glider',
+            icon: '🛩️',
+            color: '#38bdf8',
+            description: 'Tap to fly your data packet through the firewall gate with the right answer.',
+            features: ['One-button flying', 'Dodge the dividers', 'Tap or Space'],
+            action: 'DataGlider.open()',
+            difficulty: 'Arcade',
+            category: 'arcade',
+            isNew: true
+        },
+        {
+            id: 'byte-breaker',
+            name: 'Byte Breaker',
+            icon: '🧱',
+            color: '#fb923c',
+            description: 'Bounce the ball off your paddle and smash the block with the right answer.',
+            features: ['Paddle and ball', 'Aim your shots', 'Bonus bricks'],
+            action: 'ByteBreaker.open()',
+            difficulty: 'Arcade',
+            category: 'arcade',
+            isNew: true
+        },
+        {
+            id: 'cache-catcher',
+            name: 'Cache Catcher',
+            icon: '🧺',
+            color: '#a3e635',
+            description: 'Answers rain from the cloud. Catch the right one and dodge the viruses.',
+            features: ['Catch and dodge', 'Gets faster', 'Drag on phones'],
+            action: 'CacheCatcher.open()',
+            difficulty: 'Arcade',
+            category: 'arcade',
+            isNew: true
+        },
+        {
+            id: 'sort-squad',
+            name: 'Sort Squad',
+            icon: '🗂️',
+            color: '#2dd4bf',
+            description: 'Input or output? Lossy or lossless? Virus or worm? Sort each card into the right bin.',
+            features: ['12 topic sets', 'Why you were wrong', 'Gets faster'],
+            action: 'SortSquad.open()',
+            difficulty: 'Skill',
+            category: 'skills',
+            isNew: true
+        },
+        {
+            id: 'mystery-term',
+            name: 'Mystery Term',
+            icon: '🕵️',
+            color: '#c084fc',
+            description: 'Three clues hide one key term. Guess after the first clue for the most points.',
+            features: ['55 key terms', 'Risk vs reward', 'Exam definitions'],
+            action: 'MysteryTerm.open()',
+            difficulty: 'Skill',
+            category: 'skills',
+            isNew: true
+        },
+        {
+            id: 'code-shuffle',
+            name: 'Code Shuffle',
+            icon: '🧩',
+            color: '#facc15',
+            description: 'A Python program has been shuffled. Rebuild it line by line, and watch out for trap lines.',
+            features: ['20 programs', 'Spot the bug', 'Real Python'],
+            action: 'CodeShuffle.open()',
+            difficulty: 'Skill',
+            category: 'skills',
+            isNew: true
+        },
+        {
             id: 'bit-flip',
             name: 'Bit Flip',
             icon: '💡',
@@ -58,8 +130,7 @@ const GamesView = {
             features: ['Endless rounds', 'Working shown', 'Keys 1-8'],
             action: 'BitFlip.open()',
             difficulty: 'Skill',
-            category: 'skills',
-            isNew: true
+            category: 'skills'
         },
         {
             id: 'logic-lab',
@@ -70,8 +141,7 @@ const GamesView = {
             features: ['Live circuits', 'Truth tables', 'Real-life problems'],
             action: 'LogicLab.open()',
             difficulty: 'Skill',
-            category: 'skills',
-            isNew: true
+            category: 'skills'
         },
         {
             id: 'sort-seek',
@@ -82,8 +152,7 @@ const GamesView = {
             features: ['Bubble sort', 'Merge sort', 'Binary search'],
             action: 'SortSeek.open()',
             difficulty: 'Skill',
-            category: 'skills',
-            isNew: true
+            category: 'skills'
         },
         {
             id: 'trace-race',
@@ -94,8 +163,7 @@ const GamesView = {
             features: ['Pseudocode or Python', 'Exam traps', 'Trace tables'],
             action: 'TraceRace.open()',
             difficulty: 'Skill',
-            category: 'skills',
-            isNew: true
+            category: 'skills'
         },
         {
             id: 'fact-or-fake',
@@ -106,8 +174,7 @@ const GamesView = {
             features: ['Swipe to answer', 'Any topic', 'Gets faster'],
             action: 'FactOrFake.open()',
             difficulty: 'Skill',
-            category: 'skills',
-            isNew: true
+            category: 'skills'
         },
         {
             id: 'speed-run',
@@ -516,7 +583,13 @@ const GamesView = {
             'LogicLab': typeof LogicLab !== 'undefined' ? LogicLab : null,
             'SortSeek': typeof SortSeek !== 'undefined' ? SortSeek : null,
             'TraceRace': typeof TraceRace !== 'undefined' ? TraceRace : null,
-            'FactOrFake': typeof FactOrFake !== 'undefined' ? FactOrFake : null
+            'FactOrFake': typeof FactOrFake !== 'undefined' ? FactOrFake : null,
+            'DataGlider': typeof DataGlider !== 'undefined' ? DataGlider : null,
+            'ByteBreaker': typeof ByteBreaker !== 'undefined' ? ByteBreaker : null,
+            'CacheCatcher': typeof CacheCatcher !== 'undefined' ? CacheCatcher : null,
+            'SortSquad': typeof SortSquad !== 'undefined' ? SortSquad : null,
+            'MysteryTerm': typeof MysteryTerm !== 'undefined' ? MysteryTerm : null,
+            'CodeShuffle': typeof CodeShuffle !== 'undefined' ? CodeShuffle : null
         };
         
         // Parse action string (e.g., "SpeedRun.open()")

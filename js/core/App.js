@@ -315,8 +315,11 @@ const App = (() => {
     /**
      * Handle logout with proper cleanup
      */
-    const logout = () => {
-        if (confirm('Are you sure you want to log out?')) {
+    const logout = async () => {
+        const sure = typeof Ask !== 'undefined'
+            ? await Ask.confirm({ title: 'Log out?', message: 'Your progress is saved on this device. You can log back in any time.', ok: 'Log out', cancel: 'Stay logged in', icon: 'fa-right-from-bracket' })
+            : window.confirm('Are you sure you want to log out?');
+        if (sure) {
             try {
                 // Phase 1: Clean up UI elements
                 hideGuestModeBadge();

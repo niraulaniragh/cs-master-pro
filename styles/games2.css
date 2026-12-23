@@ -1,0 +1,76 @@
+/* games2.css - Sort Squad, Mystery Term and Code Shuffle (built on PuzzleKit / puzzle.css) */
+
+/* ---------- Sort Squad ---------- */
+.sq-ask { font-size: 1.15rem; font-weight: 800; }
+.sq-board { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.sq-card {
+    width: min(460px, 100%); min-height: 112px; padding: 22px 24px; border-radius: 20px;
+    display: grid; place-items: center; text-align: center;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--pz) 16%, #111830), #0b1020);
+    border: 1px solid color-mix(in srgb, var(--pz) 45%, transparent);
+    box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.9), 0 0 40px -20px var(--pz);
+    animation: sq-deal 0.28s ease-out;
+}
+.sq-card-text { font-size: clamp(1.1rem, 2.6vw, 1.45rem); font-weight: 800; color: #fff; line-height: 1.35; overflow-wrap: anywhere; }
+.sq-card.good { border-color: var(--pz-good); box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), 0 24px 50px -24px rgba(0, 0, 0, 0.9); }
+.sq-card.bad { border-color: var(--pz-bad); animation: sq-no 0.35s ease; }
+.sq-bins { display: grid; gap: 10px; width: min(640px, 100%); }
+.sq-bins-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sq-bins-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sq-bins-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sq-bin { justify-content: center; min-height: 64px; font-size: 1.02rem; }
+@keyframes sq-deal { from { opacity: 0; transform: translateY(-18px) rotate(-2deg); } to { opacity: 1; transform: none; } }
+@keyframes sq-no { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+/* ---------- Mystery Term ---------- */
+.mt-ask { font-size: 1.2rem; font-weight: 800; }
+.mt-board { display: flex; flex-direction: column; gap: 14px; width: min(680px, 100%); margin: 0 auto; }
+.mt-clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mt-clue {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03); border: 1px dashed var(--pz-line-strong); color: #5d6787;
+}
+.mt-clue.on { color: #eef0fb; border-style: solid; border-color: color-mix(in srgb, var(--pz) 45%, transparent); background: color-mix(in srgb, var(--pz) 9%, transparent); animation: pz-rise 0.25s ease-out; font-weight: 600; line-height: 1.45; }
+.mt-n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; background: rgba(255, 255, 255, 0.06); }
+.mt-clue.on .mt-n { background: var(--pz); color: #14061f; }
+.mt-hidden { font-style: italic; }
+.mt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mt-worth { font-weight: 700; color: #8b93b3; }
+.mt-worth b { color: var(--pz); font-size: 1.15rem; }
+.mt-more { margin: 0; }
+.mt-more small { font-weight: 600; opacity: 0.75; }
+
+/* ---------- Code Shuffle ---------- */
+.cs-ask { font-size: 1.05rem; font-weight: 700; line-height: 1.45; }
+.cs-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: 100%; }
+.cs-col { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #8b93b3; }
+.cs-slips { display: inline-flex; align-items: center; gap: 4px; text-transform: none; letter-spacing: 0; font-weight: 700; }
+.cs-slips i { width: 9px; height: 9px; border-radius: 50%; background: var(--pz-good); }
+.cs-slips i.used { background: var(--pz-bad); }
+.cs-slips span { margin-left: 4px; }
+.cs-built { list-style: none; margin: 0; padding: 10px; min-height: 140px; border-radius: 14px; background: #070b17; border: 1px solid var(--pz-line-strong); display: grid; gap: 4px; align-content: start; }
+.cs-line, .cs-tile { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; border-radius: 10px; font-family: var(--font-mono, monospace); font-size: 0.9rem; text-align: left; }
+.pz-modal .cs-line code, .pz-modal .cs-tile code { font-family: inherit; font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; color: #e2e8f0 !important; background: none; border: 0; border-radius: 0; padding: 0; }
+.cs-line.placed { background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.28); }
+.cs-line.placed.pop { animation: pz-pop 0.25s ease-out; }
+.cs-line.slot { border: 1px dashed color-mix(in srgb, var(--pz) 55%, transparent); color: #8b93b3; }
+.cs-slot-hint { font-family: inherit; font-style: italic; font-size: 0.85rem; }
+.cs-ln { flex: none; width: 1.6em; text-align: right; color: #5d6787; font-size: 0.78rem; }
+.cs-indent { flex: none; width: calc(var(--in) * 1.6em); align-self: stretch; border-right: 0; background: repeating-linear-gradient(90deg, rgba(148, 163, 255, 0.16) 0 1px, transparent 1px 1.6em); }
+.cs-pile { display: grid; gap: 6px; align-content: start; }
+.cs-tile { width: 100%; font: inherit; font-family: var(--font-mono, monospace); font-size: 0.9rem; color: #eef0fb; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--pz-line-strong); cursor: pointer; transition: transform 0.12s, border-color 0.15s, background-color 0.15s; }
+.cs-tile:hover:not(:disabled) { transform: translateX(3px); border-color: var(--pz); background: color-mix(in srgb, var(--pz) 10%, transparent); }
+.cs-tile kbd { flex: none; }
+.cs-tile.gone { opacity: 0.35; text-decoration: line-through; border-color: var(--pz-bad); cursor: default; }
+.cs-tile.shake { animation: sq-no 0.35s ease; border-color: var(--pz-bad); }
+.cs-answer pre { margin: 6px 0 0; padding: 10px 12px; border-radius: 10px; background: #070b17; color: #e2e8f0; font-size: 0.85rem; overflow-x: auto; text-align: left; }
+
+@media (max-width: 700px) {
+    .cs-board { grid-template-columns: 1fr; }
+    .cs-built { min-height: 0; }
+    .sq-bins-3 { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sq-card, .sq-card.bad, .mt-clue.on, .cs-line.placed.pop, .cs-tile.shake { animation: none; }
+}
