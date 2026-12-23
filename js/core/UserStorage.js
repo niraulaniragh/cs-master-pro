@@ -14,8 +14,9 @@
 
     const SEP = '::';
     const SESSION_KEY = 'csmaster_session';
-    // Accounts that never take over data saved before accounts were separated
-    const NO_MIGRATION = new Set(['demo@csmaster.pro']);
+    // The two demo accounts: they stay on this device and never take over data
+    // saved before accounts were separated
+    const DEMO_EMAILS = new Set(['demo@csmaster.pro', 'teacher@csmaster.pro']);
 
     const PER_USER = new Set([
         'csmaster_srs', 'csmaster_streaks', 'csmaster_daily', 'csmaster_daily_goals',
@@ -29,8 +30,11 @@
         'csmaster_leaderboard', 'csmaster_game_records', 'csmaster_game_quests', 'csmaster_game_topic',
         'csmaster_notes_checks', 'csmaster_notes_exam', 'csmaster_puzzle_modes', 'csmaster_puzzle_stats',
         'csmaster_study_read', 'csmaster_study_rewards', 'csmaster_video_watched',
-        'csmaster_cloud_auth', 'csmaster_class_cache', 'csmaster_assign_cache', 'csmaster_my_submissions'
+        'csmaster_cloud_auth', 'csmaster_class_cache', 'csmaster_assign_cache', 'csmaster_my_submissions',
+        'csmaster_sync'
     ]);
+    // Only useful on this device: never copied online or into a backup file
+    const DEVICE_ONLY = new Set(['csmaster_cloud_auth', 'csmaster_class_cache', 'csmaster_assign_cache', 'csmaster_sync']);
 
     let ls;
     try { ls = window.localStorage; } catch (e) { ls = null; }
@@ -44,6 +48,19 @@
         set: (k, v) => original.setItem.call(ls, k, v),
         remove: (k) => original.removeItem.call(ls, k)
     };
+
+    // The demo page used to leave its sample data (a 21-day streak and so on) where
+    // the next real account in this browser would pick it up: clear that out.
+    try {
+        const peek = (k) => { try { return JSON.parse(raw.get(k) || 'null') || {}; } catch (e) { return {}; } };
+        const streak = peek('csmaster_streaks');
+        if (streak.currentStreak === 21 && streak.longestStreak === 28 && streak.totalDaysActive === 65) raw.remove('csmaster_streaks');
+        if (peek('csmaster_bossbattle_stats').totalDamage === 45800) raw.remove('csmaster_bossbattle_stats');
+        const board = peek('csmaster_leaderboard');
+        if (Array.isArray(board) && board[0] && board[0].username === 'DemoStudent') raw.remove('csmaster_leaderboard');
+        const daily = peek('csmaster_daily_challenge');
+        if (daily.streak === 21 && daily.totalCompleted === 65 && daily.perfectDays === 38) raw.remove('csmaster_daily_challenge');
+    } catch (e) { /* nothing to clear */ }
 
     let lastSessionRaw;
     let lastAccount = null;
@@ -68,8 +85,9 @@
         const who = account();
         if (!who) return key;
         const scoped = scopedKey(key, who);
-        // One-time move of data saved before accounts were kept separate
-        if (!NO_MIGRATION.has(who) && raw.get(scoped) === null) {
+        // One-time move of data saved before accounts were kept separate. An account
+        // that is already saved online has everything it needs, so it takes nothing.
+        if (!DEMO_EMAILS.has(who) && raw.get(scoped) === null && raw.get(scopedKey('csmaster_sync', who)) === null) {
             const legacy = raw.get(key);
             if (legacy !== null) {
                 raw.set(scoped, legacy);
@@ -79,13 +97,24 @@
         return scoped;
     };
 
+    // Told when something saved for an account changes (AccountSync uses this)
+    const watchers = [];
+    const changed = (store, key) => {
+        if (store !== ls || typeof key !== 'string' || !watchers.length || !key.startsWith('csmaster_') || DEVICE_ONLY.has(key)) return;
+        watchers.forEach(fn => { try { fn(key); } catch (e) { /* saving must never fail because of a watcher */ } });
+    };
+
     proto.getItem = function (key) { return original.getItem.call(this, route(this, key)); };
-    proto.setItem = function (key, value) { return original.setItem.call(this, route(this, key), value); };
-    proto.removeItem = function (key) { return original.removeItem.call(this, route(this, key)); };
+    proto.setItem = function (key, value) { const r = original.setItem.call(this, route(this, key), value); changed(this, key); return r; };
+    proto.removeItem = function (key) { const r = original.removeItem.call(this, route(this, key)); changed(this, key); return r; };
 
     window.UserStorage = {
         SEP,
         PER_USER,
+        DEVICE_ONLY,
+        /** The demo accounts are never saved online */
+        isDemo: (email) => DEMO_EMAILS.has(String(email || '').toLowerCase().trim()),
+        onChange: (fn) => { if (typeof fn === 'function') watchers.push(fn); },
         raw,
         account,
         scopedKey,
@@ -97,13 +126,17 @@
                 const k = ls.key(i);
                 if (!k) continue;
                 if (who && k.endsWith(SEP + who) && PER_USER.has(k.slice(0, k.length - SEP.length - who.length))) keys.push(k);
-                if (username && (k === 'csmaster_speedrun_pb_' + username || k === 'csmaster_arcade_stats_' + username)) keys.push(k);
+                if (username && (k === 'csmaster_speedrun_pb_' + username || k === 'csmaster_arcade_stats_' + username || k === 'csmaster_bytearena_' + username)) keys.push(k);
             }
             return keys;
         },
-        /** Delete everything saved for one account (not the account itself). */
-        removeAllFor: (email, username) => {
-            window.UserStorage.keysFor(email, username).forEach(k => raw.remove(k));
+        /**
+         * Delete everything saved for one account (not the account itself).
+         * keepLogin: leave its online login and class list, when only progress is reset
+         */
+        removeAllFor: (email, username, opts = {}) => {
+            const keep = (k) => opts.keepLogin && DEVICE_ONLY.has(k.split(SEP)[0]);
+            window.UserStorage.keysFor(email, username).filter(k => !keep(k)).forEach(k => raw.remove(k));
         },
         /** Keys a guest (not logged in) has saved. */
         guestKeys: () => {

@@ -624,12 +624,12 @@ const BossBattle = {
         
         questionArea.innerHTML = `
             <div class="boss-question animate-in">
-                <h3>${question.question}</h3>
+                <h3>${Helpers.escapeHtml(question.question)}</h3>
                 <div class="boss-options">
                     ${shuffled.options.map((opt, i) => `
                         <button class="boss-option" onclick="BossBattle.answer(${i}, ${shuffled.correctIndex})" data-index="${i}">
                             <span class="boss-opt-key">${String.fromCharCode(65 + i)}</span>
-                            ${opt}
+                            ${Helpers.escapeHtml(opt)}
                         </button>
                     `).join('')}
                 </div>

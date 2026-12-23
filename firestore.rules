@@ -1,14 +1,17 @@
 rules_version = '2';
 
-// Security rules for CS Master Pro online classrooms.
-// Paste all of this into Firebase console → Firestore Database → Rules, then press Publish.
+// Security rules for CS Master Pro (accounts and classes).
+// They live in Firebase console → Firestore Database → Rules. After changing this
+// file, paste all of it there and press Publish.
 //
 // Who can do what:
-//  - Anyone signed in can look up one class by its code (to join it). Nobody can list every class.
+//  - An account's saved progress can be read and changed only by its owner.
+//  - Anyone logged in can look up one class by its code (to join it). Nobody can list every class.
 //  - Only the class teacher can change or delete a class, see its requests, remove students
 //    and approve or refuse requests.
 //  - Students can join directly only when the class allows it, ask to join, switch or leave,
 //    update their own progress, and see classmates only when the leaderboard is switched on.
+//  - In a live game the teacher runs the game and each student changes only their own score.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -23,6 +26,18 @@ service cloud.firestore {
     }
     function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
     function boardOpen(code) { return inClass(code) && setting(code, 'showLeaderboard', true) == true; }
+    // The owner has deleted their account: what they left in classes may go without the teacher
+    function accountDeleted() { return signedIn() && !exists(/databases/$(database)/documents/accounts/$(me())); }
+
+    // A person's own account and saved progress
+    match /accounts/{uid} {
+      allow get, delete: if signedIn() && uid == me();
+      allow create, update: if signedIn()
+        && uid == me()
+        && request.resource.data.uid == uid
+        && request.resource.data.data is map
+        && request.resource.data.stamps is map;
+    }
 
     // Each person's own note of which class they are in and which requests they sent
     match /users/{uid} {
@@ -60,7 +75,7 @@ service cloud.firestore {
           && resource.data.uid == uid
           && request.resource.data.uid == uid
           && text(request.resource.data.username, 1, 30);
-        allow delete: if teaches(code);
+        allow delete: if (signedIn() && uid == me() && accountDeleted()) || teaches(code);
       }
 
       match /requests/{uid} {
@@ -93,8 +108,27 @@ service cloud.firestore {
             && uid == me()
             && inClass(code)
             && request.resource.data.uid == uid;
-          allow delete: if teaches(code);
+          allow delete: if (signedIn() && uid == me() && accountDeleted()) || teaches(code);
         }
+      }
+
+      // Live games. Everything about one game is in one document, so watching it is cheap.
+      match /games/{gid} {
+        function onlyMyPlayer() {
+          return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
+            && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([me()]);
+        }
+        allow get: if signedIn();
+        allow list: if teaches(code) || inClass(code);
+        allow create: if teaches(code)
+          && request.resource.data.hostUid == me()
+          && request.resource.data.players is map;
+        allow update: if signedIn()
+          && ((resource.data.hostUid == me() && request.resource.data.hostUid == me())
+              || (resource.data.status != 'finished'
+                  && onlyMyPlayer()
+                  && (me() in resource.data.players || inClass(code))));
+        allow delete: if signedIn() && resource.data.hostUid == me();
       }
     }
   }

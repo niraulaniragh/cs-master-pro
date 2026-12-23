@@ -16,7 +16,10 @@
 .ask-input { width: 100%; box-sizing: border-box; margin-top: 14px; padding: 11px 14px; border-radius: var(--radius-md);
     border: 1px solid var(--border); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 1.05rem; text-align: center; letter-spacing: .08em; }
 .ask-input:focus { outline: 2px solid var(--border-focus); outline-offset: 1px; }
-.ask-err { min-height: 1.2em; margin-top: 6px; color: var(--error); font-size: .86rem; }
+.ask-input.is-password { letter-spacing: normal; }
+.ask-err { min-height: 1.2em; margin-top: 6px; color: var(--error); font-size: .86rem; line-height: 1.4; }
+.ask-err.is-info { color: var(--text-secondary); }
+.ask-msg p { overflow-wrap: anywhere; }
 .ask-btns { display: flex; gap: 10px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
 .ask-btns .btn { min-width: 120px; }
 @media (max-width: 420px) { .ask-btns .btn { flex: 1; min-width: 0; } }

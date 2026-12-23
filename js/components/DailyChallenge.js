@@ -378,9 +378,8 @@ const DailyChallenge = {
                 Router.navigate('practice');
             }
 
-            setTimeout(() => {
-                DailyChallenge.showChallenge();
-            }, 100);
+            // Once the Practice page is there (drawing sooner put that page over the challenge)
+            Router.whenShown(() => DailyChallenge.showChallenge());
 
         } catch (error) {
             console.error('DailyChallenge: Error starting challenge', error);

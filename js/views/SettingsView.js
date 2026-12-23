@@ -381,7 +381,7 @@ const SettingsView = {
                             <li>Review history, quiz and game scores</li>
                             <li>Bookmarks, highlights and goals</li>
                         </ul>
-                        <p>Your account and other people's accounts on this device are kept. Tip: download a backup first.</p>
+                        <p>Your account is kept, and so are other people's accounts in this browser. This also resets your progress in every other browser where you use this account. Tip: download a backup first.</p>
                         <p class="danger-text">This can't be undone.</p>
                     </div>
                 `,
@@ -391,7 +391,7 @@ const SettingsView = {
                 `
             });
         } else {
-            Ask.confirm({ title: 'Reset all progress?', message: 'This deletes your XP, streaks and progress on this device.', ok: 'Reset my progress', danger: true })
+            Ask.confirm({ title: 'Reset all progress?', message: 'This deletes your XP, streaks and progress.', ok: 'Reset my progress', danger: true })
                 .then(ok => { if (ok) SettingsView.confirmClearData(); });
         }
     },
@@ -399,13 +399,13 @@ const SettingsView = {
     /**
      * Confirm and execute data clearing
      */
-    confirmClearData: () => {
+    confirmClearData: async () => {
         try {
             // Only this student's data. This used to delete every saved item on the
             // device, including all other accounts.
             const user = typeof Auth !== 'undefined' ? Auth.getCurrentUser() : null;
             if (user && typeof UserStorage !== 'undefined') {
-                UserStorage.removeAllFor(user.email, user.username);
+                UserStorage.removeAllFor(user.email, user.username, { keepLogin: true });
                 const fresh = { xp: 0, level: 1, streak: 0, totalCorrect: 0, totalAnswered: 0, achievements: [], topicProgress: {} };
                 Auth.saveProgress({ ...fresh, settings: (AppState.getState('user') || {}).settings }, { allowDecrease: true });
                 const users = Auth.getUsers();
@@ -418,6 +418,8 @@ const SettingsView = {
                 UserStorage.guestKeys().forEach(k => UserStorage.raw.remove(k));
             }
             if (typeof AppState !== 'undefined' && typeof AppState.reset === 'function') AppState.reset();
+            // The online copy too, or the old progress would come back
+            if (typeof AccountSync !== 'undefined') { try { await AccountSync.reset(); } catch (e) { /* done on the next visit */ } }
             
             if (typeof Modal !== 'undefined' && typeof Modal.close === 'function') {
                 Modal.close();
@@ -466,7 +468,7 @@ const SettingsView = {
         if (typeof Toast !== 'undefined') Toast.show('Settings reset to defaults', 'success');
         
         // Re-render
-        const container = document.getElementById('app-main') || document.getElementById('app');
+        const container = document.getElementById('main-content');
         if (container) {
             container.innerHTML = SettingsView.render();
             SettingsView.init();
@@ -572,6 +574,45 @@ const SettingsView = {
             </div>
         `;
     },
+
+    /** Is this account saved online? With a button to do it now */
+    renderOnline: () => {
+        if (typeof AccountSync === 'undefined') return '';
+        const st = AccountSync.state();
+        const ago = (t) => {
+            const m = Math.round((Date.now() - t) / 60000);
+            return !t ? '' : m < 1 ? 'just now' : m < 60 ? `${m} minute${m === 1 ? '' : 's'} ago` : `on ${new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`;
+        };
+        const row = (label, desc, button = '') => `
+            <div class="setting-item">
+                <div class="setting-info">
+                    <span class="setting-label">${label}</span>
+                    <span class="setting-desc">${desc}</span>
+                </div>
+                ${button}
+            </div>`;
+        const save = (text) => `<button class="btn btn-primary btn-small" onclick="AccountSync.connect().then(SettingsView.redrawOnline)"><i class="fas fa-cloud-arrow-up"></i> ${text}</button>`;
+        switch (st.code) {
+            case 'off': case 'guest': return '';
+            case 'device': return row('Log in from any browser', 'Your account is only saved in this browser. Save it online to use it on other devices.', save('Save it online'));
+            case 'login': return row('Saving online is paused', 'Type your password again to keep saving your progress online.', save('Log in again'));
+            case 'offline': return row('Saved in this browser', `No internet right now. Your progress goes online when the connection is back.${st.at ? ` Last saved online ${ago(st.at)}.` : ''}`);
+            case 'quota': return row('Saving online is paused', 'The free daily limit was reached. Your progress is safe in this browser and goes online later.');
+            default: return row('Saved online', `Log in with your email and password in any browser.${st.code === 'saving' ? ' Saving now…' : st.at ? ` Last saved ${ago(st.at)}.` : ''}`,
+                `<button class="btn btn-secondary btn-small" onclick="SettingsView.syncNow(this)"><i class="fas fa-rotate"></i> Save now</button>`);
+        }
+    },
+    redrawOnline: () => {
+        const el = document.getElementById('online-account');
+        if (el) el.innerHTML = SettingsView.renderOnline();
+    },
+    syncNow: async (btn) => {
+        if (btn) btn.disabled = true;
+        const r = await AccountSync.sync({ force: true });
+        if (typeof Toast !== 'undefined') Toast.show(r.ok ? 'Saved online' : (r.error || 'Could not save online right now'), r.ok ? 'success' : 'warning');
+        SettingsView.redrawOnline();
+    },
+    _onlineOff: null,
 
     /**
      * Main render function
@@ -769,7 +810,7 @@ const SettingsView = {
                                 <div class="setting-item">
                                     <div class="setting-info">
                                         <span class="setting-label">Back up my account</span>
-                                        <span class="setting-desc">Download a file with your account and progress. Open it on another device to log in there.</span>
+                                        <span class="setting-desc">Download a file with your account and progress, to keep a copy for yourself.</span>
                                     </div>
                                     <button class="btn btn-secondary btn-small" onclick="SettingsView.exportData()">
                                         📥 Export
@@ -779,7 +820,7 @@ const SettingsView = {
                                 <div class="setting-item">
                                     <div class="setting-info">
                                         <span class="setting-label">Restore a backup</span>
-                                        <span class="setting-desc">Add an account from a backup file to this device</span>
+                                        <span class="setting-desc">Add an account from a backup file to this browser</span>
                                     </div>
                                     <button class="btn btn-secondary btn-small" onclick="SettingsView.triggerImport()">
                                         📤 Import
@@ -829,6 +870,7 @@ const SettingsView = {
                                     </div>
                                 </div>
                                 <div class="settings-list">
+                                    <div id="online-account">${SettingsView.renderOnline()}</div>
                                     <div class="setting-item">
                                         <div class="setting-info">
                                             <span class="setting-label">Change Password</span>
@@ -877,6 +919,10 @@ const SettingsView = {
         try {
             // Update storage info
             SettingsView.updateStorageInfo();
+
+            // Keep the "Saved online" line up to date
+            if (SettingsView._onlineOff) SettingsView._onlineOff();
+            SettingsView._onlineOff = typeof EventBus !== 'undefined' ? EventBus.on('account:sync', SettingsView.redrawOnline) : null;
             
             // Apply all current settings
             SettingsView.applyAllSettings();
@@ -952,6 +998,7 @@ const SettingsView = {
      * Cleanup when leaving view
      */
     cleanup: () => {
+        if (SettingsView._onlineOff) { SettingsView._onlineOff(); SettingsView._onlineOff = null; }
         SettingsView.currentSection = 'appearance';
     }
 };

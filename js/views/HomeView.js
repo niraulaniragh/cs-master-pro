@@ -71,6 +71,8 @@ const HomeView = {
                     </div>
                 </section>
 
+                <div id="account-note">${HomeView.renderAccountNote()}</div>
+
                 <!-- Stats Overview -->
                 <section class="stats-overview">
                     <div class="stat-card primary">
@@ -164,6 +166,9 @@ const HomeView = {
                     </div>
                 </section>
 
+                <!-- Classroom Section (for students) -->
+                ${HomeView.renderClassroomSection()}
+
                 <!-- Main Grid -->
                 <section class="main-grid">
                     <!-- Left Column -->
@@ -223,7 +228,7 @@ const HomeView = {
                                 ${(TOPICS || []).slice(0, 6).map(topic => {
                                     const questionCount = (QUESTIONS || []).filter(q => q.topic === topic.id && !q.duplicateOf).length;
                                     return `
-                                        <div class="topic-item" onclick="Router.navigate('learn'); setTimeout(() => LearnView.selectTopic('${topic.id}'), 100)">
+                                        <div class="topic-item" onclick="Router.navigate('learn', { topic: '${topic.id}' })">
                                             <div class="topic-icon-box" style="background: ${topic.color}20; color: ${topic.color};">${topic.icon}</div>
                                             <div class="topic-text">
                                                 <span class="topic-name">${topic.name}</span>
@@ -279,9 +284,6 @@ const HomeView = {
                         </div>
                     </div>
                 </section>
-
-                <!-- Classroom Section (for students) -->
-                ${HomeView.renderClassroomSection()}
             </div>
         `;
         } catch (error) {
@@ -367,11 +369,14 @@ const HomeView = {
         }, 100);
         
         HomeView._counterAnimationTimeouts.push(animationTimeout);
+        if (HomeView._accountOff) HomeView._accountOff();
+        HomeView._accountOff = typeof EventBus !== 'undefined' ? EventBus.on('account:sync', HomeView.redrawAccountNote) : null;
         try { HomeView.initClass(); } catch (e) { console.warn('Class section:', e); }
     },
 
     cleanup: () => {
         if (HomeView._classOff) { HomeView._classOff(); HomeView._classOff = null; }
+        if (HomeView._accountOff) { HomeView._accountOff(); HomeView._accountOff = null; }
         // Clear onboarding timeout
         if (HomeView._onboardingTimeout) {
             clearTimeout(HomeView._onboardingTimeout);
@@ -404,6 +409,30 @@ const HomeView = {
         return { name: 'Beginner', icon: '🌱', color: '#6b7280' };
     },
     
+    // ==================== ONLINE ACCOUNT ====================
+
+    _accountOff: null,
+
+    /** Shown while the account only works in this browser */
+    renderAccountNote: () => {
+        try {
+            const st = typeof AccountSync !== 'undefined' ? AccountSync.state().code : 'off';
+            if (st !== 'device' && st !== 'login') return '';
+            return `
+                <div class="tv-note">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                    <div>${st === 'device'
+                        ? '<b>Your account only works in this browser.</b> Save it online to log in anywhere and to use classes.'
+                        : '<b>Your progress isn\'t being saved online.</b> Type your password again to carry on.'}</div>
+                    <button class="btn btn-small btn-primary" onclick="AccountSync.connect().then(HomeView.redrawAccountNote)">${st === 'device' ? 'Save it online' : 'Log in again'}</button>
+                </div>`;
+        } catch (e) { return ''; }
+    },
+    redrawAccountNote: () => {
+        const el = document.getElementById('account-note');
+        if (el) el.innerHTML = HomeView.renderAccountNote();
+    },
+
     // ==================== MY CLASS (students) ====================
 
     _classOff: null,
@@ -499,7 +528,7 @@ const HomeView = {
                                         <span class="game-classroom">${esc(g.classroomName)}</span>
                                         <span class="game-status-badge status-${esc(g.status)}">${esc(g.status)}</span>
                                     </div>
-                                    <button class="btn btn-small btn-primary" onclick="HomeView.joinGame('${esc(g.id)}')">${g.status === 'waiting' ? 'Join' : 'Watch'}</button>
+                                    <button class="btn btn-small btn-primary" onclick="HomeView.joinGame('${Classroom.key(g.id)}')">${g.status === 'waiting' ? 'Join' : 'Watch'}</button>
                                 </div>`).join('')}
                         </div>
                     </div>` : ''}
@@ -575,7 +604,8 @@ const HomeView = {
         if (el) el.innerHTML = r.success ? HomeView.renderBoard(r.students) : `<p class="cl-muted">${Helpers.escapeHtml(r.error)}</p>`;
     },
 
-    showJoinClassroom: (prefill = '') => {
+    showJoinClassroom: async (prefill = '') => {
+        if (!(await Classroom.ready())) return;
         const inClass = !!Classroom.myClass();
         Modal.show({
             title: inClass ? 'Switch to another class' : 'Join a class',

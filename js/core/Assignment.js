@@ -35,6 +35,32 @@ const Assignment = {
     },
     json: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } },
     store: () => ClassStore.current(),
+    /** Homework and results come from other people's browsers: keep only what fits (see Classroom) */
+    cleanTask: (a) => {
+        const C = Classroom, g = a.settings && typeof a.settings === 'object' ? a.settings : {};
+        return {
+            id: C.key(a._id || a.id), _id: C.key(a._id || a.id), title: C.str(a.title, 120) || 'Assignment',
+            description: typeof a.description === 'string' ? a.description.slice(0, 1000) : '',
+            type: 'quiz', topic: C.key(a.topic) || 'all', status: a.status === 'closed' ? 'closed' : 'active',
+            questions: (Array.isArray(a.questions) ? a.questions : []).filter(q => typeof q === 'number' || typeof q === 'string').slice(0, 60),
+            createdAt: C.date(a.createdAt), teacherUid: C.key(a.teacherUid), teacherName: C.str(a.teacherName, 30), classroomName: C.str(a.classroomName),
+            settings: {
+                questionCount: C.num(g.questionCount, 60), timeLimit: C.num(g.timeLimit, 600), passingScore: C.num(g.passingScore, 100), maxAttempts: C.num(g.maxAttempts, 999),
+                showAnswers: g.showAnswers !== false, shuffleQuestions: g.shuffleQuestions !== false,
+                dueDate: typeof g.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}/.test(g.dueDate) ? g.dueDate.slice(0, 10) : null
+            }
+        };
+    },
+    cleanResult: (r) => {
+        if (!r) return null;
+        const C = Classroom;
+        return {
+            uid: C.key(r._id || r.uid), username: C.str(r.username, 30) || 'Student', attempts: C.num(r.attempts, 9999),
+            bestScore: C.num(r.bestScore, 100), lastScore: C.num(r.lastScore, 100), correct: C.num(r.correct, 999), total: C.num(r.total, 999), passed: r.passed === true,
+            timeSpent: C.num(r.timeSpent), submittedAt: C.date(r.submittedAt),
+            history: (Array.isArray(r.history) ? r.history : []).slice(-10).map(h => ({ score: C.num(h && h.score, 100), at: C.date(h && h.at) }))
+        };
+    },
     path: (code, id) => `classrooms/${code}/assignments${id ? '/' + id : ''}`,
     newId: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
 
@@ -151,8 +177,8 @@ const Assignment = {
         if (!opts.force && hit && Date.now() - hit.at < Assignment.REFRESH_MS) return { success: true, assignments: hit.list };
         try {
             const cls = Classroom.get(k);
-            const list = (await Assignment.store().list(Assignment.path(k)))
-                .map(a => ({ ...a, id: a.id || a._id, classroomCode: k, classroomName: (cls && cls.name) || a.classroomName || '' }))
+            const list = (await Assignment.store().list(Assignment.path(k))).map(Assignment.cleanTask)
+                .map(a => ({ ...a, classroomCode: k, classroomName: (cls && cls.name) || a.classroomName || '' }))
                 .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
             Assignment._teacher[k] = { list, at: Date.now() };
             return { success: true, assignments: list };
@@ -174,7 +200,7 @@ const Assignment = {
     /** Teacher: every student's result for one assignment */
     results: async (code, id) => {
         try {
-            const list = await Assignment.store().list(`${Assignment.path(Classroom.normalizeCode(code), id)}/results`);
+            const list = (await Assignment.store().list(`${Assignment.path(Classroom.normalizeCode(code), id)}/results`)).map(Assignment.cleanResult);
             return { success: true, results: list.sort((a, b) => (b.bestScore || 0) - (a.bestScore || 0)) };
         } catch (e) {
             return { success: false, error: ClassStore.explain(e), results: [] };
@@ -223,13 +249,13 @@ const Assignment = {
         try {
             const s = Assignment.store();
             const me = ClassStore.uid();
-            const list = (await s.list(Assignment.path(cls.code))).filter(a => a.status === 'active');
-            await Promise.all(list.map(async (a) => {
-                a.id = a.id || a._id;
+            const list = (await s.list(Assignment.path(cls.code))).map(Assignment.cleanTask).filter(a => a.status === 'active');
+            const mine = me && list.length ? await s.getAll(list.map(a => `${Assignment.path(cls.code, a.id)}/results/${me}`)) : [];
+            list.forEach((a, i) => {
                 a.classroomCode = cls.code;
                 a.classroomName = cls.name;
-                a.myResult = me ? await s.get(`${Assignment.path(cls.code, a.id)}/results/${me}`) : null;
-            }));
+                a.myResult = Assignment.cleanResult(mine[i]);
+            });
             const before = JSON.stringify(cache.list || []);
             const next = { code: cls.code, list, at: Date.now() };
             localStorage.setItem(Assignment.STUDENT_CACHE_KEY, JSON.stringify(next));

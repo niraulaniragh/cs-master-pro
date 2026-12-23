@@ -46,6 +46,7 @@ const ClassStore = (() => {
     const local = {
         kind: 'local',
         get: async (path) => out(path, load()[path]),
+        getAll: async (paths) => { const db = load(); return paths.map(p => out(p, db[p])); },
         create: async (path, data) => {
             const db = load();
             if (db[path]) return false;
@@ -118,8 +119,10 @@ const ClassStore = (() => {
         _write: (path, data) => { const db = load(); db[path] = clone(data); save(db); }
     };
 
+    // Only the demo accounts themselves. (This used to follow a "demo mode" switch
+    // that stayed on after the demo, so a real teacher's classes were never put online.)
     const demo = () => {
-        try { return localStorage.getItem('csmaster_demo_mode') === 'true'; } catch (e) { return false; }
+        try { return UserStorage.isDemo(UserStorage.account()); } catch (e) { return false; }
     };
     const online = () => typeof Cloud !== 'undefined' && Cloud.enabled() && !demo();
     const current = () => (online() ? Cloud : local);
@@ -135,7 +138,7 @@ const ClassStore = (() => {
 
     const explain = (e) => {
         if (online() && typeof Cloud !== 'undefined') return Cloud.explain(e);
-        return 'Something went wrong saving class data on this device. Please try again.';
+        return 'Something went wrong saving class data in this browser. Please try again.';
     };
 
     return { local, online, demo, current, uid, ensureUid, localUid, explain, DB_KEY };

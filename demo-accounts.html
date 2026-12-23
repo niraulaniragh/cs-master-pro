@@ -473,8 +473,12 @@
             joinedClassrooms: []
         });
         
+        // Saved under the demo account's own name (see UserStorage.js), so none of
+        // this sample data ends up in a real account made in this browser later
+        const keep = (key, json) => localStorage.setItem(key + '::demo@csmaster.pro', json);
+
         // Setup streak data
-        localStorage.setItem('csmaster_streaks', JSON.stringify({
+        keep('csmaster_streaks', JSON.stringify({
             currentStreak: 21,
             longestStreak: 28,
             lastActiveDate: new Date().toDateString(),
@@ -492,7 +496,7 @@
         }));
         
         // Setup global leaderboard with diverse players
-        localStorage.setItem('csmaster_leaderboard', JSON.stringify([
+        keep('csmaster_leaderboard', JSON.stringify([
             { username: 'DemoStudent', xp: 32500, level: 35, streak: 21, country: '🌍', avatar: '🚀', color: '#10b981', isCurrentUser: true },
             { username: 'CodeNinja_JP', xp: 31200, level: 34, streak: 45, country: '🇯🇵', avatar: '🥷' },
             { username: 'AlgoQueen', xp: 28400, level: 31, streak: 28, country: '🇺🇸', avatar: '👑' },
@@ -522,7 +526,7 @@
             { username: 'SmartSally', score: 64000, reached: 10 }
         ]));
         
-        localStorage.setItem('csmaster_bossbattle_stats', JSON.stringify({
+        keep('csmaster_bossbattle_stats', JSON.stringify({
             defeated: ['binary-beast', 'algorithm-dragon', 'network-ninja', 'hardware-golem', 'security-specter', 'code-kraken', 'database-demon', 'final-boss'],
             totalDamage: 45800,
             perfectKills: 5,
@@ -531,7 +535,7 @@
         }));
         
         // Setup daily challenge progress
-        localStorage.setItem('csmaster_daily_challenge', JSON.stringify({
+        keep('csmaster_daily_challenge', JSON.stringify({
             lastCompleted: new Date().toDateString(),
             streak: 21,
             totalCompleted: 65,

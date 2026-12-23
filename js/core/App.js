@@ -66,8 +66,7 @@ const App = (() => {
                     sessionStorage.removeItem('csmaster_welcome');
                     setTimeout(() => {
                         if (typeof Toast !== 'undefined') {
-                            const safe = typeof Helpers !== 'undefined' && Helpers.escapeHtml ? Helpers.escapeHtml(welcome) : welcome;
-                            Toast.show(safe, 'success');
+                            Toast.show(welcome, 'success');
                         }
                     }, 600);
                 }
@@ -102,11 +101,16 @@ const App = (() => {
 
             safeInit('MobileMenu', setupMobileMenu);
 
+            // Bring in anything this account saved in another browser, behind the
+            // loading screen (it waits a few seconds at most)
+            let news = null;
+            safeInit('AccountSync', () => { news = typeof AccountSync !== 'undefined' ? AccountSync.start() : null; });
+
             isInitialized = true;
             console.log('✅ Application initialized successfully');
 
             // Dismiss loading screen
-            dismissLoadingScreen();
+            dismissLoadingScreen(news);
             
         } catch (error) {
             console.error('❌ Application initialization failed:', error);
@@ -246,8 +250,9 @@ const App = (() => {
     /**
      * Dismiss loading screen with animation
      */
-    const dismissLoadingScreen = () => {
-        setTimeout(() => {
+    const dismissLoadingScreen = (alsoWaitFor) => {
+        const minimum = new Promise(r => setTimeout(r, 800));
+        Promise.all([minimum, Promise.resolve(alsoWaitFor).catch(() => {})]).then(() => {
             const loadingScreen = document.getElementById('loading-screen');
             if (loadingScreen) {
                 loadingScreen.classList.add('fade-out');
@@ -257,7 +262,7 @@ const App = (() => {
                     }
                 }, 400);
             }
-        }, 800); // Reduced from 2000ms for faster perceived load
+        });
     };
 
     /**
@@ -316,10 +321,22 @@ const App = (() => {
      * Handle logout with proper cleanup
      */
     const logout = async () => {
-        const sure = typeof Ask !== 'undefined'
-            ? await Ask.confirm({ title: 'Log out?', message: 'Your progress is saved on this device. You can log back in any time.', ok: 'Log out', cancel: 'Stay logged in', icon: 'fa-right-from-bracket' })
-            : window.confirm('Are you sure you want to log out?');
+        const where = typeof AccountSync !== 'undefined' ? AccountSync.state().code : 'off';
+        const online = !['off', 'guest', 'device'].includes(where);
+        const sure = await Ask.confirm({
+            title: 'Log out?',
+            message: where === 'off' && UserStorage.isDemo(UserStorage.account()) ? 'This ends the demo and clears its sample data.'
+                : online ? 'Your progress is saved online. You can log back in any time, in any browser.'
+                : 'Your account is only saved in this browser. You can log back in here any time.',
+            ok: 'Log out', cancel: 'Stay logged in', icon: 'fa-right-from-bracket'
+        });
+        if (sure && typeof DemoMode !== 'undefined' && DemoMode.isActive()) {
+            DemoMode.exitDemo(); // clears the sample data and goes to the start page
+            return;
+        }
         if (sure) {
+            // Save the last bits of progress online first (waits a few seconds at most)
+            if (online) { try { await AccountSync.flush(4000); } catch (e) { /* it is still saved in this browser */ } }
             try {
                 // Phase 1: Clean up UI elements
                 hideGuestModeBadge();
@@ -756,11 +773,11 @@ const App = (() => {
                     </div>
                     <div class="form-field">
                         <label>New Password</label>
-                        <input type="password" name="newPassword" required minlength="6" autocomplete="new-password">
+                        <input type="password" name="newPassword" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters, with a number">
                     </div>
                     <div class="form-field">
                         <label>Confirm New Password</label>
-                        <input type="password" name="confirmPassword" required minlength="6" autocomplete="new-password">
+                        <input type="password" name="confirmPassword" required minlength="8" autocomplete="new-password">
                     </div>
                     <div class="form-error hidden" id="change-pw-error"></div>
                 </form>
@@ -854,7 +871,7 @@ const App = (() => {
             content: `
                 <div class="delete-account-warning">
                     <p>⚠️ <strong>Warning:</strong> This action cannot be undone!</p>
-                    <p>All your progress, achievements, and data will be permanently deleted.</p>
+                    <p>Your account, progress and achievements will be permanently deleted${Auth.isTeacher() ? ', together with your classes and their homework' : ''}${typeof AccountSync !== 'undefined' && !['off', 'device'].includes(AccountSync.state().code) ? ', here and online' : ''}.</p>
                 </div>
                 <form class="delete-account-form" id="delete-account-form">
                     <div class="form-field">
@@ -943,6 +960,11 @@ const App = (() => {
         }
     };
 
+    /** "Sign In" buttons on pages that need an account */
+    const showAuthModal = (mode = 'login') => {
+        if (typeof AuthModal !== 'undefined' && AuthModal.show) AuthModal.show(mode);
+    };
+
     // Auto-init when DOM is ready
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
@@ -953,6 +975,7 @@ const App = (() => {
     return { 
         init, 
         logout, 
+        showAuthModal,
         showProfile,
         showChangePassword,
         handleChangePassword,

@@ -4,6 +4,8 @@
  *   if (await Ask.confirm({ title: 'Log out?', message: '…', ok: 'Log out' })) { … }
  *   await Ask.alert({ title: 'Saved', message: '…' });
  *   const text = await Ask.prompt({ title: '…', message: '…', placeholder: '…' }); // null if cancelled
+ *     type: 'password' hides what is typed. check(text) returns a problem to show, or '' if it's
+ *     fine; it may take a moment (async), and busy is shown while it does.
  *
  * Works on top of anything (full-screen games, other windows), traps focus,
  * Esc cancels, Enter confirms. Messages are plain text.
@@ -23,18 +25,21 @@ const Ask = (() => {
         wrap.className = 'ask-overlay';
         const icon = opts.icon || (opts.danger ? 'fa-triangle-exclamation' : kind === 'alert' ? 'fa-circle-info' : 'fa-circle-question');
         const id = 'ask-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const secret = kind === 'prompt' && opts.type === 'password';
+        const boxTag = secret ? 'form' : 'div';
         wrap.innerHTML = `
-            <div class="ask-box ${opts.danger ? 'danger' : ''}" role="${kind === 'alert' ? 'alertdialog' : 'dialog'}" aria-modal="true" aria-labelledby="${id}-t" aria-describedby="${id}-m">
+            <${boxTag} class="ask-box ${opts.danger ? 'danger' : ''}" role="${kind === 'alert' ? 'alertdialog' : 'dialog'}" aria-modal="true" aria-labelledby="${id}-t" aria-describedby="${id}-m">
                 <div class="ask-icon" aria-hidden="true"><i class="fas ${esc(icon)}"></i></div>
                 <h3 class="ask-title" id="${id}-t">${esc(opts.title || (kind === 'alert' ? 'Notice' : 'Are you sure?'))}</h3>
                 <div class="ask-msg" id="${id}-m">${paras(opts.message || '')}</div>
-                ${kind === 'prompt' ? `<input class="ask-input" type="text" autocomplete="off" spellcheck="false" placeholder="${esc(opts.placeholder || '')}" value="${esc(opts.value || '')}" aria-label="${esc(opts.label || opts.title || 'Answer')}">
+                ${secret && opts.user ? `<input type="text" name="username" autocomplete="username" value="${esc(opts.user)}" hidden>` : ''}
+                ${kind === 'prompt' ? `<input class="ask-input ${secret ? 'is-password' : ''}" type="${secret ? 'password' : 'text'}" autocomplete="${secret ? 'current-password' : 'off'}" spellcheck="false" placeholder="${esc(opts.placeholder || '')}" value="${esc(opts.value || '')}" aria-label="${esc(opts.label || opts.title || 'Answer')}">
                     <div class="ask-err" role="status" aria-live="polite"></div>` : ''}
                 <div class="ask-btns">
                     ${kind === 'alert' ? '' : `<button type="button" class="btn btn-secondary ask-no">${esc(opts.cancel || 'Cancel')}</button>`}
                     <button type="button" class="btn ${opts.danger ? 'btn-danger' : 'btn-primary'} ask-yes">${esc(opts.ok || (kind === 'alert' ? 'OK' : 'Yes'))}</button>
                 </div>
-            </div>`;
+            </${boxTag}>`;
         document.body.appendChild(wrap);
         stack.push(wrap);
         open++;
@@ -57,15 +62,28 @@ const Ask = (() => {
             try { if (prev && prev.focus && prev.isConnected) prev.focus(); } catch (e) { /* ignore */ }
             resolve(value);
         };
-        const accept = () => {
-            if (kind === 'prompt') {
-                const v = input.value;
-                if (typeof opts.check === 'function') {
-                    const problem = opts.check(v);
-                    if (problem) { err.textContent = problem; input.focus(); input.select(); return; }
+        let checking = false;
+        const accept = async () => {
+            if (checking) return;
+            if (kind !== 'prompt') { done(kind === 'alert' ? undefined : true); return; }
+            const v = input.value;
+            if (typeof opts.check === 'function') {
+                let problem = opts.check(v);
+                if (problem && typeof problem.then === 'function') {
+                    checking = true;
+                    yes.disabled = true;
+                    err.classList.add('is-info');
+                    err.textContent = opts.busy || 'Checking…';
+                    try { problem = await problem; } catch (e) { problem = 'Something went wrong. Please try again.'; }
+                    checking = false;
+                    yes.disabled = false;
+                    err.classList.remove('is-info');
+                    err.textContent = '';
+                    if (!wrap.isConnected || stack.indexOf(wrap) < 0) return; // cancelled meanwhile
                 }
-                done(v);
-            } else done(kind === 'alert' ? undefined : true);
+                if (problem) { err.textContent = problem; input.focus(); input.select(); return; }
+            }
+            done(v);
         };
         const cancel = () => done(kind === 'prompt' ? null : kind === 'alert' ? undefined : false);
         const onKey = (e) => {
@@ -83,6 +101,7 @@ const Ask = (() => {
             if (e.target !== input) e.stopPropagation();
         };
         window.addEventListener('keydown', onKey, true);
+        if (secret) box.addEventListener('submit', (e) => { e.preventDefault(); accept(); });
         yes.addEventListener('click', accept);
         if (no) no.addEventListener('click', cancel);
         wrap.addEventListener('mousedown', (e) => { if (e.target === wrap && kind !== 'alert') cancel(); });

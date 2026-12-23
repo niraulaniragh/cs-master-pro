@@ -237,13 +237,13 @@ const CryptoHack = {
                     <span class="question-number">Question ${CryptoHack.currentQuestionIndex + 1} of ${CryptoHack.questions.length}</span>
                 </div>
                 
-                <div class="question-text">${q.question || 'Question text missing'}</div>
+                <div class="question-text">${Helpers.escapeHtml(q.question || 'Question text missing')}</div>
                 
                 <div class="crypto-options">
                     ${shuffledOptions.map((opt, i) => `
                         <button class="crypto-option" onclick="CryptoHack.submitAnswer(${opt.originalIndex}, this)">
                             <span class="option-letter">${String.fromCharCode(65 + i)}</span>
-                            <span class="option-text">${opt.text}</span>
+                            <span class="option-text">${Helpers.escapeHtml(opt.text)}</span>
                         </button>
                     `).join('')}
                 </div>

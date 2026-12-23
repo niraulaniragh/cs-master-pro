@@ -195,7 +195,7 @@ const AssignmentView = {
         const cls = Classroom.get(code);
         if (!a || !cls) return;
         Modal.show({
-            title: `Results: ${AssignmentView.esc(a.title)}`,
+            title: `Results: ${a.title}`,
             content: '<div class="tv-empty small"><p>Loading results…</p></div>',
             footer: '<button class="btn btn-primary" id="close-submissions">Close</button>',
             className: 'modal-large'

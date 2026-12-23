@@ -313,10 +313,8 @@ const Helpers = {
      */
     escapeHtml: (str) => {
         if (str === null || str === undefined) return '';
-        const text = String(str);
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        // Quotes too, so it is also safe inside attributes such as title="..."
+        return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     },
 
     /**

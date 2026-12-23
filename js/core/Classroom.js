@@ -38,6 +38,13 @@ const Classroom = {
     isTeacher: () => { try { return typeof Auth !== 'undefined' && !!Auth.isTeacher && Auth.isTeacher(); } catch (e) { return false; } },
     isStudent: () => { try { return typeof Auth !== 'undefined' && !!Auth.isStudent && Auth.isStudent(); } catch (e) { return false; } },
     online: () => typeof ClassStore !== 'undefined' && ClassStore.online(),
+    /** Classes are online, but this person's account isn't yet */
+    needsAccount: () => Classroom.online() && !!Classroom.user() && ['device', 'login'].includes(AccountSync.state().code),
+    /** Before anything that needs an online account. false if the person said "Not now". */
+    ready: async (why) => {
+        if (!Classroom.needsAccount()) return true;
+        return AccountSync.connect({ why: why || 'Classes need an online account, so your teacher and classmates can see the same class.' });
+    },
     store: () => ClassStore.current(),
     mode: () => (Classroom.online() ? 'cloud' : 'local'),
     now: () => new Date().toISOString(),
@@ -92,17 +99,50 @@ const Classroom = {
         return o;
     },
 
+    // ---------- cleaning ----------
+    // Class data comes from other people's browsers and could hold anything, so
+    // only text, numbers and dates of the expected kind are let in.
+    num: (x, max = 1e9) => { const n = typeof x === 'number' ? x : NaN; return Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : 0; },
+    str: (x, max = 60) => (typeof x === 'string' ? x.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : ''),
+    date: (x) => { const t = typeof x === 'string' ? Date.parse(x) : NaN; return isNaN(t) ? '' : new Date(t).toISOString(); },
+    key: (x) => String(x == null ? '' : x).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 128),
+    cleanMember: (m) => {
+        if (!m) return null;
+        const C = Classroom, topics = {};
+        Object.entries(m.topics && typeof m.topics === 'object' ? m.topics : {}).slice(0, 40).forEach(([t, x]) => {
+            if (/^[a-z0-9-]{2,40}$/.test(t) && x && typeof x === 'object') topics[t] = { r: C.num(x.r), v: C.num(x.v), a: C.num(x.a), c: C.num(x.c) };
+        });
+        return {
+            uid: C.key(m._id || m.uid), username: C.str(m.username, 30) || 'Student', joinedAt: C.date(m.joinedAt), lastActive: C.date(m.lastActive),
+            xp: C.num(m.xp), level: Math.max(1, C.num(m.level, 999)), streak: C.num(m.streak, 9999), answered: C.num(m.answered), correct: C.num(m.correct),
+            read: C.num(m.read, 9999), videos: C.num(m.videos, 9999), topics, private: m.private === true, onBoard: m.onBoard !== false
+        };
+    },
+    cleanRequest: (r) => {
+        if (!r) return null;
+        const C = Classroom;
+        const o = { uid: C.key(r._id || r.uid), username: C.str(r.username, 30) || 'Student', type: ['join', 'switch', 'leave'].includes(r.type) ? r.type : 'join',
+            status: ['pending', 'approved', 'denied'].includes(r.status) ? r.status : 'pending', createdAt: C.date(r.createdAt), fromName: C.str(r.fromName) };
+        if (r.to) Object.assign(o, { to: C.key(C.normalizeCode(r.to)).slice(0, 12), toName: C.str(r.toName), toTeacher: C.str(r.toTeacher, 30) });
+        if (r.decidedAt) o.decidedAt = C.date(r.decidedAt);
+        if (r.moved !== undefined) o.moved = !!r.moved;
+        return o;
+    },
+
     vm: (doc, extra = {}) => {
         if (!doc) return null;
         const students = Array.isArray(extra.students) ? extra.students : [];
+        const given = doc.settings && typeof doc.settings === 'object' ? doc.settings : {};
+        const settings = {};
+        Object.keys(Classroom.DEFAULT_SETTINGS).forEach(k => { settings[k] = given[k] === undefined ? Classroom.DEFAULT_SETTINGS[k] : given[k] === true; });
         return {
-            code: doc.code || doc._id,
-            name: doc.name || 'Class',
-            description: doc.description || '',
-            teacherName: doc.teacherName || 'Teacher',
-            teacherUid: doc.teacherUid || '',
-            createdAt: doc.createdAt || '',
-            settings: { ...Classroom.DEFAULT_SETTINGS, ...(doc.settings || {}) },
+            code: Classroom.key(doc.code || doc._id),
+            name: Classroom.str(doc.name) || 'Class',
+            description: Classroom.str(doc.description, 500),
+            teacherName: Classroom.str(doc.teacherName, 30) || 'Teacher',
+            teacherUid: Classroom.key(doc.teacherUid),
+            createdAt: Classroom.date(doc.createdAt),
+            settings,
             students,
             requests: Array.isArray(extra.requests) ? extra.requests : [],
             studentCount: students.length,
@@ -246,6 +286,7 @@ const Classroom = {
 
     /** Reload what the person needs (throttled unless force) */
     refresh: async (opts = {}) => {
+        if (Classroom.needsAccount()) return { success: true }; // nothing to load yet
         if (Classroom.isTeacher()) return Classroom.refreshTeacher(opts);
         if (Classroom.isStudent()) return Classroom.refreshStudent(opts);
         return { success: true };
@@ -278,8 +319,9 @@ const Classroom = {
                     s.list(`classrooms/${code}/members`),
                     s.list(`classrooms/${code}/requests`)
                 ]);
-                members.sort((a, b) => String(a.username || '').localeCompare(String(b.username || ''), undefined, { sensitivity: 'base' }));
-                classes[code] = Classroom.vm(d, { students: members, requests });
+                const students = members.map(Classroom.cleanMember)
+                    .sort((a, b) => a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
+                classes[code] = Classroom.vm(d, { students, requests: requests.map(Classroom.cleanRequest) });
             }));
             const before = JSON.stringify(c.teacher.classes);
             c.teacher = { classes, deviceOnly, at: Date.now() };
@@ -299,7 +341,7 @@ const Classroom = {
         let changed = false;
         try {
             await Promise.all(Object.values(c.teacher.classes || {}).map(async (cls) => {
-                const reqs = await s.list(`classrooms/${cls.code}/requests`);
+                const reqs = (await s.list(`classrooms/${cls.code}/requests`)).map(Classroom.cleanRequest);
                 if (JSON.stringify(reqs) !== JSON.stringify(cls.requests || [])) { cls.requests = reqs; changed = true; }
             }));
         } catch (e) {
@@ -356,7 +398,7 @@ const Classroom = {
         if (!Classroom.isTeacher() || !Classroom.teaches(cls)) return Classroom.fail('Only the class teacher can do that');
         try {
             const s = Classroom.store();
-            const req = await s.get(`classrooms/${cls.code}/requests/${studentUid}`);
+            const req = Classroom.cleanRequest(await s.get(`classrooms/${cls.code}/requests/${studentUid}`));
             if (!req || req.status !== 'pending') {
                 await Classroom.refreshTeacher({ force: true });
                 return Classroom.fail('That request was already answered or cancelled.');
@@ -392,7 +434,7 @@ const Classroom = {
         if (!Classroom.isTeacher() || !Classroom.teaches(cls)) return Classroom.fail('Only the class teacher can do that');
         try {
             const s = Classroom.store();
-            const req = await s.get(`classrooms/${cls.code}/requests/${studentUid}`);
+            const req = Classroom.cleanRequest(await s.get(`classrooms/${cls.code}/requests/${studentUid}`));
             if (!req || req.status !== 'pending') {
                 await Classroom.refreshTeacher({ force: true });
                 return Classroom.fail('That request was already answered or cancelled.');
@@ -461,25 +503,31 @@ const Classroom = {
         }
     },
 
+    /** Remove a class and everything in it */
+    eraseClass: async (s, code) => {
+        const base = `classrooms/${code}`;
+        const [members, requests, assignments, games] = await Promise.all([
+            s.list(`${base}/members`), s.list(`${base}/requests`), s.list(`${base}/assignments`), s.list(`${base}/games`)
+        ]);
+        const ops = [];
+        for (const a of assignments) {
+            const results = await s.list(`${base}/assignments/${a._id}/results`);
+            results.forEach(r => ops.push({ del: `${base}/assignments/${a._id}/results/${r._id}` }));
+            ops.push({ del: `${base}/assignments/${a._id}` });
+        }
+        members.forEach(m => ops.push({ del: `${base}/members/${m._id}` }));
+        requests.forEach(r => ops.push({ del: `${base}/requests/${r._id}` }));
+        games.forEach(g => ops.push({ del: `${base}/games/${g._id}` }));
+        if (ops.length) await s.commit(ops);
+        await s.remove(base);
+    },
+
     delete: async (code, opts = {}) => {
         const s = opts.store || Classroom.store();
         const cls = opts.store ? { code } : Classroom.get(code);
         if (!Classroom.isTeacher() || (!opts.store && !Classroom.teaches(cls))) return Classroom.fail('You can only delete your own classes');
         try {
-            const base = `classrooms/${cls.code}`;
-            const [members, requests, assignments] = await Promise.all([
-                s.list(`${base}/members`), s.list(`${base}/requests`), s.list(`${base}/assignments`)
-            ]);
-            const ops = [];
-            for (const a of assignments) {
-                const results = await s.list(`${base}/assignments/${a._id}/results`);
-                results.forEach(r => ops.push({ del: `${base}/assignments/${a._id}/results/${r._id}` }));
-                ops.push({ del: `${base}/assignments/${a._id}` });
-            }
-            members.forEach(m => ops.push({ del: `${base}/members/${m._id}` }));
-            requests.forEach(r => ops.push({ del: `${base}/requests/${r._id}` }));
-            if (ops.length) await s.commit(ops);
-            await s.remove(base);
+            await Classroom.eraseClass(s, cls.code);
             const c = Classroom.cache();
             if (opts.store) c.teacher.deviceOnly = (c.teacher.deviceOnly || []).filter(x => x.code !== cls.code);
             else delete c.teacher.classes[cls.code];
@@ -538,7 +586,8 @@ const Classroom = {
 
             if (classCode) {
                 const base = `classrooms/${classCode}`;
-                const [doc, mem, req] = await Promise.all([s.get(base), s.get(`${base}/members/${me}`), s.get(`${base}/requests/${me}`)]);
+                const [found, mem, asked] = await s.getAll([base, `${base}/members/${me}`, `${base}/requests/${me}`]);
+                const doc = Classroom.vm(found), req = Classroom.cleanRequest(asked);
                 const name = (doc && doc.name) || oldName;
                 if (!doc) {
                     Classroom.notice('closed', `Your class "${name}" was closed by the teacher.`);
@@ -555,7 +604,7 @@ const Classroom = {
                     if (req) await s.remove(`${base}/requests/${me}`);
                     classCode = '';
                 } else {
-                    cls = Classroom.vm(doc);
+                    cls = doc;
                     if (req && req.status === 'pending') myRequest = { ...Classroom.strip(req), code: classCode };
                     else if (req) {
                         if (req.status === 'denied') {
@@ -579,11 +628,12 @@ const Classroom = {
             for (const code of Array.from(requests)) {
                 if (code === classCode) { requests.delete(code); continue; }
                 const base = `classrooms/${code}`;
-                const [doc, mem, req] = await Promise.all([s.get(base), s.get(`${base}/members/${me}`), s.get(`${base}/requests/${me}`)]);
+                const [found, mem, asked] = await s.getAll([base, `${base}/members/${me}`, `${base}/requests/${me}`]);
+                const doc = Classroom.vm(found), req = Classroom.cleanRequest(asked);
                 if (doc && mem) {
                     if (!classCode) {
                         classCode = code;
-                        cls = Classroom.vm(doc);
+                        cls = doc;
                         Classroom.notice('joined', `${doc.teacherName} accepted you into "${doc.name}". Welcome!`);
                     }
                     if (req) await s.remove(`${base}/requests/${me}`);
@@ -786,7 +836,8 @@ const Classroom = {
         if (!opts.force && Date.now() - (c.student.boardAt || 0) < Classroom.BOARD_REFRESH_MS) return { success: true, students: c.student.board || [] };
         try {
             const list = await Classroom.store().list(`classrooms/${cls.code}/members`);
-            c.student.board = list.map(m => ({ uid: m.uid || m._id, username: m.username || 'Student', xp: m.xp || 0, level: m.level || 1, streak: m.streak || 0 }))
+            c.student.board = list.map(Classroom.cleanMember).filter(m => m.onBoard || m.uid === ClassStore.uid())
+                .map(m => ({ uid: m.uid, username: m.username, xp: m.xp, level: m.level, streak: m.streak }))
                 .sort((a, b) => b.xp - a.xp);
             c.student.boardAt = Date.now();
             Classroom.saveCache();
@@ -832,7 +883,13 @@ const Classroom = {
         let streak = 0;
         try { streak = (typeof StreakSystem !== 'undefined' && StreakSystem.getData().currentStreak) || 0; } catch (e) { streak = 0; }
         const n = (x) => (typeof x === 'number' && isFinite(x) ? Math.max(0, Math.round(x)) : 0);
+        const choices = st.settings || {};
+        if (choices.shareProgress === false) {
+            // Settings → Privacy → "Share Progress" is off: the teacher only sees the name
+            return { username: Classroom.username(), xp: 0, level: 1, streak: 0, answered: 0, correct: 0, read: 0, videos: 0, topics: {}, private: true, onBoard: false, lastActive: Classroom.now() };
+        }
         return {
+            private: false, onBoard: choices.showOnLeaderboard !== false,
             username: Classroom.username(),
             xp: n(st.xp), level: Math.max(1, n(st.level)), streak: n(streak),
             answered: n(st.totalAnswered), correct: n(st.totalCorrect),
@@ -1216,15 +1273,6 @@ const Classroom = {
             }
             
             Classroom.saveActiveGames(games);
-            
-            // Update classroom stats
-            const classrooms = Classroom.getClassrooms();
-            const classroom = classrooms[game.classroomCode];
-            if (classroom) {
-                if (!classroom.stats) classroom.stats = {};
-                classroom.stats.totalGamesPlayed = (classroom.stats.totalGamesPlayed || 0) + 1;
-                Classroom.saveClassrooms(classrooms);
-            }
             
             return { success: true, game };
         } catch (error) {

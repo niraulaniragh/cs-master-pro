@@ -169,13 +169,20 @@ const AuthModal = {
      * @param {string} mode - Mode: 'login' or 'signup'
      */
     switchMode: (mode) => {
-        if (mode !== 'login' && mode !== 'signup' && mode !== 'reset') {
+        if (mode !== 'login' && mode !== 'signup' && mode !== 'reset' && mode !== 'reset-here') {
             console.warn('AuthModal: Invalid mode', mode);
             return;
         }
+        // Keep what was typed as the email when moving between the forms
+        const typed = document.getElementById('auth-email')?.value.trim() || '';
         AuthModal.mode = mode;
         AuthModal.render();
+        const field = document.getElementById('auth-email');
+        if (field && typed && (mode === 'login' || typed.includes('@'))) field.value = typed;
     },
+
+    /** Are accounts saved online on this website? */
+    online: () => typeof Cloud !== 'undefined' && Cloud.enabled(),
 
     /**
      * Select account type
@@ -209,7 +216,8 @@ const AuthModal = {
             const isLogin = AuthModal.mode === 'login';
             const isStudentSelected = AuthModal.selectedAccountType === 'student';
 
-            const modalHTML = AuthModal.mode === 'reset' ? AuthModal.resetTemplate() : `
+            const modalHTML = AuthModal.mode === 'reset' && AuthModal.online() ? AuthModal.emailResetTemplate()
+                : AuthModal.mode === 'reset' || AuthModal.mode === 'reset-here' ? AuthModal.resetTemplate() : `
                 <div class="auth-modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
                     <div class="auth-modal">
                         <button class="auth-modal-close" aria-label="Close" type="button">&times;</button>
@@ -255,7 +263,7 @@ const AuthModal = {
                                     <input type="text" id="auth-username" name="username" 
                                            placeholder="e.g. sam_lee" required minlength="3" maxlength="20"
                                            autocomplete="username" pattern="[a-zA-Z0-9_]+" autocapitalize="off" spellcheck="false">
-                                    <span class="field-hint">3–20 characters: letters, numbers and _ (no spaces). You can log in with this or your email.</span>
+                                    <span class="field-hint">3–20 characters: letters, numbers and _ (no spaces). Your teacher and classmates see this name.</span>
                                 </div>
                             ` : ''}
                             
@@ -263,7 +271,8 @@ const AuthModal = {
                                 <label for="auth-email">${isLogin ? 'Email or Username' : 'Email'}</label>
                                 <input type="${isLogin ? 'text' : 'email'}" id="auth-email" name="email" 
                                        placeholder="${isLogin ? 'Enter email or username' : 'Enter your email'}" required maxlength="254"
-                                       autocomplete="${isLogin ? 'username' : 'email'}">
+                                       autocomplete="${isLogin ? 'username' : 'email'}" autocapitalize="off" spellcheck="false">
+                                ${AuthModal.online() ? `<span class="field-hint">${isLogin ? 'First time on this device? Use your email.' : 'You\'ll use this to log in on other devices and to reset your password.'}</span>` : ''}
                             </div>
                             
                             <div class="auth-field">
@@ -299,9 +308,10 @@ const AuthModal = {
                         <div class="auth-footer">
                             ${isLogin ? `
                                 <p>Don't have an account? <a href="#" class="auth-switch-link" data-mode="signup">Sign up</a></p>
-                                <p class="auth-device-note">On a new device? <a href="#" class="auth-import-link">Bring your account here</a> with your backup file.</p>
+                                <p class="auth-device-note">Have a backup file? <a href="#" class="auth-import-link">Add your account from it</a>.</p>
                             ` : `
                                 <p>Already have an account? <a href="#" class="auth-switch-link" data-mode="login">Log in</a></p>
+                                ${AuthModal.online() ? '<p class="auth-device-note">Your account and progress are saved online with Google Firebase. <a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>' : ''}
                             `}
                         </div>
                         
@@ -375,7 +385,8 @@ const AuthModal = {
                 link.addEventListener('click', (e) => {
                     e.preventDefault();
                     const mode = link.dataset.mode;
-                    if (mode) AuthModal.switchMode(mode);
+                    if (mode === 'email-link') AuthModal.sendLinkAnyway();
+                    else if (mode) AuthModal.switchMode(mode);
                 });
             });
 
@@ -444,13 +455,48 @@ const AuthModal = {
         }
     },
 
+    /** Forgotten password: Google emails a link to choose a new one */
+    emailResetTemplate: () => `
+        <div class="auth-modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+            <div class="auth-modal">
+                <button class="auth-modal-close" aria-label="Close" type="button">&times;</button>
+                <div class="auth-header">
+                    <div class="auth-logo">🔑</div>
+                    <h2 id="auth-modal-title">Reset your password</h2>
+                    <p class="auth-subtitle">Type your account's email and we'll send you a link to choose a new password.</p>
+                </div>
+                <form class="auth-form" id="auth-form" novalidate>
+                    <div class="auth-field">
+                        <label for="auth-email">Account email</label>
+                        <input type="email" id="auth-email" name="email" required maxlength="254" autocomplete="email" autocapitalize="off" placeholder="The email you signed up with">
+                    </div>
+                    <div class="auth-error hidden" id="auth-error" role="alert" aria-live="assertive"></div>
+                    <button type="submit" class="auth-submit-btn">Email me a link</button>
+                </form>
+                <div class="auth-footer">
+                    <p><a href="#" class="auth-switch-link" data-mode="login">← Back to log in</a></p>
+                </div>
+            </div>
+        </div>`,
+
+    handleEmailReset: async (form, submitBtn) => {
+        const email = (form.email?.value || '').trim().toLowerCase();
+        const check = AuthModal.validateEmail(email);
+        if (!check.isValid) { AuthModal.showError(check.message, 'auth-email'); return; }
+        // An account that was never saved online can't get an email, but it can be reset right here
+        const here = Auth.getUsers()[email];
+        if (here && !here.cloudUid) { AuthModal.switchMode('reset-here'); return; }
+        AuthModal.setSubmitting(true, submitBtn);
+        try {
+            await Cloud.sendReset(email);
+            AuthModal.showNotice(`If ${email} has an account, an email is on its way. Open the link in it, choose a new password, then log in here with it. It can take a few minutes: check your spam folder too.`);
+        } catch (e) {
+            AuthModal.showError(Cloud.explain(e));
+        }
+    },
+
     /**
-     * Show error message
-     * @param {string} message - Error message to display
-     * @param {string} [fieldId] - Optional field ID to highlight
-     */
-    /**
-     * Forgotten-password form (accounts are saved in this browser)
+     * Forgotten-password form for an account that is only saved in this browser
      */
     resetTemplate: () => `
         <div class="auth-modal-overlay" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
@@ -485,10 +531,24 @@ const AuthModal = {
                     <button type="submit" class="auth-submit-btn">Set new password</button>
                 </form>
                 <div class="auth-footer">
+                    ${AuthModal.online() ? '<p>Used this account in other browsers too? <a href="#" class="auth-switch-link" data-mode="email-link">Email me a link instead</a></p>' : ''}
                     <p><a href="#" class="auth-switch-link" data-mode="login">← Back to log in</a></p>
                 </div>
             </div>
         </div>`,
+
+    /** The person says the account is online after all: send the email */
+    sendLinkAnyway: async () => {
+        const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
+        const check = AuthModal.validateEmail(email);
+        if (!check.isValid) { AuthModal.showError(check.message, 'auth-email'); return; }
+        try {
+            await Cloud.sendReset(email);
+            AuthModal.showNotice(`If ${email} has an online account, an email is on its way. Open the link in it to choose a new password. Check your spam folder too.`);
+        } catch (e) {
+            AuthModal.showError(Cloud.explain(e));
+        }
+    },
 
     handleReset: async (form, submitBtn) => {
         const email = (form.email?.value || '').trim();
@@ -630,7 +690,8 @@ const AuthModal = {
         if (emailField) {
             emailField.addEventListener('blur', () => {
                 const validation = AuthModal.validateEmail(emailField.value);
-                if (!validation.isValid && emailField.value.trim()) {
+                // The log-in box also takes usernames
+                if (AuthModal.mode !== 'login' && !validation.isValid && emailField.value.trim()) {
                     showFieldError(emailField, validation.message);
                 } else {
                     clearFieldError(emailField);
@@ -678,7 +739,11 @@ const AuthModal = {
         try {
             const form = event.target;
             if (!form) return;
-            if (AuthModal.mode === 'reset') {
+            if (AuthModal.mode === 'reset' && AuthModal.online()) {
+                await AuthModal.handleEmailReset(form, submitBtn);
+                return;
+            }
+            if (AuthModal.mode === 'reset' || AuthModal.mode === 'reset-here') {
                 await AuthModal.handleReset(form, submitBtn);
                 return;
             }
@@ -749,7 +814,7 @@ const AuthModal = {
                     if (!wasLoggedIn) AuthModal.keepGuestProgress();
                     const name = result.user?.username || username;
                     AuthModal.finishLogin(AuthModal.selectedAccountType === 'teacher'
-                        ? `Welcome, ${name}! 👩‍🏫 You can now create classrooms.`
+                        ? `Welcome, ${name}! 👩‍🏫 You can now create classes.`
                         : `Welcome, ${name}! 🎉`);
                 } else {
                     AuthModal.showError(AuthModal.formatApiError(result?.error, 'Registration failed'));
@@ -769,8 +834,6 @@ const AuthModal = {
                 if (result && result.success) {
                     AuthModal.finishLogin(`Welcome back, ${result.user?.username || 'there'}! 👋`);
                 } else {
-                    // Accounts are saved in this browser, so a vague message only hid
-                    // useful information (wrong password vs. no account on this device).
                     AuthModal.showError(result && result.error ? result.error : 'Invalid email or password.');
                 }
             }

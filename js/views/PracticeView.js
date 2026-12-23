@@ -683,12 +683,12 @@ const PracticeView = {
                     <div class="question-topic" style="color: ${topic?.color || '#888'}">
                         ${topic?.icon || '📝'} ${topic?.name || 'General'}
                     </div>
-                    <h3 class="question-text">${q.question || 'Question not available'}</h3>
+                    <h3 class="question-text">${Helpers.escapeHtml(q.question || 'Question not available')}</h3>
                     <div class="options-list" role="group" aria-label="Answer options">
                         ${shuffledOptions.map((opt, i) => `
-                            <button class="option-btn" data-orig="${opt.originalIndex}" onclick="PracticeView.selectAnswer(${opt.originalIndex}, this)" aria-label="Option ${String.fromCharCode(65 + i)}: ${opt.text}">
+                            <button class="option-btn" data-orig="${opt.originalIndex}" onclick="PracticeView.selectAnswer(${opt.originalIndex}, this)" aria-label="Option ${String.fromCharCode(65 + i)}: ${Helpers.escapeHtml(opt.text)}">
                                 <span class="option-letter">${String.fromCharCode(65 + i)}</span>
-                                <span class="option-text">${opt.text}</span>
+                                <span class="option-text">${Helpers.escapeHtml(opt.text)}</span>
                             </button>
                         `).join('')}
                     </div>
@@ -783,8 +783,8 @@ const PracticeView = {
         card.insertAdjacentHTML('beforeend', `
             <div class="explanation ${isCorrect ? 'correct' : 'incorrect'}" role="alert">
                 <p><strong>${isCorrect ? '✅ Correct!' : '❌ Incorrect'}</strong></p>
-                ${isCorrect ? '' : `<p class="explanation-right">The right answer: <b>${q.options[q.answer]}</b></p>`}
-                <p>${q.explanation}</p>
+                ${isCorrect ? '' : `<p class="explanation-right">The right answer: <b>${Helpers.escapeHtml(q.options[q.answer])}</b></p>`}
+                <p>${Helpers.escapeHtml(q.explanation)}</p>
             </div>
             <button class="btn btn-primary quiz-next-btn" onclick="PracticeView.nextQuestion()">
                 ${PracticeView.currentIndex < PracticeView.questions.length - 1 ? 'Next Question →' : 'See Results 🎉'}
@@ -845,10 +845,10 @@ const PracticeView = {
 
         const item = (a) => `
             <li class="pr-item ${a.correct ? 'ok' : 'bad'}">
-                <p class="pr-q"><span class="pr-num">Q${a.n}</span> ${a.question.question}</p>
-                ${a.correct ? '' : `<p class="pr-yours"><i class="fa-solid fa-xmark" aria-hidden="true"></i> You said: ${a.question.options[a.answer]}</p>`}
-                <p class="pr-right"><i class="fa-solid fa-check" aria-hidden="true"></i> ${a.question.options[a.question.answer]}</p>
-                ${a.question.explanation ? `<p class="pr-why">${a.question.explanation}</p>` : ''}
+                <p class="pr-q"><span class="pr-num">Q${a.n}</span> ${Helpers.escapeHtml(a.question.question)}</p>
+                ${a.correct ? '' : `<p class="pr-yours"><i class="fa-solid fa-xmark" aria-hidden="true"></i> You said: ${Helpers.escapeHtml(a.question.options[a.answer])}</p>`}
+                <p class="pr-right"><i class="fa-solid fa-check" aria-hidden="true"></i> ${Helpers.escapeHtml(a.question.options[a.question.answer])}</p>
+                ${a.question.explanation ? `<p class="pr-why">${Helpers.escapeHtml(a.question.explanation)}</p>` : ''}
             </li>`;
 
         document.getElementById('quiz-container').innerHTML = `

@@ -12,14 +12,13 @@ const DemoMode = {
     
     // Check if demo mode should be active
     isActive: () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('demo') === 'true') return true;
-        // Stay in demo mode (badge, Exit button, no welcome questions) while the
-        // demo account is the one signed in, even once ?demo=true is gone from
-        // the address. Logging out ends it, so nobody is pulled back into the demo.
+        // While someone is logged in, only the demo accounts are in demo mode (badge,
+        // Exit button, sample goals), whatever the address says. Otherwise
+        // ?demo=true in the address starts the demo.
         try {
-            const session = JSON.parse(localStorage.getItem('csmaster_session') || 'null');
-            return !!session && session.email === DemoMode.DEMO_EMAIL;
+            const who = UserStorage.account();
+            if (who) return UserStorage.isDemo(who);
+            return new URLSearchParams(window.location.search).get('demo') === 'true';
         } catch (e) {
             return false;
         }
@@ -34,6 +33,8 @@ const DemoMode = {
             // If not logged in, try to setup demo account
             if (typeof Auth !== 'undefined' && !Auth.isLoggedIn()) {
                 await DemoMode.setupDemoAccount();
+            } else if (UserStorage.account() === DemoMode.DEMO_EMAIL) {
+                DemoMode.addDemoReviewHistory(); // so the Analytics page has charts to show
             }
         }
     },
@@ -203,16 +204,19 @@ const DemoMode = {
     removeDemoData: () => {
         try {
             const users = JSON.parse(localStorage.getItem('csmaster_users') || '{}');
-            const demo = users[DemoMode.DEMO_EMAIL];
-            if (demo) {
-                delete users[DemoMode.DEMO_EMAIL];
-                localStorage.setItem('csmaster_users', JSON.stringify(users));
-            }
-            if (typeof UserStorage !== 'undefined') {
-                UserStorage.removeAllFor(DemoMode.DEMO_EMAIL, demo ? demo.username : DemoMode.DEMO_USERNAME);
-            }
+            Object.keys(users).filter(UserStorage.isDemo).forEach(email => {
+                UserStorage.removeAllFor(email, users[email].username);
+                delete users[email];
+            });
+            localStorage.setItem('csmaster_users', JSON.stringify(users));
+            // The demo teacher's sample classes
+            const classes = JSON.parse(localStorage.getItem('csmaster_class_db') || '{}');
+            Object.keys(classes).filter(k => /^classrooms\/DEMO0\d/.test(k)).forEach(k => delete classes[k]);
+            localStorage.setItem('csmaster_class_db', JSON.stringify(classes));
+            ['csmaster_class_leaderboard_demo-classroom-001', 'csmaster_speedrun_leaderboard', 'csmaster_millionaire_leaderboard'].forEach(k => localStorage.removeItem(k));
+
             const session = JSON.parse(localStorage.getItem('csmaster_session') || 'null');
-            if (!session || session.email === DemoMode.DEMO_EMAIL) {
+            if (!session || UserStorage.isDemo(session.email)) {
                 localStorage.removeItem('csmaster_session');
                 // The saved copy of the demo's progress shouldn't greet the next visitor
                 localStorage.removeItem('csmaster_user');

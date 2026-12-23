@@ -161,7 +161,7 @@ const Router = (() => {
                 try {
                     currentView.cleanup();
                 } catch (e) {
-                    // Cleanup errors are non-critical
+                    console.warn('Router: leaving the last page', e); // non-critical
                 }
             }
 
@@ -202,7 +202,7 @@ const Router = (() => {
                         try {
                             View.init(params || {});
                         } catch (initError) {
-                            // View init error - page still rendered
+                            console.error(`Router: "${route}" did not start properly`, initError); // the page is still shown
                         }
                     }
                     
@@ -210,6 +210,7 @@ const Router = (() => {
                     window.scrollTo(0, 0);
                     
                 } catch (error) {
+                    console.error(`Router: could not show "${route}"`, error);
                     showError(container, 'Failed to load the page. Please try again.');
                 } finally {
                     isNavigating = false;
@@ -217,6 +218,7 @@ const Router = (() => {
                         clearTimeout(navigationTimeoutId);
                         navigationTimeoutId = null;
                     }
+                    afterShown.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error('Router: after showing the page', e); } });
                 }
             }, TRANSITION_DURATION);
             
@@ -233,6 +235,13 @@ const Router = (() => {
             }
         }
     };
+
+    /**
+     * Run fn once the page being opened is on screen (straight away if none is).
+     * Drawing sooner doesn't work: the new page is drawn over it.
+     */
+    const afterShown = [];
+    const whenShown = (fn) => { if (isNavigating) afterShown.push(fn); else fn(); };
 
     /**
      * Initialize router
@@ -332,6 +341,7 @@ const Router = (() => {
 
     return { 
         navigate, 
+        whenShown,
         init,
         getCurrentRoute,
         hasRoute,

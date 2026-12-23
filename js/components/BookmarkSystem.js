@@ -505,8 +505,8 @@ const BookmarkSystem = {
                 }
 
                 // Refresh content if possible
-                if (typeof LearnView !== 'undefined' && LearnView.refreshContent) {
-                    LearnView.refreshContent();
+                if (typeof LearnView !== 'undefined' && LearnView.currentTopic === topicId && LearnView.currentSubtopic) {
+                    LearnView.selectSubtopic(LearnView.currentSubtopic);
                 }
             }
 
@@ -593,27 +593,9 @@ const BookmarkSystem = {
         try {
             if (!topicId) return;
 
-            // Navigate to learn page
-            if (typeof Router !== 'undefined' && Router.navigate) {
-                Router.navigate('learn');
-            }
-
-            setTimeout(() => {
-                if (typeof LearnView !== 'undefined' && LearnView.selectTopic) {
-                    LearnView.selectTopic(topicId);
-
-                    setTimeout(() => {
-                        if (sectionId) {
-                            const section = document.getElementById(sectionId);
-                            if (section) {
-                                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                section.classList.add('highlight-flash');
-                                setTimeout(() => section.classList.remove('highlight-flash'), 2000);
-                            }
-                        }
-                    }, 300);
-                }
-            }, 100);
+            // Bookmarks are for a section of the notes, so open that section
+            const known = typeof NOTES !== 'undefined' && NOTES[topicId] && NOTES[topicId][sectionId] !== undefined;
+            Router.navigate('learn', { topic: topicId, subtopic: known ? sectionId : null });
 
         } catch (error) {
             console.error('BookmarkSystem: Error navigating to bookmark', error);

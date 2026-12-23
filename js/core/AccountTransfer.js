@@ -1,16 +1,16 @@
 /**
  * AccountTransfer.js - move an account to another device, or keep a backup.
  *
- * Accounts are saved in the browser where they were created, so on a new phone
- * or laptop "No account found" was the only answer. This packs one account and
- * its progress into a file; opening that file from the login window (or
- * Settings > Data) on the other device adds the account there.
+ * Accounts are normally saved online (AccountSync.js), so they work in any
+ * browser. This packs one account and its progress into a file as an extra
+ * backup; opening the file from the login window (or Settings > Data) adds the
+ * account to that browser.
  */
 const AccountTransfer = {
     KIND: 'cs-master-pro-account',
     VERSION: 3,
     MAX_FILE_BYTES: 5 * 1024 * 1024,
-    PER_NAME_PREFIXES: ['csmaster_speedrun_pb_', 'csmaster_arcade_stats_'],
+    PER_NAME_PREFIXES: ['csmaster_speedrun_pb_', 'csmaster_arcade_stats_', 'csmaster_bytearena_'],
 
     /** The logged-in account and its saved data, ready to write to a file. */
     build: () => {
@@ -29,9 +29,11 @@ const AccountTransfer = {
         const account = { ...user };
         delete account.activeSessionToken;
         delete account.sessionCreatedAt;
+        delete account.cloudUid;
 
         const data = {};
         UserStorage.PER_USER.forEach(key => {
+            if (UserStorage.DEVICE_ONLY.has(key)) return; // never put a login in a file
             const value = UserStorage.raw.get(UserStorage.scopedKey(key, user.email));
             if (value !== null) data[key] = value;
         });
@@ -67,7 +69,7 @@ const AccountTransfer = {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
         if (typeof Toast !== 'undefined') {
-            Toast.show('Backup saved. Open it from the login window on your other device to bring your account there.', 'success');
+            Toast.show('Backup saved. Keep the file somewhere safe: it holds your account and progress.', 'success');
         }
         return true;
     },
@@ -113,6 +115,7 @@ const AccountTransfer = {
         clean.accountType = acc.accountType === 'teacher' ? 'teacher' : 'student';
         delete clean.activeSessionToken;
         delete clean.sessionCreatedAt;
+        delete clean.cloudUid;
         return clean;
     },
 
@@ -134,12 +137,14 @@ const AccountTransfer = {
             throw new Error('Import cancelled. Nothing was changed.');
         }
 
+        // Stays the same online account
+        if (existing && existing.cloudUid) acc.cloudUid = existing.cloudUid;
         users[acc.email] = acc;
         if (!Auth.saveUsers(users)) throw new Error("The account couldn't be saved. This browser's storage may be full.");
 
         const data = obj.data && typeof obj.data === 'object' ? obj.data : {};
         for (const [key, value] of Object.entries(data)) {
-            if (typeof value !== 'string') continue;
+            if (typeof value !== 'string' || UserStorage.DEVICE_ONLY.has(key)) continue;
             if (UserStorage.PER_USER.has(key)) {
                 UserStorage.raw.set(UserStorage.scopedKey(key, acc.email), value);
             } else {

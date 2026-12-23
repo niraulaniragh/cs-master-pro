@@ -380,9 +380,9 @@ const GoldQuest = {
         
         return `
             <div class="gq-question">
-                <p class="question-text">${q.question || 'Question'}</p>
+                <p class="question-text">${Helpers.escapeHtml(q.question || 'Question')}</p>
                 <div class="gq-options">
-                    ${shuffled.options.map((opt, i) => `<button class="gq-option" onclick="GoldQuest.answer(${shuffled.answerMap[i]})">${opt}</button>`).join('')}
+                    ${shuffled.options.map((opt, i) => `<button class="gq-option" onclick="GoldQuest.answer(${shuffled.answerMap[i]})">${Helpers.escapeHtml(opt)}</button>`).join('')}
                 </div>
             </div>
         `;

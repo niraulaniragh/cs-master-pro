@@ -284,12 +284,12 @@ const SpeedRun = {
         questionArea.innerHTML = `
             <div class="sr-question animate-in">
                 <div class="sr-question-number">Question ${SpeedRun.currentIndex + 1}</div>
-                <h3 class="sr-question-text">${question.question}</h3>
+                <h3 class="sr-question-text">${Helpers.escapeHtml(question.question)}</h3>
                 <div class="sr-options">
                     ${shuffled.options.map((opt, i) => `
                         <button class="sr-option" onclick="SpeedRun.answer(${i})">
                             <span class="sr-option-key">${String.fromCharCode(65 + i)}</span>
-                            <span class="sr-option-text">${opt}</span>
+                            <span class="sr-option-text">${Helpers.escapeHtml(opt)}</span>
                         </button>
                     `).join('')}
                 </div>

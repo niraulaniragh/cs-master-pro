@@ -383,12 +383,12 @@ const BattleMode = {
         
         questionArea.innerHTML = `
             <div class="battle-question animate-in">
-                <h3 class="bq-text">${question.question}</h3>
+                <h3 class="bq-text">${Helpers.escapeHtml(question.question)}</h3>
                 <div class="bq-options">
                     ${shuffled.options.map((opt, i) => `
                         <button class="bq-option" onclick="BattleMode.answer(${i})" data-index="${i}">
                             <span class="bq-option-key">${String.fromCharCode(65 + i)}</span>
-                            <span class="bq-option-text">${opt}</span>
+                            <span class="bq-option-text">${Helpers.escapeHtml(opt)}</span>
                         </button>
                     `).join('')}
                 </div>

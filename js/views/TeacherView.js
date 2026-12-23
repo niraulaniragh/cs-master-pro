@@ -82,9 +82,11 @@ const TeacherView = {
         const at = Classroom.cache().teacher.at;
         const online = Classroom.online();
         const demo = typeof ClassStore !== 'undefined' && ClassStore.demo();
-        const status = online
+        const status = Classroom.needsAccount()
+            ? '<span class="tv-dot"></span>Your account is only saved in this browser'
+            : online
             ? `<span class="tv-dot on"></span>Online classes${at ? ` · updated ${TeacherView.ago(new Date(at).toISOString())}` : ''}`
-            : `<span class="tv-dot"></span>${demo ? 'Demo classes, saved on this device' : 'Saved on this device only'}`;
+            : `<span class="tv-dot"></span>${demo ? 'Demo classes (sample data)' : 'Saved in this browser only'}`;
         const t = TeacherView.currentTab;
         return `
             <header class="tv-head">
@@ -103,6 +105,12 @@ const TeacherView = {
                 ${TeacherView.stat('fa-bolt', active, 'Active this week')}
                 ${TeacherView.stat('fa-inbox', pending.length, pending.length === 1 ? 'Request waiting' : 'Requests waiting', pending.length ? 'hot' : '')}
             </div>
+            ${Classroom.needsAccount() ? `
+                <div class="tv-note">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                    <div><b>Save your account online to use classes.</b> Then students can join from their own phones and laptops, and you can open your classes on any computer.</div>
+                    <button class="btn btn-small btn-primary" onclick="TeacherView.goOnline()">Save it online</button>
+                </div>` : ''}
             ${!online && !demo ? `
                 <div class="tv-note">
                     <i class="fas fa-circle-info"></i>
@@ -322,7 +330,7 @@ const TeacherView = {
                             const p = TeacherView.accOf(m);
                             const uid = TeacherView.id(m.uid || m._id);
                             return `<tr>
-                                <td class="tv-name">${TeacherView.esc(m.username || 'Student')}</td>
+                                <td class="tv-name">${TeacherView.esc(m.username || 'Student')}${m.private ? ' <span class="tv-muted" title="This student switched off Share Progress in Settings">(not sharing progress)</span>' : ''}</td>
                                 <td>${m.level || 1}</td>
                                 <td>${(m.xp || 0).toLocaleString()}</td>
                                 <td>${m.streak ? `🔥 ${m.streak}` : '—'}</td>
@@ -616,6 +624,7 @@ const TeacherView = {
     },
 
     moveOnline: async () => {
+        if (!(await Classroom.ready())) return;
         const list = Classroom.deviceOnlyClasses();
         if (!(await Ask.confirm({ title: `Put ${list.length} class${list.length === 1 ? '' : 'es'} online?`, message: 'Each gets a new code. Students must join again with the new code.', ok: 'Put online', icon: 'fa-cloud-arrow-up' }))) return;
         const r = await Classroom.moveDeviceClassesOnline();
@@ -660,7 +669,7 @@ const TeacherView = {
         const link = Classroom.inviteLink(c.code);
         const site = link.replace(/^https?:\/\//, '').replace(/\?.*$/, '').replace(/\/$/, '');
         Modal.show({
-            title: TeacherView.esc(c.name),
+            title: c.name,
             content: `
                 <div class="tv-present">
                     <p class="tv-present-step">1. Go to <b>${TeacherView.esc(site)}</b> and log in</p>
@@ -679,7 +688,12 @@ const TeacherView = {
         }, 0);
     },
 
-    showCreateClassroom: () => {
+    goOnline: async () => {
+        if (await Classroom.ready()) await TeacherView.reload();
+    },
+
+    showCreateClassroom: async () => {
+        if (!(await Classroom.ready('Classes need an online account, so your students can join from their own devices.'))) return;
         Modal.show({
             title: 'Create a class',
             content: `

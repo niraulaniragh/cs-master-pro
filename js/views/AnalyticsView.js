@@ -336,13 +336,7 @@ const AnalyticsView = {
     // Start a focused review on a weak topic
     startTopicReview: (topicId) => {
         if (typeof PracticeView !== 'undefined') {
-            PracticeView.selectedTopic = topicId;
-            Router.navigate('practice');
-            setTimeout(() => {
-                if (typeof PracticeView.startQuiz === 'function') {
-                    PracticeView.startQuiz();
-                }
-            }, 100);
+            Router.navigate('practice', { topic: topicId, start: true });
         }
     },
     
@@ -608,16 +602,8 @@ const AnalyticsView = {
         if (typeof QUESTIONS !== 'undefined' && typeof SRSSystem !== 'undefined') {
             const questions = SRSSystem.startSmartReview(QUESTIONS, 10);
             if (questions.length > 0 && typeof PracticeView !== 'undefined') {
-                PracticeView.questions = questions;
-                PracticeView.currentIndex = 0;
-                PracticeView.score = 0;
                 Router.navigate('practice');
-                setTimeout(() => {
-                    if (typeof PracticeView.showQuestion === 'function') {
-                        PracticeView.quizMode = true;
-                        PracticeView.showQuestion();
-                    }
-                }, 100);
+                Router.whenShown(() => PracticeView.startQuiz(questions));
             } else {
                 Toast.show('No cards due for review!', 'info');
             }

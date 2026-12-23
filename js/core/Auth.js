@@ -1,7 +1,13 @@
 /**
- * Auth.js - Authentication Module
- * Handles user registration, login, logout, and session management
- * Uses localStorage for persistence (suitable for static site)
+ * Auth.js - Accounts: sign up, log in, log out
+ *
+ * Accounts are saved online (Cloud.js), so the same email and password work in
+ * any browser. Each browser also keeps its own copy, which makes the site fast
+ * and lets people who have logged in there before carry on without internet.
+ * AccountSync.js keeps the progress in both places the same.
+ *
+ * The demo accounts, and every account while cloud-config.js is empty, live only
+ * in this browser.
  */
 
 const Auth = {
@@ -324,6 +330,152 @@ const Auth = {
         return Math.max(0, Math.ceil(remaining / 60000)); // Convert to minutes
     },
 
+    // ==================== ONLINE ACCOUNTS ====================
+
+    /** Can this email have an online account? (never the demo accounts) */
+    canGoOnline: (email) => typeof AccountSync !== 'undefined' && AccountSync.canGoOnline(email),
+
+    /** Accounts in this browser with this email or username */
+    findAccounts: (typed) => {
+        const input = String(typed || '').toLowerCase().trim();
+        const users = Auth.getUsers();
+        if (users[input]) return [{ email: input, user: users[input] }];
+        // Older versions removed spaces and symbols from usernames at sign-up,
+        // so also try the input without them.
+        const cleaned = Auth.sanitizeUsername(input).toLowerCase();
+        const named = (test) => Object.entries(users)
+            .filter(([, u]) => u && u.username && test(String(u.username).toLowerCase()))
+            .map(([email, user]) => ({ email, user }));
+        const exact = named(n => n === input);
+        return exact.length || cleaned.length < 3 ? exact : named(n => n === cleaned);
+    },
+
+    /** Is this the password of the copy in this browser? (new and old formats) */
+    checkPassword: async (user, password) => {
+        if (!user || !password) return false;
+        if (user.passwordSalt) return Auth.verifyPassword(password, user.passwordHash, user.passwordSalt);
+        return !!user.passwordHash && Auth.legacyHashPassword(password) === user.passwordHash;
+    },
+
+    /** Save the password (scrambled) with the copy in this browser */
+    setLocalPassword: async (email, password) => {
+        const { hash, salt } = await Auth.hashPassword(password);
+        const users = Auth.getUsers(); // read again after the wait
+        if (!users[email]) return false;
+        users[email].passwordHash = hash;
+        users[email].passwordSalt = salt;
+        return Auth.saveUsers(users);
+    },
+
+    /** Count a wrong password and say how many tries are left */
+    wrongPassword: (email, known) => {
+        const attempts = Auth.recordFailedAttempt(email);
+        const remaining = Auth.MAX_FAILED_ATTEMPTS - attempts;
+        if (remaining <= 0) {
+            return { success: false, code: 'locked', error: `Too many failed attempts. Try again in ${Math.ceil(Auth.LOCKOUT_DURATION / 60000)} minutes, or reset your password.` };
+        }
+        return {
+            success: false,
+            code: known ? 'wrong_password' : 'not_found',
+            error: known
+                ? `Incorrect password. ${remaining} ${remaining === 1 ? 'try' : 'tries'} left before a 15-minute pause.`
+                : 'That email and password don\'t match an account. Check them, or press "Forgot password?". If you made your account in another browser before 23 December 2026, open this site there once and choose "Save it online" first.'
+        };
+    },
+
+    /** Build this browser's copy of an account from its online copy */
+    fromOnline: (email, uid, doc) => {
+        const read = (k) => {
+            try { const v = JSON.parse((doc && doc.data && doc.data[k]) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+        };
+        const about = read('about');
+        let name = Auth.isValidUsername(about.username) ? about.username : Auth.sanitizeUsername(email.split('@')[0]);
+        if (!Auth.isValidUsername(name)) name = `${name}_student`.slice(0, 20);
+        const teacher = about.accountType === 'teacher';
+        const user = {
+            id: about.id || uid,
+            username: name,
+            email,
+            accountType: teacher ? 'teacher' : 'student',
+            createdAt: about.createdAt || new Date().toISOString(),
+            cloudUid: uid,
+            profile: { xp: 0, level: 1, totalCorrect: 0, totalAnswered: 0, achievements: [], streak: 0, ...read('profile') },
+            ...(teacher ? { classrooms: [], school: about.school || '' } : { joinedClassrooms: [] })
+        };
+        if (about.avatarColor) user.avatarColor = about.avatarColor;
+        if (about.avatarEmoji) user.avatarEmoji = about.avatarEmoji;
+        return user;
+    },
+
+    /** The online service can't be reached right now (as opposed to "wrong password") */
+    isUnreachable: (e) => ['offline', 'server', 'quota', 'off', 'bad-request'].includes(e && e.code),
+
+    /**
+     * Log in online. user is this browser's copy, if there is one.
+     * Returns a result, or null when the service can't be reached but this
+     * browser has a copy to check instead.
+     */
+    loginOnline: async (email, user, password) => {
+        let login;
+        try {
+            login = await Cloud.logIn(email, password);
+        } catch (e) {
+            if (Auth.isUnreachable(e)) return user ? null : { success: false, code: e.code, error: Cloud.explain(e) };
+            if (e.code !== 'credentials') return { success: false, code: e.code, error: Cloud.explain(e) };
+            // An account from before online accounts existed: it goes online now
+            if (!user || user.cloudUid || !(await Auth.checkPassword(user, password))) return Auth.wrongPassword(email, !!user);
+            try {
+                login = await Cloud.signUp(email, password);
+            } catch (e2) {
+                if (e2.code === 'email-exists') {
+                    return { success: false, code: 'other_password', error: 'This email has an online account with a different password. Log in with that one, or press "Forgot password?" to choose a new password.' };
+                }
+                return null; // log in here now, and offer to save it online later
+            }
+        }
+
+        const newHere = !user;
+        if (newHere) {
+            // First time in this browser: bring the account and its progress here
+            let doc;
+            try {
+                doc = await Cloud.get(`accounts/${login.uid}`, { as: login });
+            } catch (e) {
+                return { success: false, code: e.code, error: `Your password is right, but your progress couldn't be loaded. ${Cloud.explain(e)}` };
+            }
+            const copy = Auth.fromOnline(email, login.uid, doc);
+            const users = Auth.getUsers();
+            users[email] = copy;
+            if (!Auth.saveUsers(users)) return { success: false, error: "This browser's storage is full, so your account couldn't be opened here." };
+            AccountSync.adopt(email, login.uid, copy.username, doc);
+        }
+        // Keep this browser's copy of the password right, for logging in without internet
+        const current = Auth.getUsers()[email];
+        if (!current.passwordSalt || !(await Auth.checkPassword(current, password))) await Auth.setLocalPassword(email, password);
+        const users = Auth.getUsers();
+        users[email].cloudUid = login.uid;
+        Auth.saveUsers(users);
+        Cloud.remember(email, login);
+        return { success: true, user: users[email], newHere };
+    },
+
+    /**
+     * Save the logged-in account online, or connect it again after its password
+     * was changed in another browser.
+     */
+    goOnline: async (password) => {
+        const session = Auth.getSession();
+        const user = session && Auth.getUsers()[session.email];
+        if (!user || !Auth.canGoOnline(session.email)) return { success: false, error: 'Please log in first.' };
+        const email = session.email;
+        if (!password) return { success: false, error: 'Type your password.' };
+        if (Auth.isAccountLocked(email)) return { success: false, error: `Too many tries. Wait ${Auth.getRemainingLockoutTime(email)} minutes and try again.` };
+        const r = await Auth.loginOnline(email, user, password);
+        if (r === null) return { success: false, error: 'You seem to be offline. Check the internet connection and try again.' };
+        if (r.success) Auth.clearFailedAttempts(email);
+        return r;
+    },
+
     /**
      * Register a new user
      */
@@ -367,6 +519,20 @@ const Auth = {
                 return { success: false, error: 'This username is already taken' };
             }
 
+            // Online first: the same email can't be used twice, and the account works in every browser
+            let online = null;
+            if (Auth.canGoOnline(normalizedEmail)) {
+                try {
+                    online = await Cloud.signUp(normalizedEmail, password);
+                } catch (e) {
+                    if (e.code === 'email-exists') {
+                        return { success: false, code: 'email_exists', error: 'An account with this email already exists. Press "Log in" and use its password, or "Forgot password?" if you don\'t remember it.' };
+                    }
+                    if (!Auth.isUnreachable(e)) return { success: false, code: e.code, error: Cloud.explain(e) };
+                    // No connection: keep it in this browser, and offer to save it online later
+                }
+            }
+
             // Hash password with salt
             const { hash, salt } = await Auth.hashPassword(password);
 
@@ -378,6 +544,7 @@ const Auth = {
                 passwordHash: hash,
                 passwordSalt: salt,
                 accountType: accountType,
+                ...(online ? { cloudUid: online.uid } : {}),
                 createdAt: new Date().toISOString(),
                 profile: {
                     xp: 0,
@@ -399,15 +566,20 @@ const Auth = {
                 } : {})
             };
 
-            users[normalizedEmail] = newUser;
-            if (!Auth.saveUsers(users)) {
-                return { success: false, error: 'Failed to save user data' };
+            const all = Auth.getUsers(); // read again after the waits
+            all[normalizedEmail] = newUser;
+            if (!Auth.saveUsers(all)) {
+                return { success: false, error: "This browser's storage is full, so the account couldn't be saved." };
             }
 
             // Auto-login after registration
             Auth.createSession(newUser);
+            if (online) {
+                Cloud.remember(normalizedEmail, online);
+                try { await AccountSync.createOnline(newUser, online); } catch (e) { console.warn('Auth: the online copy will be made on the next page load', e && e.code); }
+            }
 
-            return { success: true, user: newUser };
+            return { success: true, user: newUser, online: !!online };
         } catch (error) {
             console.error('Registration error:', error);
             return { success: false, error: 'An error occurred during registration' };
@@ -420,85 +592,55 @@ const Auth = {
     login: async (emailOrUsername, password) => {
         try {
             if (!emailOrUsername || !password) {
-                return { success: false, error: 'Please enter email/username and password' };
+                return { success: false, error: 'Please enter your email and password' };
             }
 
-            const input = (emailOrUsername + '').toLowerCase().trim();
-            const users = Auth.getUsers();
-            
-            // Find user by email or username
-            let user = users[input]; // Try as email first
-            let userEmail = input;
-            
-            if (!user) {
-                // Try to find by username. Older versions removed spaces and symbols
-                // from usernames at sign-up, so also try the input without them.
-                const cleaned = Auth.sanitizeUsername(input).toLowerCase();
-                for (const [email, u] of Object.entries(users)) {
-                    const name = u && u.username ? String(u.username).toLowerCase() : '';
-                    if (name && (name === input || (cleaned.length >= 3 && name === cleaned))) {
-                        user = u;
-                        userEmail = email;
-                        break;
-                    }
+            const typed = String(emailOrUsername).trim();
+            const input = typed.toLowerCase();
+            const found = Auth.findAccounts(input);
+            let { email: userEmail, user } = found[0] || { email: input, user: null };
+            if (found.length > 1) {
+                // Two people in this browser share a username: the password tells them apart
+                for (const f of found) {
+                    if (await Auth.checkPassword(f.user, password)) { userEmail = f.email; user = f.user; break; }
                 }
             }
 
             // Check rate limiting
             if (Auth.isAccountLocked(userEmail)) {
                 const remaining = Auth.getRemainingLockoutTime(userEmail);
-                return { success: false, error: `Account temporarily locked. Try again in ${remaining} minute(s).` };
+                return { success: false, code: 'locked', error: `Too many failed attempts. Try again in ${remaining} minute${remaining === 1 ? '' : 's'}, or reset your password.` };
             }
 
-            if (!user) {
-                Auth.recordFailedAttempt(input);
+            const online = Auth.canGoOnline(userEmail);
+            if (!user && online && !Auth.isValidEmail(input)) {
                 return {
                     success: false,
-                    code: 'not_found',
-                    error: 'There is no account with that email or username on this device. Accounts are saved in the browser where you signed up: log in there, or bring your account here with a backup file.'
+                    code: 'use_email',
+                    error: `"${typed}" hasn't logged in on this device before. Use your email address the first time: it works in any browser.`
                 };
             }
 
-            // Verify password - support both old and new hash formats
-            let isValid = false;
-            
-            if (user.passwordSalt) {
-                // New format with SHA-256 and salt
-                isValid = await Auth.verifyPassword(password, user.passwordHash, user.passwordSalt);
-            } else if (user.passwordHash) {
-                // Old format - simple hash (for backward compatibility)
-                const oldHash = Auth.legacyHashPassword(password);
-                isValid = (oldHash === user.passwordHash);
-                
-                // If valid, upgrade to new hash format
-                if (isValid) {
-                    try {
-                        const { hash, salt } = await Auth.hashPassword(password);
-                        user.passwordHash = hash;
-                        user.passwordSalt = salt;
-                        Auth.saveUsers(users);
-                        console.log('🔐 Password upgraded to new secure format');
-                    } catch (e) {
-                        console.warn('Failed to upgrade password format:', e);
-                    }
+            if (online) {
+                const r = await Auth.loginOnline(userEmail, user, password);
+                if (r && !r.success) return r;
+                if (r) user = r.user;
+                else if (!(await Auth.checkPassword(user, password))) return Auth.wrongPassword(userEmail, true);
+            } else {
+                if (!user) {
+                    Auth.recordFailedAttempt(input);
+                    return { success: false, code: 'not_found', error: 'There is no account with that email or username in this browser.' };
                 }
-            }
-            
-            if (!isValid) {
-                const attempts = Auth.recordFailedAttempt(userEmail);
-                const remaining = Auth.MAX_FAILED_ATTEMPTS - attempts;
-                if (remaining > 0) {
-                    return { success: false, code: 'wrong_password', error: `Incorrect password. ${remaining} attempt(s) left before a 15-minute pause.` };
-                } else {
-                    const lockoutMins = Math.ceil(Auth.LOCKOUT_DURATION / 60000);
-                    return { success: false, error: `Too many failed attempts. Account locked for ${lockoutMins} minutes.` };
-                }
+                if (!(await Auth.checkPassword(user, password))) return Auth.wrongPassword(userEmail, true);
             }
 
             // Clear failed attempts on successful login
             Auth.clearFailedAttempts(userEmail);
+            if (!user.passwordSalt) await Auth.setLocalPassword(userEmail, password); // very old accounts
 
             // Update last active
+            const users = Auth.getUsers();
+            user = users[userEmail];
             if (!user.profile) {
                 user.profile = {};
             }
@@ -511,7 +653,7 @@ const Auth = {
             return { success: true, user };
         } catch (error) {
             console.error('Login error:', error);
-            return { success: false, error: 'An error occurred during login' };
+            return { success: false, error: 'Something went wrong while logging in. Please try again.' };
         }
     },
 
@@ -687,6 +829,8 @@ const Auth = {
                     delete users[session.email].sessionCreatedAt;
                     Auth.saveUsers(users);
                 }
+                // The next person at this computer can't use this online login
+                if (typeof Cloud !== 'undefined') Cloud.forget(session.email);
             }
             
             // Clear all session data
@@ -800,8 +944,9 @@ const Auth = {
     },
 
     /**
-     * Forgotten password. Accounts live in this browser, so a student can set a
-     * new password here by confirming the account's email and username together.
+     * Forgotten password, for an account that was never saved online. (Online
+     * accounts get an email instead: Cloud.sendReset.) A student can set a new
+     * password here by confirming the account's email and username together.
      * Teacher accounts are excluded because they hold class data.
      */
     resetPasswordOnDevice: async (email, username, newPassword) => {
@@ -811,7 +956,7 @@ const Auth = {
             const user = Auth.getUsers()[key];
             const name = user && user.username ? String(user.username).toLowerCase() : '';
             if (!user || !typed || (name !== typed && name !== Auth.sanitizeUsername(typed).toLowerCase())) {
-                return { success: false, error: "That email and username don't belong to the same account on this device." };
+                return { success: false, error: "That email and username don't belong to the same account in this browser." };
             }
             if (user.accountType === 'teacher') {
                 return { success: false, error: "For safety, teacher passwords can't be reset here. Import your account backup file instead, or create a new account." };
@@ -827,7 +972,8 @@ const Auth = {
             Auth.saveUsers(users);
             Auth.clearFailedAttempts(key);
             Auth.createSession(users[key]);
-            return { success: true, user: users[key] };
+            if (Auth.canGoOnline(key)) { try { await Auth.goOnline(newPassword); } catch (e) { /* offered again later */ } }
+            return { success: true, user: Auth.getUsers()[key] || users[key] };
         } catch (error) {
             console.error('Password reset error:', error);
             return { success: false, error: 'Something went wrong. Please try again.' };
@@ -851,18 +997,24 @@ const Auth = {
                 return { success: false, error: 'User not found' };
             }
 
-            if (!user.passwordHash || !user.passwordSalt) {
-                return { success: false, error: 'Invalid account state' };
-            }
-
-            const isValid = await Auth.verifyPassword(password, user.passwordHash, user.passwordSalt);
-            if (!isValid) {
+            if (user.cloudUid && Auth.canGoOnline(session.email)) {
+                try {
+                    await AccountSync.deleteOnline(password);
+                } catch (e) {
+                    if (e.code === 'credentials') return { success: false, error: 'Incorrect password' };
+                    if (e.code === 'offline') return { success: false, error: 'You need an internet connection to delete your account, because it is also saved online.' };
+                    return { success: false, error: Cloud.explain(e) };
+                }
+            } else if (!(await Auth.checkPassword(user, password))) {
                 return { success: false, error: 'Incorrect password' };
             }
 
-            delete users[session.email];
-            Auth.saveUsers(users);
+            const email = session.email;
             Auth.logout();
+            const left = Auth.getUsers();
+            delete left[email];
+            Auth.saveUsers(left);
+            if (typeof UserStorage !== 'undefined') UserStorage.removeAllFor(email, user.username);
 
             return { success: true };
         } catch (error) {
@@ -888,33 +1040,40 @@ const Auth = {
                 return { success: false, error: 'User not found' };
             }
 
-            if (!user.passwordHash || !user.passwordSalt) {
-                return { success: false, error: 'Invalid account state' };
-            }
-
-            const isValid = await Auth.verifyPassword(currentPassword, user.passwordHash, user.passwordSalt);
-            if (!isValid) {
-                return { success: false, error: 'Current password is incorrect' };
-            }
-
             if (!Auth.isValidPassword(newPassword)) {
                 return { success: false, error: 'New password must be at least 8 characters with at least 1 number' };
             }
 
+            if (user.cloudUid && Auth.canGoOnline(session.email)) {
+                // The online password is the one that counts
+                try {
+                    Cloud.remember(session.email, await Cloud.changePassword(session.email, currentPassword, newPassword));
+                } catch (e) {
+                    if (e.code === 'credentials') return { success: false, error: 'Current password is incorrect' };
+                    if (e.code === 'offline') return { success: false, error: 'You need an internet connection to change your password.' };
+                    return { success: false, error: Cloud.explain(e) };
+                }
+            } else if (!(await Auth.checkPassword(user, currentPassword))) {
+                return { success: false, error: 'Current password is incorrect' };
+            }
+
             // Hash new password with new salt
             const { hash, salt } = await Auth.hashPassword(newPassword);
-            user.passwordHash = hash;
-            user.passwordSalt = salt;
-            user.passwordChangedAt = Date.now();
+            const latest = Auth.getUsers(); // read again after the waits
+            const mine = latest[session.email];
+            if (!mine) return { success: false, error: 'User not found' };
+            mine.passwordHash = hash;
+            mine.passwordSalt = salt;
+            mine.passwordChangedAt = Date.now();
             
             // Invalidate all sessions by clearing active token
-            delete user.activeSessionToken;
-            delete user.sessionCreatedAt;
+            delete mine.activeSessionToken;
+            delete mine.sessionCreatedAt;
             
-            Auth.saveUsers(users);
+            Auth.saveUsers(latest);
             
             // Create new session for current user
-            Auth.createSession(user);
+            Auth.createSession(mine);
 
             return { success: true };
         } catch (error) {
