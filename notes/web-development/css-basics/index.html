@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>CSS Basics | International GCSE Computer Science Notes</title>
+<meta name="description" content="CSS (Cascading Style Sheets): A language used to describe the presentation and styling of HTML documents. CSS controls colors, fonts, layout, and more.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/web-development/css-basics/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="CSS Basics | International GCSE Computer Science Notes">
+<meta property="og:description" content="CSS (Cascading Style Sheets): A language used to describe the presentation and styling of HTML documents. CSS controls colors, fonts, layout, and more.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/web-development/css-basics/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Web Development","item":"https://csmasterpro.lol/notes/web-development/"},{"@type":"ListItem","position":3,"name":"CSS Basics","item":"https://csmasterpro.lol/notes/web-development/css-basics/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"CSS Basics","description":"CSS (Cascading Style Sheets): A language used to describe the presentation and styling of HTML documents. CSS controls colors, fonts, layout, and more.","url":"https://csmasterpro.lol/notes/web-development/css-basics/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Web Development"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/web-development/">Web Development</a></nav>
+<h1>CSS Basics</h1>
+<p class="for">Extra topic, not part of the Edexcel 4CP0 exam</p>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#ways-to-add-css">Ways to Add CSS</a></li><li><a href="#css-syntax">CSS Syntax</a></li><li><a href="#css-selectors">CSS Selectors</a></li><li><a href="#common-css-properties">Common CSS Properties</a></li><li><a href="#colors-in-css">Colors in CSS</a></li></ul></nav>
+<div class="text"><div class="extra-note"><strong>Extra topic:</strong> this is useful computing knowledge, but it is not part of the Edexcel 4CP0 exam.</div>
+<h2 id="css-basics">CSS Basics</h2>
+<div class="definition-box">
+    <strong>CSS (Cascading Style Sheets):</strong> A language used to describe the presentation and styling of HTML documents. CSS controls colors, fonts, layout, and more.
+</div>
+
+<h3 id="ways-to-add-css">Ways to Add CSS</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Method</th><th>Example</th><th>Best For</th></tr>
+    <tr><td><strong>Inline</strong></td><td>&lt;p style="color:red"&gt;</td><td>Single element</td></tr>
+    <tr><td><strong>Internal</strong></td><td>&lt;style&gt; in &lt;head&gt;</td><td>Single page</td></tr>
+    <tr><td><strong>External</strong></td><td>&lt;link rel="stylesheet"&gt;</td><td>Whole website</td></tr>
+</table></div>
+
+<h3 id="css-syntax">CSS Syntax</h3>
+<pre><code>selector {
+    property: value;
+    property: value;
+}
+
+/* Example */
+h1 {
+    color: blue;
+    font-size: 24px;
+    text-align: center;
+}</code></pre>
+
+<h3 id="css-selectors">CSS Selectors</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Selector</th><th>Example</th><th>Selects</th></tr>
+    <tr><td><strong>Element</strong></td><td>p { }</td><td>All &lt;p&gt; elements</td></tr>
+    <tr><td><strong>Class</strong></td><td>.intro { }</td><td>Elements with class="intro"</td></tr>
+    <tr><td><strong>ID</strong></td><td>#header { }</td><td>Element with id="header"</td></tr>
+    <tr><td><strong>Multiple</strong></td><td>h1, h2, p { }</td><td>All h1, h2, and p</td></tr>
+</table></div>
+
+<h3 id="common-css-properties">Common CSS Properties</h3>
+<pre><code>/* Text styling */
+color: red;              /* Text color */
+font-size: 16px;         /* Text size */
+font-family: Arial;      /* Font */
+text-align: center;      /* Alignment */
+
+/* Box styling */
+background-color: yellow;
+border: 1px solid black;
+padding: 10px;           /* Inside spacing */
+margin: 20px;            /* Outside spacing */
+
+/* Size */
+width: 200px;
+height: 100px;</code></pre>
+
+<h3 id="colors-in-css">Colors in CSS</h3>
+<pre><code>/* Named colors */
+color: red;
+color: blue;
+
+/* Hexadecimal */
+color: #FF0000;     /* Red */
+color: #00FF00;     /* Green */
+
+/* RGB */
+color: rgb(255, 0, 0);   /* Red */</code></pre>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Classes use . (dot): .myclass</li>
+        <li>IDs use # (hash): #myid</li>
+        <li>IDs should be unique, classes can be reused</li>
+        <li>External CSS is best for larger websites</li>
+    </ul>
+</div></div>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on CSS Basics. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/web-development/css-basics">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/web-development/html-basics/"><small>Previous</small>HTML Basics</a><a class="on" href="/notes/boolean-logic/boolean-expressions/"><small>Next</small>Boolean Expressions</a></nav>
+</main>
+<nav class="side" aria-label="Web Development"><h2>Web Development</h2><ol><li><a href="/notes/web-development/html-basics/">HTML Basics</a></li><li><a href="/notes/web-development/css-basics/" aria-current="page">CSS Basics</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

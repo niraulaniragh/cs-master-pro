@@ -576,6 +576,8 @@ span.lx-brand { cursor: default; }
 /* Topics */
 .lx-topics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
 .lx-topic { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid rgba(129, 140, 248, 0.16); }
+a.lx-topic { text-decoration: none; }
+a.lx-topic:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .lx-topic span { font-size: 1.04rem; color: #fff; }
 .lx-topic small { color: #8b93b3; font-size: 0.9rem; white-space: nowrap; }
 

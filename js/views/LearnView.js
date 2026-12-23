@@ -86,16 +86,6 @@ const LearnView = {
         try {
             if (!topicId) return;
             
-            // Check guest limits for topic access
-            if (typeof GuestLimiter !== 'undefined') {
-                const canView = GuestLimiter.canViewTopic(topicId);
-                if (canView && !canView.allowed) {
-                    GuestLimiter.showSignupPrompt(canView.reason, 'learn');
-                    return;
-                }
-                GuestLimiter.recordTopic(topicId);
-            }
-            
             LearnView.currentTopic = topicId;
             LearnView.currentSubtopic = null;
 
@@ -132,6 +122,9 @@ const LearnView = {
                             <h2>${topic?.name || 'Topic'}</h2>
                         </div>
                         <div class="subtopic-actions">
+                            <button class="btn btn-small btn-secondary" onclick="LearnView.copyLink()" title="A link to this section, for anybody">
+                                <i class="fas fa-link"></i> Copy link
+                            </button>
                             <button class="btn btn-small btn-secondary" onclick="LearnView.printNotes()" title="Print Notes">
                                 <i class="fas fa-print"></i> Print
                             </button>
@@ -183,6 +176,11 @@ const LearnView = {
         
         try {
             LearnView.currentSubtopic = subtopic;
+
+            // The address follows, so a reload or the Back button opens this section again
+            if (typeof notePage === 'function') {
+                try { history.replaceState({ route: 'learn', params: { topic: LearnView.currentTopic, subtopic } }, '', notePage(LearnView.currentTopic, subtopic).replace('/notes/', '#learn/').replace(/\/$/, '')); } catch (e) { /* only the address */ }
+            }
 
             // Update active tab
             document.querySelectorAll('.subtopic-tab').forEach(tab => {
@@ -341,6 +339,19 @@ const LearnView = {
             }
         } catch (error) {
             console.error('Error tracking topic read:', error);
+        }
+    },
+
+    /**
+     * Copy a link to the section's own public page. It works for anybody, also without an account
+     */
+    copyLink: async () => {
+        const link = `https://csmasterpro.lol${notePage(LearnView.currentTopic, LearnView.currentSubtopic)}`;
+        try {
+            await navigator.clipboard.writeText(link);
+            Toast.show('Link copied. Anybody can open it, also without an account.', 'success');
+        } catch (e) {
+            Toast.show(link, 'info', 9000);
         }
     },
 

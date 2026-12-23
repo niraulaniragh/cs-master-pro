@@ -346,6 +346,14 @@
     }
 }
 
+/* Tablets held upright: the Login button (or the user menu) has to fit as well */
+@media (min-width: 769px) and (max-width: 900px) {
+    #main-nav { padding-left: 16px !important; padding-right: 16px !important; }
+    #main-nav .nav-stats { gap: 6px !important; }
+    #main-nav .nav-stats .stat-item[title="Level"] { display: none !important; }
+}
+
+
 /* ---------- Landing: guest option right under the main buttons ---------- */
 .landing-hero .landing-guest-link {
     display: inline-flex;

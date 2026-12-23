@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Validation | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Validation: Validation is an automatic check, done by the program, that input is sensible and allowed before it is used.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/programming/validation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Validation | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Validation: Validation is an automatic check, done by the program, that input is sensible and allowed before it is used.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/programming/validation/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Programming","item":"https://csmasterpro.lol/notes/programming/"},{"@type":"ListItem","position":3,"name":"Validation","item":"https://csmasterpro.lol/notes/programming/validation/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Validation","description":"Validation is an automatic check, done by the program, that input is sensible and allowed before it is used. The main checks are: range (between limits), length (number of characters), presence (not left empty), type (e.g.","url":"https://csmasterpro.lol/notes/programming/validation/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Programming"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/programming/">Programming</a></nav>
+<h1>Validation</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 2</p>
+<section class="simple"><h2>In simple words</h2><p><b>Validation</b> is an <b>automatic check, done by the program,</b> that input is <b>sensible and allowed</b> before it is used. The main checks are: <b>range</b> (between limits), <b>length</b> (number of characters), <b>presence</b> (not left empty), <b>type</b> (e.g. a whole number) and <b>format / lookup</b> (matches a pattern, or is in a list of allowed values). Validation can't prove that data is <i>correct</i>, only that it is <i>reasonable</i>.</p><p class="picture"><b>Picture it:</b> A door supervisor can check that you're over 18, but can't tell whether you've spelled your name correctly.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#validation-vs-verification-key-difference">Validation vs Verification - KEY DIFFERENCE!</a></li><li><a href="#types-of-validation-learn-all-of-these">Types of Validation - LEARN ALL OF THESE!</a></li><li><a href="#1-range-check">1. Range Check</a></li><li><a href="#2-type-check">2. Type Check</a></li><li><a href="#3-length-check">3. Length Check</a></li><li><a href="#4-presence-check">4. Presence Check</a></li><li><a href="#5-format-check-pattern-check">5. Format Check (Pattern Check)</a></li><li><a href="#6-check-digit">6. Check Digit</a></li><li><a href="#7-lookup-check-table-lookup">7. Lookup Check (Table Lookup)</a></li><li><a href="#summary-table">Summary Table</a></li><li><a href="#combining-validation-checks">Combining Validation Checks</a></li><li><a href="#practice-questions">Practice Questions</a></li></ul></nav>
+<div class="text"><h2 id="validation">Validation</h2>
+<div class="definition-box">
+    <strong>Validation:</strong> Automatic checking by a computer program that data entered is reasonable, sensible, and within acceptable boundaries BEFORE it is processed. Validation checks if data is acceptable, NOT if it is correct.
+</div>
+
+<h3 id="validation-vs-verification-key-difference">Validation vs Verification - KEY DIFFERENCE!</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Validation</th><th>Verification</th></tr>
+    <tr><td>Automatic computer check</td><td>Human check</td></tr>
+    <tr><td>Checks if data is REASONABLE</td><td>Checks if data is ACCURATE/CORRECT</td></tr>
+    <tr><td>Example: Age is a number between 0-120</td><td>Example: User checks their typed email is correct</td></tr>
+    <tr><td>Can be wrong but valid (age=25 when really 26)</td><td>Confirms data matches the truth</td></tr>
+</table></div>
+
+<div class="tip-box">
+    <strong>Remember:</strong> Validation can check if data is SENSIBLE but NOT if it's CORRECT. An age of 25 passes validation even if the person is actually 26!
+</div>
+
+<h2 id="types-of-validation-learn-all-of-these">Types of Validation - LEARN ALL OF THESE!</h2>
+
+<h3 id="1-range-check">1. Range Check</h3>
+<div class="definition-box">
+    <strong>Range Check:</strong> Ensures data falls within acceptable minimum and maximum limits.
+</div>
+
+<div class="example-box">
+    <h4>Examples:</h4>
+    <ul>
+        <li>Age must be between 0 and 120</li>
+        <li>Exam mark must be between 0 and 100</li>
+        <li>Month must be between 1 and 12</li>
+        <li>Temperature must be between -50 and 60</li>
+    </ul>
+    
+    <h4>Pseudocode:</h4>
+<pre><code>REPEAT
+    SEND 'Enter your age (0-120): ' TO DISPLAY
+    RECEIVE age FROM (INTEGER) KEYBOARD
+    IF age &lt; 0 OR age &gt; 120 THEN
+        SEND 'Invalid! Age must be between 0 and 120' TO DISPLAY
+    END IF
+UNTIL age &gt;= 0 AND age &lt;= 120</code></pre>
+</div>
+
+<h3 id="2-type-check">2. Type Check</h3>
+<div class="definition-box">
+    <strong>Type Check:</strong> Ensures data is of the correct data type (integer, string, real, etc.).
+</div>
+
+<div class="example-box">
+    <h4>Examples:</h4>
+    <ul>
+        <li>Age must be an integer (whole number)</li>
+        <li>Price must be a real number (decimal)</li>
+        <li>Name must be a string (text)</li>
+        <li>Answer must be Boolean (True/False)</li>
+    </ul>
+    
+    <h4>Pseudocode:</h4>
+<pre><code>REPEAT
+    SEND 'Enter quantity: ' TO DISPLAY
+    RECEIVE quantity FROM (STRING) KEYBOARD
+
+    SET valid TO TRUE
+    IF quantity = '' THEN
+        SET valid TO FALSE
+    END IF
+    FOR EACH character FROM quantity DO
+        IF character &lt; '0' OR character &gt; '9' THEN
+            SET valid TO FALSE
+        END IF
+    END FOREACH
+
+    IF valid = FALSE THEN
+        SEND 'Invalid! Please enter a whole number' TO DISPLAY
+    END IF
+UNTIL valid = TRUE</code></pre>
+</div>
+
+<h3 id="3-length-check">3. Length Check</h3>
+<div class="definition-box">
+    <strong>Length Check:</strong> Ensures data has the correct number of characters - either exact, minimum, maximum, or a range.
+</div>
+
+<div class="example-box">
+    <h4>Examples:</h4>
+    <ul>
+        <li>Password must be at least 8 characters</li>
+        <li>UK postcode must be 6-8 characters</li>
+        <li>Username must be between 3 and 20 characters</li>
+        <li>PIN must be exactly 4 digits</li>
+    </ul>
+    
+    <h4>Pseudocode:</h4>
+<pre><code>REPEAT
+    SEND 'Enter password (minimum 8 characters): ' TO DISPLAY
+    RECEIVE password FROM (STRING) KEYBOARD
+    IF LENGTH(password) &lt; 8 THEN
+        SEND 'Password too short! Must be at least 8 characters' TO DISPLAY
+    END IF
+UNTIL LENGTH(password) &gt;= 8</code></pre>
+</div>
+
+<h3 id="4-presence-check">4. Presence Check</h3>
+<div class="definition-box">
+    <strong>Presence Check:</strong> Ensures that data has actually been entered and the field is not left empty.
+</div>
+
+<div class="example-box">
+    <h4>Examples:</h4>
+    <ul>
+        <li>Name field cannot be empty</li>
+        <li>Email address must be provided</li>
+        <li>All required fields marked with * must be filled in</li>
+    </ul>
+    
+    <h4>Pseudocode:</h4>
+<pre><code>REPEAT
+    SEND 'Enter your name: ' TO DISPLAY
+    RECEIVE name FROM (STRING) KEYBOARD
+    IF name = '' THEN
+        SEND 'Name cannot be empty! Please enter your name.' TO DISPLAY
+    END IF
+UNTIL name &lt;&gt; ''</code></pre>
+</div>
+
+<h3 id="5-format-check-pattern-check">5. Format Check (Pattern Check)</h3>
+<div class="definition-box">
+    <strong>Format Check:</strong> Ensures data matches a specific pattern or format.
+</div>
+
+<div class="example-box">
+    <h4>Examples:</h4>
+    <ul>
+        <li>Email must contain @ and a domain (user@example.com)</li>
+        <li>UK postcode format: LL## #LL (e.g., SW1A 1AA)</li>
+        <li>Date must be DD/MM/YYYY format</li>
+        <li>Phone number must start with 0 and be 11 digits</li>
+        <li>National Insurance: LL######L (e.g., AB123456C)</li>
+    </ul>
+    
+    <h4>Pseudocode:</h4>
+<pre><code>REPEAT
+    SEND 'Enter email address: ' TO DISPLAY
+    RECEIVE email FROM (STRING) KEYBOARD
+
+    SET hasAt TO FALSE
+    SET hasDot TO FALSE
+    FOR EACH character FROM email DO
+        IF character = '@' THEN
+            SET hasAt TO TRUE
+        END IF
+        IF character = '.' THEN
+            SET hasDot TO TRUE
+        END IF
+    END FOREACH
+
+    IF hasAt = FALSE OR hasDot = FALSE THEN
+        SEND 'Invalid email format! Must contain @ and a domain' TO DISPLAY
+    END IF
+UNTIL hasAt = TRUE AND hasDot = TRUE</code></pre>
+</div>
+
+<h3 id="6-check-digit">6. Check Digit</h3>
+<div class="definition-box">
+    <strong>Check Digit:</strong> An extra digit calculated from the other digits and added to the end. Used to detect errors in data entry (especially transposition errors).
+</div>
+
+<div class="example-box">
+    <h4>Examples:</h4>
+    <ul>
+        <li>ISBN numbers (book codes) - last digit is check digit</li>
+        <li>Barcodes (EAN-13) - includes check digit</li>
+        <li>Credit card numbers (Luhn algorithm)</li>
+    </ul>
+    
+    <p><strong>How it works:</strong> When a barcode is scanned, the check digit is recalculated. If it doesn't match the stored check digit, an error has occurred.</p>
+</div>
+
+<h3 id="7-lookup-check-table-lookup">7. Lookup Check (Table Lookup)</h3>
+<div class="definition-box">
+    <strong>Lookup Check:</strong> Checks that data exists in a predefined list of acceptable values.
+</div>
+
+<div class="example-box">
+    <h4>Examples:</h4>
+    <ul>
+        <li>Country must be from the list of valid countries</li>
+        <li>Product code must exist in the database</li>
+        <li>Title must be Mr, Mrs, Ms, Miss, or Dr</li>
+        <li>Day must be Monday, Tuesday, Wednesday, etc.</li>
+    </ul>
+    
+    <h4>Pseudocode:</h4>
+<pre><code>SET validTitles TO ['Mr', 'Mrs', 'Ms', 'Miss', 'Dr']
+REPEAT
+    SEND 'Enter title (Mr/Mrs/Ms/Miss/Dr): ' TO DISPLAY
+    RECEIVE title FROM (STRING) KEYBOARD
+
+    SET found TO FALSE
+    FOR EACH validTitle FROM validTitles DO
+        IF title = validTitle THEN
+            SET found TO TRUE
+        END IF
+    END FOREACH
+
+    IF found = FALSE THEN
+        SEND 'Invalid title! Please choose from the list.' TO DISPLAY
+    END IF
+UNTIL found = TRUE</code></pre>
+</div>
+
+<h3 id="summary-table">Summary Table</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Validation Type</th><th>What It Checks</th><th>Example</th></tr>
+    <tr><td><strong>Range Check</strong></td><td>Value within limits</td><td>Age between 0-120</td></tr>
+    <tr><td><strong>Type Check</strong></td><td>Correct data type</td><td>Age must be integer</td></tr>
+    <tr><td><strong>Length Check</strong></td><td>Correct number of characters</td><td>Password 8-20 chars</td></tr>
+    <tr><td><strong>Presence Check</strong></td><td>Data has been entered</td><td>Name field not empty</td></tr>
+    <tr><td><strong>Format Check</strong></td><td>Correct pattern/format</td><td>Email contains @</td></tr>
+    <tr><td><strong>Check Digit</strong></td><td>Calculated digit matches</td><td>Barcode check digit</td></tr>
+    <tr><td><strong>Lookup Check</strong></td><td>Value in allowed list</td><td>Country from list</td></tr>
+</table></div>
+
+<h3 id="combining-validation-checks">Combining Validation Checks</h3>
+<div class="example-box">
+    <h4>Complete validation for a password</h4>
+<pre><code>FUNCTION validatePassword (password)
+BEGIN FUNCTION
+    # Presence check
+    IF password = '' THEN
+        RETURN 'Password cannot be empty'
+    END IF
+
+    # Length check
+    IF LENGTH(password) &lt; 8 THEN
+        RETURN 'Password must be at least 8 characters'
+    END IF
+    IF LENGTH(password) &gt; 20 THEN
+        RETURN 'Password cannot be more than 20 characters'
+    END IF
+
+    # Format check (must contain a number)
+    SET hasNumber TO FALSE
+    FOR EACH character FROM password DO
+        IF character &gt;= '0' AND character &lt;= '9' THEN
+            SET hasNumber TO TRUE
+        END IF
+    END FOREACH
+    IF hasNumber = FALSE THEN
+        RETURN 'Password must contain at least one number'
+    END IF
+
+    RETURN 'Valid'
+END FUNCTION</code></pre>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <ol>
+        <li>What type of validation would check that a mark is between 0 and 100?</li>
+        <li>Which validation type checks that a phone number starts with 07?</li>
+        <li>What's the difference between validation and verification?</li>
+        <li>Which validation ensures a field isn't left blank?</li>
+        <li>Give an example of a lookup validation check.</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>Range check</li>
+            <li>Format check (pattern check)</li>
+            <li>Validation = automatic computer check if data is reasonable; Verification = human check if data is accurate/correct</li>
+            <li>Presence check</li>
+            <li>Checking a country is from a valid list of countries, or a product code exists in a database</li>
+        </ol>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Know ALL seven types of validation</li>
+        <li>Be able to write pseudocode for each validation type</li>
+        <li>Remember: Validation checks if data is REASONABLE, not CORRECT</li>
+        <li>Often multiple validation checks are combined for one field</li>
+        <li>Use REPEAT-UNTIL loops to keep asking until valid data is entered</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying validation makes data correct. A valid date of birth can still be the wrong one.</li><li>Using a single IF when a loop is needed: the user must be asked again and again until the input is valid.</li><li>Writing the condition with AND instead of OR: a mark is invalid if it is below 0 OR above 100.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> An age must be from 11 to 18. Which validation check is this?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">Type check</button><button type="button">Length check</button><button type="button">Presence check</button><button type="button" data-right>Range check</button></div><p class="why" role="status" hidden>Checking that a value lies between a lower and an upper limit is a range check.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> A user enters a date of birth that is valid but wrong. What does this show?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">A range check is needed</button><button type="button">The data is erroneous</button><button type="button">Validation didn't run</button><button type="button" data-right>Validation checks that data is reasonable, not that it is correct</button></div><p class="why" role="status" hidden>Validation checks that data follows the rules. It has no way of knowing whether sensible data is true.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>4 marks</span></h2><p class="ask"><strong class="cmd">Write</strong> an algorithm that asks the user to enter a mark from 0 to 100 and keeps asking until a valid mark is entered.</p><p class="hint"><b>Write</b> means: produce code, pseudocode or a logic statement in a correct notation.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Inputs the mark</li><li>Uses a loop (WHILE or REPEAT … UNTIL) to repeat the input</li><li>The condition checks both limits, e.g. mark &lt; 0 OR mark &gt; 100</li><li>Shows an error message when the input is invalid</li></ul><h3>Model answer</h3><p>Ask once, then keep asking while the mark is out of range:</p><pre><code>RECEIVE mark FROM (INTEGER) KEYBOARD
+WHILE mark &lt; 0 OR mark &gt; 100 DO
+    SEND 'Invalid: enter a mark from 0 to 100' TO DISPLAY
+    RECEIVE mark FROM (INTEGER) KEYBOARD
+END WHILE</code></pre><p class="tip"><b>Examiner tip:</b> Note the OR. Using AND here is a classic mistake: no number is both below 0 and above 100, so the loop would never run.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Validation. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/programming/validation">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/validation-techniques/"><small>Previous</small>Validation Techniques</a><a class="on" href="/notes/programming/string-handling/"><small>Next</small>String Handling</a></nav>
+</main>
+<nav class="side" aria-label="Programming"><h2>Programming</h2><ol><li><a href="/notes/programming/data-types/">Data Types</a></li><li><a href="/notes/programming/variables-and-constants/">Variables &amp; Constants</a></li><li><a href="/notes/programming/operators/">Operators</a></li><li><a href="/notes/programming/selection-if-else/">Selection (IF/ELSE)</a></li><li><a href="/notes/programming/iteration-loops/">Iteration (Loops)</a></li><li><a href="/notes/programming/arrays/">Arrays</a></li><li><a href="/notes/programming/functions-and-procedures/">Functions &amp; Procedures</a></li><li><a href="/notes/programming/local-and-global-variables/">Local &amp; Global Variables</a></li><li><a href="/notes/programming/validation-techniques/">Validation Techniques</a></li><li><a href="/notes/programming/validation/" aria-current="page">Validation</a></li><li><a href="/notes/programming/string-handling/">String Handling</a></li><li><a href="/notes/programming/data-structures/">Data Structures</a></li><li><a href="/notes/programming/file-handling/">File Handling</a></li><li><a href="/notes/programming/readable-code/">Readable Code</a></li><li><a href="/notes/programming/testing/">Testing</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

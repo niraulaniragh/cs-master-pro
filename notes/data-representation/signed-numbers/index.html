@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Signed Numbers | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="To store negative numbers, one bit shows the sign. In sign and magnitude, the leftmost bit is the sign (0 = positive, 1 = negative) and the other 7 bits give…">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/signed-numbers/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Signed Numbers | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="To store negative numbers, one bit shows the sign. In sign and magnitude, the leftmost bit is the sign (0 = positive, 1 = negative) and the other 7 bits give…">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/signed-numbers/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Signed Numbers","item":"https://csmasterpro.lol/notes/data-representation/signed-numbers/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Signed Numbers","description":"To store negative numbers, one bit shows the sign. In sign and magnitude, the leftmost bit is the sign (0 = positive, 1 = negative) and the other 7 bits give the size. In two's complement, the leftmost bit is worth −128 and the others are positive as usual.","url":"https://csmasterpro.lol/notes/data-representation/signed-numbers/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Signed Numbers</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>To store negative numbers, one bit shows the sign. In <b>sign and magnitude</b>, the leftmost bit is the sign (0 = positive, 1 = negative) and the other 7 bits give the size. In <b>two's complement</b>, the leftmost bit is worth <b>−128</b> and the others are positive as usual. Computers use two's complement because it has only one zero and binary addition just works. The 8-bit range is −128 to +127.</p><p class="picture"><b>Picture it:</b> In two's complement the left bit is a debt of 128, and the other bits are money you have. 10000011 = −128 + 3 = −125.</p></section>
+<div class="text"><h2 id="negative-numbers-sign-and-magnitude-two-s-complement">Negative Numbers: Sign and Magnitude, Two's Complement</h2>
+<p class="spec-ref">Specification 3.1.2</p>
+<p>With 8 bits, an <strong>unsigned</strong> integer can hold 0 to 255. To store negative numbers, one bit has to show the sign. There are two methods.</p>
+
+<h3 id="sign-and-magnitude">Sign and magnitude</h3>
+<p>The left-most bit (the <strong>most significant bit</strong>, MSB) is the sign: <strong>0 = positive</strong>, <strong>1 = negative</strong>. The other 7 bits hold the size of the number.</p>
+<div class="wide"><table class="notes-table">
+    <tr><th>Denary</th><th>Sign</th><th>Magnitude</th><th>8-bit pattern</th></tr>
+    <tr><td>+37</td><td>0</td><td>0100101</td><td>00100101</td></tr>
+    <tr><td>−37</td><td>1</td><td>0100101</td><td>10100101</td></tr>
+</table></div>
+<ul>
+    <li>Range with 8 bits: <strong>−127 to +127</strong>.</li>
+    <li>Problem 1: there are two zeros (00000000 = +0 and 10000000 = −0).</li>
+    <li>Problem 2: ordinary binary addition gives wrong answers, so the CPU needs extra rules.</li>
+</ul>
+
+<h3 id="two-s-complement">Two's complement</h3>
+<p>The MSB has a <strong>negative place value</strong>. In 8 bits the column values are:</p>
+<div class="wide"><table class="notes-table">
+    <tr><td><strong>−128</strong></td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+</table></div>
+<ul>
+    <li>Range with 8 bits: <strong>−128 to +127</strong>, with only one zero.</li>
+    <li>Normal binary addition works, which is why computers use it.</li>
+</ul>
+
+<div class="example-box">
+    <strong>Denary to two's complement: −37</strong>
+    <ol>
+        <li>Write +37 in binary: <code>00100101</code></li>
+        <li>Flip every bit: <code>11011010</code></li>
+        <li>Add 1: <code>11011011</code></li>
+    </ol>
+    Check: −128 + 64 + 16 + 8 + 2 + 1 = −37 ✓<br>
+    <strong>Shortcut:</strong> starting from the right, copy the bits up to and including the first 1, then flip all the rest.
+</div>
+
+<div class="example-box">
+    <strong>Two's complement to denary: 11101100</strong><br>
+    −128 + 64 + 32 + 8 + 4 = <strong>−20</strong>
+</div>
+
+<div class="example-box">
+    <strong>Adding: 5 + (−3)</strong>
+<pre><code>   00000101    (+5)
+ + 11111101    (−3)
+ = 1 00000010  → ignore the carry out of the 8 bits → 00000010 = +2</code></pre>
+</div>
+
+<div class="tip-box">
+    <strong>Quick check:</strong> in two's complement, a number starting with 1 is negative and one starting with 0 is positive, just as in sign and magnitude, but only two's complement treats the 1 as −128.
+</div></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>Sign and magnitude: the first bit is the sign (1 = negative); 8-bit range −127 to +127, with two zeros.</li><li>Two's complement: the first bit is worth −128 in 8 bits; range −128 to +127, one zero, and addition works.</li><li>To make a negative number: write the positive, flip the bits, add 1.</li><li>To read one: add −128 (if the first bit is 1) to the other place values.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Treating the left bit as +128 in a signed question.</li><li>Mixing up the two methods: 10000011 is −3 in sign and magnitude but −125 in two's complement.</li><li>Forgetting that sign and magnitude has two zeros (00000000 and 10000000).</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> What is 11111111 in 8-bit two's complement?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">−127</button><button type="button">−128</button><button type="button" data-right>−1</button><button type="button">255</button></div><p class="why" role="status" hidden>−128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = −128 + 127 = −1.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> What is −5 in 8-bit sign and magnitude?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">00000101</button><button type="button">11111011</button><button type="button" data-right>10000101</button><button type="button">11111010</button></div><p class="why" role="status" hidden>Sign bit 1 for negative, then 5 in the other seven bits: 1 0000101.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Convert</strong> −20 into an 8-bit two's complement binary number. Show your working.</p><p class="hint"><b>Convert</b> means: change the value from one representation to another (e.g. binary to hex).</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Working: +20 = 00010100, flip the bits (11101011) and add 1; or −128 + 108 = −20</li><li>Answer: 11101100</li></ul><h3>Model answer</h3><p>+20 = 00010100. Flip every bit: 11101011. Add 1: 11101100. Check: −128 + 64 + 32 + 8 + 4 = −20.</p><p class="tip"><b>Examiner tip:</b> Always check by working backwards: give the left bit −128 and add the rest.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Signed Numbers. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/signed-numbers">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/binary-numbers/"><small>Previous</small>Binary Numbers</a><a class="on" href="/notes/data-representation/hexadecimal/"><small>Next</small>Hexadecimal</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/" aria-current="page">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

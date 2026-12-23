@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Computational Models | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A computational model is a way of organising how a problem is processed. Sequential: one instruction after another, in order.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/computer-systems/computational-models/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Computational Models | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A computational model is a way of organising how a problem is processed. Sequential: one instruction after another, in order.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/computer-systems/computational-models/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Computer Systems","item":"https://csmasterpro.lol/notes/computer-systems/"},{"@type":"ListItem","position":3,"name":"Computational Models","item":"https://csmasterpro.lol/notes/computer-systems/computational-models/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Computational Models","description":"A computational model is a way of organising how a problem is processed. Sequential: one instruction after another, in order. Parallel: the problem is split into parts that are processed at the same time by several processors or cores, so it finishes sooner.","url":"https://csmasterpro.lol/notes/computer-systems/computational-models/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Computer Systems"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/computer-systems/">Computer Systems</a></nav>
+<h1>Computational Models</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>A computational model is a way of organising how a problem is processed. <b>Sequential</b>: one instruction after another, in order. <b>Parallel</b>: the problem is split into parts that are processed <b>at the same time</b> by several processors or cores, so it finishes sooner. <b>Multi-agent</b>: many separate agents (programs or devices), each with its own task, act and interact to solve a problem, such as self-driving cars at a junction or a simulation of a crowd.</p><p class="picture"><b>Picture it:</b> Sequential: one cashier serving a queue. Parallel: several cashiers sharing the queue. Multi-agent: a whole team (cashiers, shelf stackers, drivers), each doing their own job but working together.</p></section>
+<div class="text"><h2 id="input-process-output-and-computational-models">Input–Process–Output and Computational Models</h2>
+<p class="spec-ref">Specification 4.1.1, 4.1.2</p>
+
+<h3 id="the-input-process-output-model">The input–process–output model</h3>
+<p>Every computer system takes <strong>input</strong>, <strong>processes</strong> it and produces <strong>output</strong>. Most also <strong>store</strong> data along the way.</p>
+<div class="wide"><table class="notes-table">
+    <tr><th>System</th><th>Input</th><th>Process</th><th>Output</th></tr>
+    <tr><td>Cash machine</td><td>Card, PIN, amount</td><td>Check the PIN and balance</td><td>Cash, receipt, screen message</td></tr>
+    <tr><td>Smart thermostat</td><td>Temperature sensor reading</td><td>Compare with the target temperature</td><td>Turn the heating on or off</td></tr>
+    <tr><td>Calculator</td><td>Key presses</td><td>Do the calculation</td><td>Answer on the display</td></tr>
+</table></div>
+
+<h3 id="computational-models">Computational models</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Model</th><th>How it works</th><th>Examples</th></tr>
+    <tr><td><strong>Sequential</strong></td><td>One instruction is carried out at a time, in order, on one processor.</td><td>A simple program that reads data, adds it up and prints the total</td></tr>
+    <tr><td><strong>Parallel</strong></td><td>A task is split into parts that are processed <em>at the same time</em> on several processors or cores, then the results are combined.</td><td>Rendering graphics, weather forecasting, video encoding</td></tr>
+    <tr><td><strong>Multi-agent</strong></td><td>Many independent "agents" each follow their own rules and react to each other. The overall behaviour comes from their interactions.</td><td>Traffic simulations, swarms of robots or drones, characters in a game, trading bots</td></tr>
+</table></div>
+
+<div class="info-box">
+    <strong>Parallel isn't always faster.</strong> Some steps must happen in order and can't be shared out, and the processors need time to coordinate. Doubling the number of processors rarely halves the time.
+</div></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>Computer systems follow the input–process–output model (and usually store data too).</li><li>Sequential: one instruction at a time, in order.</li><li>Parallel: parts of a task run at the same time on several processors or cores.</li><li>Multi-agent: many independent agents interact, e.g. traffic or swarm simulations.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Thinking parallel processing always helps. If each step needs the result of the previous one, the work can't be split.</li><li>Mixing up parallel and multi-agent. Parallel splits one task; multi-agent has independent agents with their own tasks interacting.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> A video is split into frames that 8 cores render at the same time. Which model is this?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">Multi-agent</button><button type="button" data-right>Parallel</button><button type="button">Abstraction</button><button type="button">Sequential</button></div><p class="why" role="status" hidden>One task split into parts that are processed at the same time is parallel processing.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Why can't every problem benefit from parallel processing?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">Parallel processing is always slower</button><button type="button" data-right>Some steps need the result of the step before</button><button type="button">It needs more memory than sequential</button><button type="button">Computers only have one core</button></div><p class="why" role="status" hidden>If each step depends on the previous answer, the steps must run in order, so extra processors can't help.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Describe</strong> the parallel computational model.</p><p class="hint"><b>Describe</b> means: give an account in developed, linked statements. You don't need to justify them.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>The task is split into smaller parts</li><li>The parts are processed at the same time by different processors or cores</li></ul><h3>Model answer</h3><p>The task is divided into smaller parts that are processed at the same time by different processors or cores, and the results are combined, so the task is completed sooner.</p><p class="tip"><b>Examiner tip:</b> To describe a model, say how the work is organised: split up? at the same time? separate agents?</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Computational Models. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/computer-systems/computational-models">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/character-encoding/"><small>Previous</small>Character Encoding</a><a class="on" href="/notes/computer-systems/von-neumann-architecture/"><small>Next</small>Von Neumann Architecture</a></nav>
+</main>
+<nav class="side" aria-label="Computer Systems"><h2>Computer Systems</h2><ol><li><a href="/notes/computer-systems/computational-models/" aria-current="page">Computational Models</a></li><li><a href="/notes/computer-systems/von-neumann-architecture/">Von Neumann Architecture</a></li><li><a href="/notes/computer-systems/cpu-components/">CPU Components</a></li><li><a href="/notes/computer-systems/fetch-decode-execute-cycle/">Fetch-Decode-Execute Cycle</a></li><li><a href="/notes/computer-systems/cpu-performance/">CPU Performance</a></li><li><a href="/notes/computer-systems/primary-storage/">Primary Storage</a></li><li><a href="/notes/computer-systems/secondary-storage/">Secondary Storage</a></li><li><a href="/notes/computer-systems/cloud-storage/">Cloud Storage</a></li><li><a href="/notes/computer-systems/embedded-systems/">Embedded Systems</a></li><li><a href="/notes/computer-systems/system-software/">System Software</a></li><li><a href="/notes/computer-systems/utility-software/">Utility Software</a></li><li><a href="/notes/computer-systems/simulation-and-modelling/">Simulation &amp; Modelling</a></li><li><a href="/notes/computer-systems/logic-gates/">Logic Gates</a></li><li><a href="/notes/computer-systems/translators/">Translators</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

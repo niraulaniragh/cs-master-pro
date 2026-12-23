@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://csmasterpro.lol/sitemap.xml

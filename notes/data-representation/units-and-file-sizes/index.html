@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Units &amp; File Sizes | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="1 nibble = 4 bits and 1 byte = 8 bits. Decimal units go up in 1,000s: kilobyte (kB) = 1,000 bytes, then MB, GB, TB.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/units-and-file-sizes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Units &amp; File Sizes | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="1 nibble = 4 bits and 1 byte = 8 bits. Decimal units go up in 1,000s: kilobyte (kB) = 1,000 bytes, then MB, GB, TB.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/units-and-file-sizes/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Units & File Sizes","item":"https://csmasterpro.lol/notes/data-representation/units-and-file-sizes/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Units & File Sizes","description":"1 nibble = 4 bits and 1 byte = 8 bits. Decimal units go up in 1,000s: kilobyte (kB) = 1,000 bytes, then MB, GB, TB. Binary units go up in 1,024s: kibibyte (KiB) = 2¹⁰ = 1,024 bytes, mebibyte (MiB) = 2²⁰, gibibyte (GiB) = 2³⁰, tebibyte (TiB) = 2⁴⁰.","url":"https://csmasterpro.lol/notes/data-representation/units-and-file-sizes/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Units &amp; File Sizes</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>1 nibble = 4 bits and 1 byte = 8 bits. <b>Decimal</b> units go up in 1,000s: kilobyte (kB) = 1,000 bytes, then MB, GB, TB. <b>Binary</b> units go up in 1,024s: kibibyte (KiB) = 2¹⁰ = 1,024 bytes, mebibyte (MiB) = 2²⁰, gibibyte (GiB) = 2³⁰, tebibyte (TiB) = 2⁴⁰. Network speeds are in <b>bits</b> per second (Mbps), but file sizes are in <b>bytes</b>.</p><p class="picture"><b>Picture it:</b> The "i" in KiB, MiB and GiB is your clue: it means binary, so use 1,024.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#the-basic-units">The basic units</a></li><li><a href="#binary-and-decimal-multiples">Binary and decimal multiples</a></li><li><a href="#calculating-file-sizes">Calculating file sizes</a></li></ul></nav>
+<div class="text"><h2 id="units-of-storage-and-file-sizes">Units of Storage and File Sizes</h2>
+<p class="spec-ref">Specification 3.3.1, 3.3.4</p>
+
+<h3 id="the-basic-units">The basic units</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Unit</th><th>Size</th></tr>
+    <tr><td>bit (b)</td><td>a single binary digit, 0 or 1</td></tr>
+    <tr><td>nibble</td><td>4 bits</td></tr>
+    <tr><td>byte (B)</td><td>8 bits</td></tr>
+</table></div>
+
+<h3 id="binary-and-decimal-multiples">Binary and decimal multiples</h3>
+<p>The International Electrotechnical Commission (IEC) defines two sets of units. Binary units go up in powers of 2; decimal units go up in powers of 10.</p>
+<div class="wide"><table class="notes-table">
+    <tr><th>Binary unit</th><th>Bytes</th><th>Decimal unit</th><th>Bytes</th></tr>
+    <tr><td>kibibyte (KiB)</td><td>2¹⁰ = 1,024</td><td>kilobyte (kB)</td><td>10³ = 1,000</td></tr>
+    <tr><td>mebibyte (MiB)</td><td>2²⁰ = 1,048,576</td><td>megabyte (MB)</td><td>10⁶ = 1,000,000</td></tr>
+    <tr><td>gibibyte (GiB)</td><td>2³⁰ = 1,073,741,824</td><td>gigabyte (GB)</td><td>10⁹</td></tr>
+    <tr><td>tebibyte (TiB)</td><td>2⁴⁰</td><td>terabyte (TB)</td><td>10¹²</td></tr>
+</table></div>
+<ul>
+    <li>Going <strong>up</strong> a binary unit: divide by 1,024. Going up a decimal unit: divide by 1,000.</li>
+    <li>Bits to bytes: divide by 8.</li>
+</ul>
+<div class="example-box">
+    <strong>Why it matters:</strong> a "500 GB" drive holds 500,000,000,000 bytes. Divided by 1,073,741,824, that is about <strong>465.7 GiB</strong>, which is why a computer seems to show less space than the box promised.
+</div>
+
+<h3 id="calculating-file-sizes">Calculating file sizes</h3>
+<p>Work out the size in <strong>bits</strong> first, then convert.</p>
+
+<div class="example-box">
+    <strong>Image:</strong> width × height × colour depth<br>
+    An 800 × 600 image with 24-bit colour:
+    <ul>
+        <li>800 × 600 × 24 = 11,520,000 bits</li>
+        <li>÷ 8 = 1,440,000 bytes</li>
+        <li>÷ 1,024 = <strong>1,406.25 KiB</strong> (or ÷ 1,000 = 1,440 kB = 1.44 MB)</li>
+    </ul>
+</div>
+
+<div class="example-box">
+    <strong>Sound:</strong> sample rate × bit depth × number of channels × length in seconds<br>
+    10 seconds of CD-quality stereo (44,100 Hz, 16-bit, 2 channels):
+    <ul>
+        <li>44,100 × 16 × 2 × 10 = 14,112,000 bits</li>
+        <li>÷ 8 = 1,764,000 bytes = <strong>1.764 MB</strong> (or ≈ 1,722.66 KiB)</li>
+    </ul>
+</div>
+
+<div class="example-box">
+    <strong>Text:</strong> number of characters × bits per character<br>
+    2,000 characters stored as 8-bit ASCII = 16,000 bits = 2,000 bytes = <strong>2 kB</strong> (≈ 1.95 KiB). In 16-bit Unicode the same text takes 4,000 bytes.
+</div>
+
+<div class="tip-box">
+    <strong>Exam tips:</strong> show every step of your working, check whether the question wants binary units (KiB, MiB) or decimal ones (kB, MB), and always write the unit in your answer.
+</div></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>1 nibble = 4 bits; 1 byte = 8 bits.</li><li>Binary units: 1 KiB = 1,024 bytes, 1 MiB = 1,024 KiB. Decimal units: 1 kB = 1,000 bytes, 1 MB = 1,000 kB.</li><li>Image size in bits = width × height × colour depth.</li><li>Sound size in bits = sample rate × bit depth × channels × seconds.</li><li>Divide bits by 8 for bytes, then by 1,024 (binary) or 1,000 (decimal) for each step up.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Using 1,024 for kB or 1,000 for KiB.</li><li>Forgetting to convert between bits and bytes (× 8 or ÷ 8) in transfer questions.</li><li>Dividing when you should multiply. A bigger unit means a smaller number.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> How many bytes are in 2 KiB?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button" data-right>2,048</button><button type="button">2,024</button><button type="button">2,000</button><button type="button">16,384</button></div><p class="why" role="status" hidden>1 KiB = 1,024 bytes, so 2 KiB = 2,048 bytes.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> How long does a 40 MB file take to send at 8 Mbps?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">320 seconds</button><button type="button">0.2 seconds</button><button type="button">5 seconds</button><button type="button" data-right>40 seconds</button></div><p class="why" role="status" hidden>40 MB × 8 = 320 megabits. 320 ÷ 8 = 40 seconds.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask">A memory card holds 16 GB. Each photo is 4 MB. <strong class="cmd">Calculate</strong> how many photos can be stored.</p><p class="hint"><b>Calculate</b> means: work out a number. Show your working and include the unit.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>16 GB = 16,000 MB</li><li>16,000 ÷ 4 = 4,000 photos</li></ul><h3>Model answer</h3><p>16 GB × 1,000 = 16,000 MB. 16,000 ÷ 4 = 4,000 photos.</p><p class="tip"><b>Examiner tip:</b> Get both values into the same unit before dividing. GB and MB are decimal units, so use 1,000.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Units &amp; File Sizes. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/units-and-file-sizes">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/sound/"><small>Previous</small>Sound</a><a class="on" href="/notes/data-representation/compression/"><small>Next</small>Compression</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/" aria-current="page">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

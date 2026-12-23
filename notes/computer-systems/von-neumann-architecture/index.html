@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Von Neumann Architecture | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="In the Von Neumann model, program instructions and data are stored together in the same main memory: the stored program concept.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/computer-systems/von-neumann-architecture/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Von Neumann Architecture | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="In the Von Neumann model, program instructions and data are stored together in the same main memory: the stored program concept.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/computer-systems/von-neumann-architecture/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Computer Systems","item":"https://csmasterpro.lol/notes/computer-systems/"},{"@type":"ListItem","position":3,"name":"Von Neumann Architecture","item":"https://csmasterpro.lol/notes/computer-systems/von-neumann-architecture/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Von Neumann Architecture","description":"In the Von Neumann model, program instructions and data are stored together in the same main memory: the stored program concept. The CPU fetches instructions from memory one at a time, decodes them and executes them.","url":"https://csmasterpro.lol/notes/computer-systems/von-neumann-architecture/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Computer Systems"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/computer-systems/">Computer Systems</a></nav>
+<h1>Von Neumann Architecture</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>In the Von Neumann model, <b>program instructions and data are stored together in the same main memory</b>: the stored program concept. The CPU fetches instructions from memory one at a time, decodes them and executes them. The CPU contains the control unit, the ALU, registers and the clock, and it is linked to memory by three buses: address, data and control.</p><p class="picture"><b>Picture it:</b> A chef (the CPU) reading one step of a recipe at a time from the same shelf (memory) where the ingredients (data) are kept.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#key-principle-stored-program-concept">Key Principle: Stored Program Concept</a></li><li><a href="#main-components">Main Components</a></li><li><a href="#the-three-buses">The Three Buses</a></li><li><a href="#von-neumann-bottleneck">Von Neumann Bottleneck</a></li></ul></nav>
+<div class="text"><h2 id="von-neumann-architecture">Von Neumann Architecture</h2>
+<div class="definition-box">
+    <strong>Von Neumann Architecture:</strong> A computer design where programs and data are stored in the SAME memory and share the same bus system. This is the foundation of virtually all modern computers.
+</div>
+
+<h3 id="key-principle-stored-program-concept">Key Principle: Stored Program Concept</h3>
+<p>Instructions are stored in memory just like data. This means:</p>
+<ul>
+    <li>Programs can be changed without rewiring the hardware</li>
+    <li>Programs can modify themselves</li>
+    <li>The same hardware can run different programs</li>
+</ul>
+
+<h3 id="main-components">Main Components</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Component</th><th>Purpose</th></tr>
+    <tr><td><strong>CPU</strong></td><td>Processes all instructions and data</td></tr>
+    <tr><td><strong>Memory (RAM)</strong></td><td>Stores programs AND data currently in use</td></tr>
+    <tr><td><strong>Input Devices</strong></td><td>Get data into the computer (keyboard, mouse)</td></tr>
+    <tr><td><strong>Output Devices</strong></td><td>Send data out (monitor, printer, speakers)</td></tr>
+    <tr><td><strong>Storage</strong></td><td>Permanent storage (HDD, SSD)</td></tr>
+    <tr><td><strong>Buses</strong></td><td>Connect all components together</td></tr>
+</table></div>
+
+<h3 id="the-three-buses">The Three Buses</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Bus</th><th>Purpose</th><th>Direction</th></tr>
+    <tr><td><strong>Address Bus</strong></td><td>Carries memory addresses</td><td>One-way (CPU → Memory)</td></tr>
+    <tr><td><strong>Data Bus</strong></td><td>Carries actual data</td><td>Two-way (bidirectional)</td></tr>
+    <tr><td><strong>Control Bus</strong></td><td>Carries control signals (read/write)</td><td>Two-way</td></tr>
+</table></div>
+
+<div class="example-box">
+    <h4>How the buses work together</h4>
+    <p>To READ data from memory:</p>
+    <ol>
+        <li>CPU puts address on <strong>address bus</strong></li>
+        <li>CPU sends "read" signal on <strong>control bus</strong></li>
+        <li>Memory sends data back on <strong>data bus</strong></li>
+    </ol>
+</div>
+
+<h3 id="von-neumann-bottleneck">Von Neumann Bottleneck</h3>
+<p class="warning">⚠️ <strong>Limitation:</strong> Because data and instructions share the same bus, only one can be transferred at a time. This creates a bottleneck that limits processing speed.</p>
+
+<div class="tip-box">
+    <strong>Exam Tip:</strong> Remember that Von Neumann = shared memory for data AND instructions. The bottleneck occurs because they share the same pathway.
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying instructions and data are kept in separate memories. The key idea is the same memory.</li><li>Mixing up the three buses (see CPU Components).</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> What is the stored program concept?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button" data-right>Instructions and data are stored in the same main memory</button><button type="button">Programs are stored inside the CPU</button><button type="button">Programs are stored on a hard disk</button><button type="button">Each program has its own memory</button></div><p class="why" role="status" hidden>Instructions and data share main memory, and the CPU fetches the instructions from there to execute them.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which of these is NOT part of the CPU?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">Control unit</button><button type="button" data-right>RAM</button><button type="button">Registers</button><button type="button">ALU</button></div><p class="why" role="status" hidden>RAM is main memory, outside the CPU. The ALU, the control unit and the registers are inside it.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Describe</strong> the stored program concept.</p><p class="hint"><b>Describe</b> means: give an account in developed, linked statements. You don't need to justify them.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Program instructions and data are stored together in main memory</li><li>The CPU fetches each instruction from memory, then decodes and executes it, one after another</li></ul><h3>Model answer</h3><p>Program instructions are stored in main memory alongside the data. The CPU fetches each instruction from memory, decodes it and executes it, one after another.</p><p class="tip"><b>Examiner tip:</b> Two facts, two marks: where the program is stored, and how the CPU uses it.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Von Neumann Architecture. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/computer-systems/von-neumann-architecture">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/computer-systems/computational-models/"><small>Previous</small>Computational Models</a><a class="on" href="/notes/computer-systems/cpu-components/"><small>Next</small>CPU Components</a></nav>
+</main>
+<nav class="side" aria-label="Computer Systems"><h2>Computer Systems</h2><ol><li><a href="/notes/computer-systems/computational-models/">Computational Models</a></li><li><a href="/notes/computer-systems/von-neumann-architecture/" aria-current="page">Von Neumann Architecture</a></li><li><a href="/notes/computer-systems/cpu-components/">CPU Components</a></li><li><a href="/notes/computer-systems/fetch-decode-execute-cycle/">Fetch-Decode-Execute Cycle</a></li><li><a href="/notes/computer-systems/cpu-performance/">CPU Performance</a></li><li><a href="/notes/computer-systems/primary-storage/">Primary Storage</a></li><li><a href="/notes/computer-systems/secondary-storage/">Secondary Storage</a></li><li><a href="/notes/computer-systems/cloud-storage/">Cloud Storage</a></li><li><a href="/notes/computer-systems/embedded-systems/">Embedded Systems</a></li><li><a href="/notes/computer-systems/system-software/">System Software</a></li><li><a href="/notes/computer-systems/utility-software/">Utility Software</a></li><li><a href="/notes/computer-systems/simulation-and-modelling/">Simulation &amp; Modelling</a></li><li><a href="/notes/computer-systems/logic-gates/">Logic Gates</a></li><li><a href="/notes/computer-systems/translators/">Translators</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

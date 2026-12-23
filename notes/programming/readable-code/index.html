@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Readable Code | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Readable code is easier to understand, debug and update, whether by you later or by another programmer.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/programming/readable-code/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Readable Code | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Readable code is easier to understand, debug and update, whether by you later or by another programmer.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/programming/readable-code/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Programming","item":"https://csmasterpro.lol/notes/programming/"},{"@type":"ListItem","position":3,"name":"Readable Code","item":"https://csmasterpro.lol/notes/programming/readable-code/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Readable Code","description":"Readable code is easier to understand, debug and update, whether by you later or by another programmer. Use comments to explain what sections of code do, descriptive names for variables, constants and subprograms (totalPrice, not tp), consistent indentation to show the structure, and blank lines to…","url":"https://csmasterpro.lol/notes/programming/readable-code/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Programming"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/programming/">Programming</a></nav>
+<h1>Readable Code</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 2</p>
+<section class="simple"><h2>In simple words</h2><p>Readable code is easier to understand, debug and update, whether by you later or by another programmer. Use <b>comments</b> to explain what sections of code do, <b>descriptive names</b> for variables, constants and subprograms (<code>totalPrice</code>, not <code>tp</code>), consistent <b>indentation</b> to show the structure, and blank lines to separate sections.</p><p class="picture"><b>Picture it:</b> A tidy, labelled kitchen: anyone can find the spoons.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#techniques">Techniques</a></li><li><a href="#before-and-after">Before and after</a></li><li><a href="#improving-a-program">Improving a program</a></li></ul></nav>
+<div class="text"><h2 id="writing-readable-code">Writing Readable Code</h2>
+<p class="spec-ref">Specification 2.1.2, 2.1.7</p>
+<p>Code is read far more often than it is written: by your teacher, by the examiner, by teammates and by you in six months' time. Readable code is quicker to understand, debug and improve.</p>
+
+<h3 id="techniques">Techniques</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Technique</th><th>Why it helps</th></tr>
+    <tr><td><strong>Comments</strong> (<code>#</code>)</td><td>Explain <em>why</em> the code does something, or what a section is for</td></tr>
+    <tr><td><strong>Descriptive names</strong> for variables, constants and subprograms</td><td><code>total_price</code> says what it holds; <code>tp</code> or <code>x</code> does not</td></tr>
+    <tr><td><strong>Indentation</strong></td><td>Shows which lines belong inside an IF or loop (required in Python)</td></tr>
+    <tr><td><strong>Constants</strong> for fixed values</td><td><code>VAT_RATE</code> is clearer than 0.2 and only needs changing in one place</td></tr>
+    <tr><td><strong>Subprograms</strong></td><td>Break the code into named, self-contained parts</td></tr>
+    <tr><td><strong>White space</strong></td><td>Blank lines separate the sections of a program</td></tr>
+</table></div>
+
+<h3 id="before-and-after">Before and after</h3>
+<pre><code>a = float(input())
+b = a * <i class="n">0.2</i>
+print(a + b)</code></pre>
+<pre><code><i class="c"># Works out the price of an item including VAT</i>
+VAT_RATE = <i class="n">0.2</i>
+
+<i class="k">def</i> price_with_vat(price):
+    <i class="k">return</i> price + price * VAT_RATE
+
+item_price = float(input(<i class="s">&quot;Price before VAT: £&quot;</i>))
+print(<i class="s">&quot;Price with VAT: £&quot;</i>, price_with_vat(item_price))</code></pre>
+<p>Both programs do the same thing, but the second explains itself.</p>
+
+<h3 id="improving-a-program">Improving a program</h3>
+<p>When asked for strengths, weaknesses or improvements, think about:</p>
+<ul>
+    <li><strong>Readability:</strong> names, comments, indentation, constants</li>
+    <li><strong>Robustness:</strong> validation so bad input cannot crash it</li>
+    <li><strong>Efficiency:</strong> fewer repeated steps, loops instead of copied code</li>
+    <li><strong>Maintainability:</strong> subprograms, no repeated "magic numbers"</li>
+</ul></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>Use comments, descriptive names and consistent indentation.</li><li>Store fixed values in named constants.</li><li>Break programs into subprograms with clear names.</li><li>Readable code is easier to debug, maintain and share.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Writing comments that just repeat the code ("add 1 to x") instead of explaining its purpose.</li><li>Saying readable code runs faster. It doesn't; it is easier to maintain.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> Which is the most descriptive name for the number of lives left in a game?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button" data-right>livesLeft</button><button type="button">variable1</button><button type="button">l</button><button type="button">x</button></div><p class="why" role="status" hidden>livesLeft says exactly what is stored, so the code explains itself.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> What happens to comments when the program runs?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">They use lots of memory</button><button type="button" data-right>They are ignored</button><button type="button">They catch errors</button><button type="button">They make it faster</button></div><p class="why" role="status" hidden>Comments are ignored when the program is translated and run. They are only there to help people.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>4 marks</span></h2><p class="ask"><strong class="cmd">Explain</strong> two ways a programmer can make code easier to read.</p><p class="hint"><b>Explain</b> means: make a point, then justify it with &quot;because&quot;, &quot;so&quot; or &quot;which means&quot;. At least one mark is for the reasoning.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Way 1, e.g. comments</li><li>How it helps, e.g. explain what each section does, so another programmer can understand and update it</li><li>Way 2, e.g. descriptive names / indentation</li><li>How it helps, e.g. the purpose of each variable is clear / indentation shows which lines are inside each loop or IF</li></ul><h3>Model answer</h3><p>Comments explain what each section of code does, so another programmer can quickly understand and update it. Indentation shows which lines belong inside each loop or IF statement, so the structure is clear and errors are easier to spot.</p><p class="tip"><b>Examiner tip:</b> Choose techniques from the spec (comments, descriptive names, indentation), then say how each one helps a reader.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Readable Code. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/programming/readable-code">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/file-handling/"><small>Previous</small>File Handling</a><a class="on" href="/notes/programming/testing/"><small>Next</small>Testing</a></nav>
+</main>
+<nav class="side" aria-label="Programming"><h2>Programming</h2><ol><li><a href="/notes/programming/data-types/">Data Types</a></li><li><a href="/notes/programming/variables-and-constants/">Variables &amp; Constants</a></li><li><a href="/notes/programming/operators/">Operators</a></li><li><a href="/notes/programming/selection-if-else/">Selection (IF/ELSE)</a></li><li><a href="/notes/programming/iteration-loops/">Iteration (Loops)</a></li><li><a href="/notes/programming/arrays/">Arrays</a></li><li><a href="/notes/programming/functions-and-procedures/">Functions &amp; Procedures</a></li><li><a href="/notes/programming/local-and-global-variables/">Local &amp; Global Variables</a></li><li><a href="/notes/programming/validation-techniques/">Validation Techniques</a></li><li><a href="/notes/programming/validation/">Validation</a></li><li><a href="/notes/programming/string-handling/">String Handling</a></li><li><a href="/notes/programming/data-structures/">Data Structures</a></li><li><a href="/notes/programming/file-handling/">File Handling</a></li><li><a href="/notes/programming/readable-code/" aria-current="page">Readable Code</a></li><li><a href="/notes/programming/testing/">Testing</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

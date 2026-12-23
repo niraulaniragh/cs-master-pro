@@ -221,12 +221,12 @@ const LandingView = {
                     <div class="lx-in">
                         <div class="lx-head">
                             <h2>Covers the whole specification</h2>
-                            <p>Every topic for Paper 1 and Paper 2.</p>
+                            <p>Every topic for Paper 1 and Paper 2. You can <a href="notes/">read all the notes</a> without an account.</p>
                         </div>
                         <div class="lx-topics">
                             ${topics.map(t => {
                                 const n = sections(t);
-                                return `<div class="lx-topic"><span>${esc(t.name || t.id)}</span>${n ? `<small>${n} sections</small>` : ''}</div>`;
+                                return `<a class="lx-topic" href="${typeof notePage === 'function' ? notePage(t.id) : 'notes/'}"><span>${esc(t.name || t.id)}</span>${n ? `<small>${n} sections</small>` : ''}</a>`;
                             }).join('')}
                         </div>
                     </div>
@@ -251,7 +251,8 @@ const LandingView = {
                             <span class="lx-brand" aria-hidden="true">${LandingView.logo('lxLogoFoot')}<span class="lx-word">CS Master</span></span>
                             <p>Revision notes, practice questions and games for Edexcel International GCSE Computer Science (4CP0). An independent revision site, not affiliated with Pearson Edexcel.</p>
                         </div>
-                        <nav aria-label="Legal">
+                        <nav aria-label="Notes and legal pages">
+                            <a href="notes/">All notes</a>
                             <a href="privacy.html">Privacy policy</a>
                             <a href="terms.html">Terms of service</a>
                             <a href="cookies.html">Cookie policy</a>

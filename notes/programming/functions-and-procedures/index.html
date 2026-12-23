@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Functions &amp; Procedures | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A subprogram is a named block of code that does one job and can be called whenever it's needed.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/programming/functions-and-procedures/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Functions &amp; Procedures | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A subprogram is a named block of code that does one job and can be called whenever it's needed.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/programming/functions-and-procedures/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Programming","item":"https://csmasterpro.lol/notes/programming/"},{"@type":"ListItem","position":3,"name":"Functions & Procedures","item":"https://csmasterpro.lol/notes/programming/functions-and-procedures/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Functions & Procedures","description":"A subprogram is a named block of code that does one job and can be called whenever it's needed. A function returns a value (like LENGTH(name)); a procedure carries out a task but doesn't return a value. Parameters pass data in.","url":"https://csmasterpro.lol/notes/programming/functions-and-procedures/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Programming"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/programming/">Programming</a></nav>
+<h1>Functions &amp; Procedures</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 2</p>
+<section class="simple"><h2>In simple words</h2><p>A <b>subprogram</b> is a named block of code that does one job and can be called whenever it's needed. A <b>function</b> returns a value (like <code>LENGTH(name)</code>); a <b>procedure</b> carries out a task but doesn't return a value. <b>Parameters</b> pass data in. Subprograms avoid repeated code and make programs easier to test, read and reuse.</p><p class="picture"><b>Picture it:</b> A vending machine: you put in money and a choice (the parameters), and it hands back a drink (the return value).</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#the-key-difference">The Key Difference</a></li><li><a href="#procedure-example">Procedure Example</a></li><li><a href="#function-example">Function Example</a></li><li><a href="#parameters-vs-arguments">Parameters vs Arguments</a></li><li><a href="#more-function-examples">More Function Examples</a></li><li><a href="#benefits-of-using-subroutines">Benefits of Using Subroutines</a></li></ul></nav>
+<div class="text"><h2 id="functions-and-procedures-subroutines">Functions and Procedures (Subroutines)</h2>
+
+<div class="definition-box">
+    <strong>Subroutine:</strong> A named block of reusable code that performs a specific task. There are two types: procedures and functions.
+</div>
+
+<div class="definition-box">
+    <strong>Procedure:</strong> A subroutine that performs actions but does NOT return a value. It just DOES something.
+</div>
+
+<div class="definition-box">
+    <strong>Function:</strong> A subroutine that performs a task AND returns a value. It CALCULATES and gives back a result.
+</div>
+
+<h3 id="the-key-difference">The Key Difference</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Procedure</th><th>Function</th></tr>
+    <tr><td>Does NOT return a value</td><td>ALWAYS returns a value</td></tr>
+    <tr><td>Performs an action</td><td>Calculates a result</td></tr>
+    <tr><td>Called as a statement</td><td>Called in an expression</td></tr>
+    <tr><td>Example: displayMenu()</td><td>Example: calculateArea(5, 3)</td></tr>
+</table></div>
+
+<h3 id="procedure-example">Procedure Example</h3>
+<pre><code>PROCEDURE displayWelcome (name)
+BEGIN PROCEDURE
+    SEND '================================' TO DISPLAY
+    SEND '  Welcome, ' &amp; name &amp; '!' TO DISPLAY
+    SEND '================================' TO DISPLAY
+END PROCEDURE
+
+# Calling the procedure
+displayWelcome ('Alice')
+
+# Output:
+# ================================
+#   Welcome, Alice!
+# ================================</code></pre>
+
+<h3 id="function-example">Function Example</h3>
+<pre><code>FUNCTION calculateArea (length, width)
+BEGIN FUNCTION
+    SET area TO length * width
+    RETURN area
+END FUNCTION
+
+# Calling the function and using the value it returns
+SET roomArea TO calculateArea (5, 3)
+SEND 'The area is: ' &amp; roomArea TO DISPLAY        # The area is: 15
+
+# You can also use it inside a calculation
+SET totalArea TO calculateArea (4, 6) + calculateArea (3, 3)
+SEND totalArea TO DISPLAY                         # 33</code></pre>
+
+<h3 id="parameters-vs-arguments">Parameters vs Arguments</h3>
+<div class="example-box">
+    <pre><code>FUNCTION add (num1, num2)       # num1 and num2 are PARAMETERS
+BEGIN FUNCTION                  # (placeholders in the definition)
+    RETURN num1 + num2
+END FUNCTION
+
+SET result TO add (5, 3)        # 5 and 3 are ARGUMENTS
+                                # (the actual values passed in)</code></pre>
+</div>
+
+<h3 id="more-function-examples">More Function Examples</h3>
+
+<h4>Check if number is even</h4>
+<pre><code>FUNCTION isEven (number)
+BEGIN FUNCTION
+    IF number MOD 2 = 0 THEN
+        RETURN TRUE
+    ELSE
+        RETURN FALSE
+    END IF
+END FUNCTION
+
+# Using it
+IF isEven (7) = TRUE THEN
+    SEND 'Even' TO DISPLAY
+ELSE
+    SEND 'Odd' TO DISPLAY
+END IF</code></pre>
+
+<h4>Calculate grade from score</h4>
+<pre><code>FUNCTION getGrade (score)
+BEGIN FUNCTION
+    # RETURN ends the function, so each check only
+    # happens if the ones above it were false
+    IF score &gt;= 90 THEN
+        RETURN 'A*'
+    END IF
+    IF score &gt;= 80 THEN
+        RETURN 'A'
+    END IF
+    IF score &gt;= 70 THEN
+        RETURN 'B'
+    END IF
+    IF score &gt;= 60 THEN
+        RETURN 'C'
+    END IF
+    RETURN 'F'
+END FUNCTION
+
+# Using it
+SET myGrade TO getGrade (85)
+SEND 'Your grade: ' &amp; myGrade TO DISPLAY       # Your grade: A</code></pre>
+
+<h3 id="benefits-of-using-subroutines">Benefits of Using Subroutines</h3>
+<ul>
+    <li><strong>Reusability:</strong> Write once, use many times</li>
+    <li><strong>Readability:</strong> Main program is cleaner and easier to understand</li>
+    <li><strong>Testing:</strong> Test each subroutine independently</li>
+    <li><strong>Maintenance:</strong> Fix a bug once, fixed everywhere it's used</li>
+    <li><strong>Modularity:</strong> Break complex problems into smaller parts</li>
+    <li><strong>Teamwork:</strong> Different people can work on different subroutines</li>
+</ul>
+
+<div class="tip-box">
+    <strong>Remember:</strong>
+    <ul>
+        <li>Functions RETURN values - use RETURN keyword</li>
+        <li>Procedures just DO things - no RETURN (or return nothing)</li>
+        <li>Give subroutines descriptive names: calculateTotal, displayMenu, isValid</li>
+        <li>Keep subroutines focused on ONE task</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying a procedure returns a value. Only functions do.</li><li>Calling a function but not using its result (not storing or displaying what it returns).</li><li>Displaying the answer inside a function when the question says it should <i>return</i> it.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> What is the main difference between a function and a procedure?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">There is no difference</button><button type="button" data-right>A function returns a value; a procedure doesn't</button><button type="button">A procedure is faster</button><button type="button">A function can't have parameters</button></div><p class="why" role="status" hidden>Both are subprograms, but only a function sends a value back to the code that called it.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which is a benefit of using subprograms?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">The program can't crash</button><button type="button" data-right>The same code can be reused without rewriting it</button><button type="button">Variables are no longer needed</button><button type="button">Code is repeated more often</button></div><p class="why" role="status" hidden>A subprogram is written once and called many times, so there is less repetition and testing and updating are easier.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask"><strong class="cmd">Write</strong> a function called area that takes the length and width of a rectangle as parameters and returns its area.</p><p class="hint"><b>Write</b> means: produce code, pseudocode or a logic statement in a correct notation.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Function header with the name area and two parameters</li><li>Calculates length * width</li><li>Returns the result</li></ul><h3>Model answer</h3><p>In pseudocode, and the same thing in Python:</p><pre><code>FUNCTION area(length, width)
+BEGIN FUNCTION
+    RETURN length * width
+END FUNCTION
+
+# Python
+def area(length, width):
+    return length * width</code></pre><p class="tip"><b>Examiner tip:</b> If the question says &quot;returns&quot;, your answer must use RETURN. Displaying the result instead loses the mark.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Functions &amp; Procedures. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/programming/functions-and-procedures">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/arrays/"><small>Previous</small>Arrays</a><a class="on" href="/notes/programming/local-and-global-variables/"><small>Next</small>Local &amp; Global Variables</a></nav>
+</main>
+<nav class="side" aria-label="Programming"><h2>Programming</h2><ol><li><a href="/notes/programming/data-types/">Data Types</a></li><li><a href="/notes/programming/variables-and-constants/">Variables &amp; Constants</a></li><li><a href="/notes/programming/operators/">Operators</a></li><li><a href="/notes/programming/selection-if-else/">Selection (IF/ELSE)</a></li><li><a href="/notes/programming/iteration-loops/">Iteration (Loops)</a></li><li><a href="/notes/programming/arrays/">Arrays</a></li><li><a href="/notes/programming/functions-and-procedures/" aria-current="page">Functions &amp; Procedures</a></li><li><a href="/notes/programming/local-and-global-variables/">Local &amp; Global Variables</a></li><li><a href="/notes/programming/validation-techniques/">Validation Techniques</a></li><li><a href="/notes/programming/validation/">Validation</a></li><li><a href="/notes/programming/string-handling/">String Handling</a></li><li><a href="/notes/programming/data-structures/">Data Structures</a></li><li><a href="/notes/programming/file-handling/">File Handling</a></li><li><a href="/notes/programming/readable-code/">Readable Code</a></li><li><a href="/notes/programming/testing/">Testing</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

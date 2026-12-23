@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Character Encoding | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Each character is stored as a binary code from a character set. ASCII uses 7 bits, giving 128 characters (English letters, digits, punctuation and control…">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/character-encoding/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Character Encoding | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Each character is stored as a binary code from a character set. ASCII uses 7 bits, giving 128 characters (English letters, digits, punctuation and control…">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/character-encoding/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Character Encoding","item":"https://csmasterpro.lol/notes/data-representation/character-encoding/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Character Encoding","description":"Each character is stored as a binary code from a character set. ASCII uses 7 bits, giving 128 characters (English letters, digits, punctuation and control codes); extended ASCII uses 8 bits for 256.","url":"https://csmasterpro.lol/notes/data-representation/character-encoding/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Character Encoding</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>Each character is stored as a binary code from a <b>character set</b>. <b>ASCII</b> uses 7 bits, giving 128 characters (English letters, digits, punctuation and control codes); extended ASCII uses 8 bits for 256. <b>Unicode</b> uses more bits per character (up to 32), so it can represent the characters of almost every language, plus symbols and emoji. Codes run in order, so if A = 65 then C = 67, and a = 97.</p><p class="picture"><b>Picture it:</b> A huge dictionary that gives every character its own number.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#character-encoding-complete-guide">Character Encoding - Complete Guide</a></li><li><a href="#ascii-american-standard-code-for-information-interchange">ASCII - American Standard Code for Information Interchange</a></li><li><a href="#unicode-the-universal-solution">Unicode - The Universal Solution</a></li></ul></nav>
+<div class="text"><h2 id="character-encoding-complete-guide">Character Encoding - Complete Guide</h2>
+<div class="definition-box">
+    <strong>Character Encoding:</strong> A system that assigns unique numeric codes to characters (letters, digits, symbols) so computers can store, process, and display text. Without encoding, computers couldn't understand or display text.
+</div>
+
+<h3 id="why-do-we-need-character-encoding">Why Do We Need Character Encoding?</h3>
+<p>Computers only understand binary (0s and 1s). Character encoding provides a standardized mapping:</p>
+<div class="example-box">
+<pre><code>Character → Numeric Code → Binary
+
+'A' → 65 → 01000001
+'B' → 66 → 01000010
+'a' → 97 → 01100001
+'1' → 49 → 00110001
+'@' → 64 → 01000000</code></pre>
+</div>
+
+<h2 id="ascii-american-standard-code-for-information-interchange">ASCII - American Standard Code for Information Interchange</h2>
+
+<div class="definition-box">
+    <strong>ASCII:</strong> A 7-bit character encoding standard that represents 128 characters including English letters, digits, punctuation, and control codes. Developed in 1963, it became the foundation for text computing.
+</div>
+
+<h3 id="ascii-character-ranges-memorize-these">ASCII Character Ranges - MEMORIZE THESE!</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Range</th><th>Decimal</th><th>What It Contains</th><th>Examples</th></tr>
+    <tr><td>Control codes</td><td>0-31</td><td>Non-printable control characters</td><td>Tab (9), Newline (10), Carriage Return (13)</td></tr>
+    <tr><td>Space</td><td>32</td><td>Space character</td><td>' '</td></tr>
+    <tr><td>Symbols</td><td>33-47</td><td>Punctuation and symbols</td><td>! " # $ % & ' ( ) * + , - . /</td></tr>
+    <tr><td>Digits</td><td>48-57</td><td>Numbers 0-9</td><td>'0'=48, '9'=57</td></tr>
+    <tr><td>Symbols</td><td>58-64</td><td>More punctuation</td><td>: ; < = > ? @</td></tr>
+    <tr><td>Uppercase</td><td>65-90</td><td>A-Z</td><td>'A'=65, 'Z'=90</td></tr>
+    <tr><td>Symbols</td><td>91-96</td><td>Brackets, backslash</td><td>[ \ ] ^ _ `</td></tr>
+    <tr><td>Lowercase</td><td>97-122</td><td>a-z</td><td>'a'=97, 'z'=122</td></tr>
+    <tr><td>Symbols</td><td>123-126</td><td>Braces, tilde</td><td>{ | } ~</td></tr>
+    <tr><td>Delete</td><td>127</td><td>Delete control code</td><td>DEL</td></tr>
+</table></div>
+
+<h3 id="key-ascii-values-to-memorize">Key ASCII Values to Memorize</h3>
+<div class="example-box">
+<pre><code>UPPERCASE LETTERS:
+'A' = 65    'B' = 66    'C' = 67    ...    'Z' = 90
+
+LOWERCASE LETTERS:
+'a' = 97    'b' = 98    'c' = 99    ...    'z' = 122
+
+DIGITS (as characters!):
+'0' = 48    '1' = 49    '2' = 50    ...    '9' = 57
+
+IMPORTANT OTHERS:
+Space = 32
+'@' = 64
+'
+' (newline) = 10
+
+KEY RELATIONSHIP:
+Uppercase to lowercase: ADD 32
+'A' (65) + 32 = 'a' (97)
+'B' (66) + 32 = 'b' (98)</code></pre>
+</div>
+
+<h3 id="ascii-conversion-examples">ASCII Conversion Examples</h3>
+<div class="example-box">
+    <h4>Text to ASCII</h4>
+<pre><code>"Hi!" in ASCII:
+'H' = 72
+'i' = 105
+'!' = 33
+
+Binary: 01001000 01101001 00100001</code></pre>
+
+    <h4>ASCII to Text</h4>
+<pre><code>72 101 108 108 111 = ?
+
+72 = 'H'
+101 = 'e'
+108 = 'l'
+108 = 'l'
+111 = 'o'
+
+Answer: "Hello"</code></pre>
+</div>
+
+<h3 id="ascii-tricks-for-programming">ASCII Tricks for Programming</h3>
+<div class="example-box">
+    <h4>Useful Conversions</h4>
+<pre><code>// Convert uppercase to lowercase (add 32)
+char lower = 'A' + 32;  // = 'a'
+
+// Convert lowercase to uppercase (subtract 32)  
+char upper = 'a' - 32;  // = 'A'
+
+// Convert character digit to actual number (subtract 48)
+int num = '5' - 48;  // = 5 (the number)
+// OR: int num = '5' - '0';  // = 5
+
+// Check if character is uppercase
+if (char >= 65 AND char <= 90) then uppercase
+
+// Check if character is a digit
+if (char >= 48 AND char <= 57) then digit</code></pre>
+</div>
+
+<h3 id="ascii-limitations">ASCII Limitations</h3>
+<ul>
+    <li>Only 128 characters (7 bits)</li>
+    <li>English alphabet only - no accents (é, ü, ñ)</li>
+    <li>No support for other languages (Chinese, Arabic, Japanese)</li>
+    <li>No emojis or special symbols</li>
+</ul>
+
+<h2 id="unicode-the-universal-solution">Unicode - The Universal Solution</h2>
+
+<div class="definition-box">
+    <strong>Unicode:</strong> A universal character encoding standard that supports over 149,000 characters from virtually all world writing systems, plus symbols, emojis, and historical scripts.
+</div>
+
+<h3 id="unicode-encodings">Unicode Encodings</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Encoding</th><th>Bits per Character</th><th>Features</th><th>Use Case</th></tr>
+    <tr><td><strong>UTF-8</strong></td><td>8-32 (variable)</td><td>ASCII-compatible, efficient for English</td><td>Web pages, most files</td></tr>
+    <tr><td><strong>UTF-16</strong></td><td>16-32 (variable)</td><td>Good for Asian languages</td><td>Windows internal, Java</td></tr>
+    <tr><td><strong>UTF-32</strong></td><td>32 (fixed)</td><td>Simple but wasteful</td><td>Internal processing</td></tr>
+</table></div>
+
+<h3 id="utf-8-the-most-important-encoding">UTF-8 - The Most Important Encoding</h3>
+<div class="example-box">
+    <h4>How UTF-8 Works</h4>
+<pre><code>UTF-8 uses variable-length encoding:
+
+ASCII characters (0-127): 1 byte
+  'A' = 01000001 (same as ASCII!)
+
+Latin extended (128-2047): 2 bytes
+  'é' = 11000011 10101001
+
+Asian characters (2048-65535): 3 bytes
+  '中' = 11100100 10111000 10101101
+
+Emojis and rare symbols: 4 bytes
+  '😀' = 11110000 10011111 10011000 10000000</code></pre>
+    <p><strong>Advantage:</strong> English text is exactly the same size as ASCII, but you can still include any character!</p>
+</div>
+
+<h3 id="ascii-vs-unicode-comparison">ASCII vs Unicode Comparison</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Feature</th><th>ASCII</th><th>Unicode (UTF-8)</th></tr>
+    <tr><td><strong>Bits</strong></td><td>7 bits (usually stored as 8)</td><td>8-32 bits (variable)</td></tr>
+    <tr><td><strong>Characters</strong></td><td>128</td><td>149,000+</td></tr>
+    <tr><td><strong>Languages</strong></td><td>English only</td><td>All world languages</td></tr>
+    <tr><td><strong>Symbols</strong></td><td>Basic punctuation</td><td>Math, music, arrows, emojis</td></tr>
+    <tr><td><strong>Emojis</strong></td><td>❌ No</td><td>✓ Yes 😀 🎉 🚀</td></tr>
+    <tr><td><strong>File size (English)</strong></td><td>1 byte per character</td><td>1 byte per character (same)</td></tr>
+    <tr><td><strong>Compatibility</strong></td><td>Subset of Unicode</td><td>Includes all ASCII</td></tr>
+</table></div>
+
+<h3 id="why-unicode-is-essential">Why Unicode is Essential</h3>
+<div class="example-box">
+    <h4>The Same Message in Different Languages</h4>
+<pre><code>English: Hello World
+Chinese: 你好世界
+Arabic: مرحبا بالعالم
+Japanese: こんにちは世界
+Russian: Привет мир
+Emoji: 👋🌍
+
+ASCII can only display the first line!
+Unicode (UTF-8) can display ALL of them.</code></pre>
+</div>
+
+<h3 id="character-encoding-in-practice">Character Encoding in Practice</h3>
+<div class="example-box">
+    <h4>HTML Encoding Declaration</h4>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;  &lt;!-- Tells browser to use UTF-8 --&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;p&gt;Hello! 你好! مرحبا! 😀&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <p>Without the charset declaration, non-ASCII characters might display as ??????? or garbage symbols!</p>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <ol>
+        <li>What is the ASCII code for 'Z'?</li>
+        <li>Convert "CAT" to ASCII decimal values.</li>
+        <li>What character has ASCII code 97?</li>
+        <li>How would you convert 'b' to 'B' using ASCII codes?</li>
+        <li>Why is Unicode necessary when we already have ASCII?</li>
+        <li>What is the ASCII code for the digit character '7'? (Not the number 7)</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>'Z' = 90</li>
+            <li>'C' = 67, 'A' = 65, 'T' = 84 → "CAT" = 67, 65, 84</li>
+            <li>97 = 'a' (lowercase a)</li>
+            <li>Subtract 32: 'b' (98) - 32 = 66 = 'B'</li>
+            <li>ASCII only has 128 characters and only supports English. Unicode supports all world languages, symbols, and emojis - essential for international communication.</li>
+            <li>'7' = 55 (characters 0-9 are ASCII 48-57)</li>
+        </ol>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Memorize: 'A'=65, 'a'=97, '0'=48, Space=32</li>
+        <li>Uppercase + 32 = lowercase</li>
+        <li>Character digit - 48 = actual number</li>
+        <li>ASCII = 128 chars, English only</li>
+        <li>Unicode = 149,000+ chars, all languages</li>
+        <li>UTF-8 is ASCII-compatible for first 128 characters</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying standard ASCII uses 8 bits. It uses 7; extended ASCII uses 8.</li><li>Thinking the code for the character "7" is 7. It is 55.</li><li>Forgetting Unicode's downside: more bits per character, so text can take more space.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> &quot;A&quot; is 65 in ASCII. What is &quot;E&quot;?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button" data-right>69</button><button type="button">68</button><button type="button">70</button><button type="button">101</button></div><p class="why" role="status" hidden>The letters are in order: A 65, B 66, C 67, D 68, E 69.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Why was Unicode created?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">To replace binary</button><button type="button">To encrypt text</button><button type="button">To make files smaller</button><button type="button" data-right>To represent characters from all the world's languages</button></div><p class="why" role="status" hidden>ASCII's 128 characters aren't enough for languages like Chinese, Arabic or Hindi, or for emoji. Unicode has enough codes for them.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Explain</strong> why websites used around the world use Unicode instead of ASCII.</p><p class="hint"><b>Explain</b> means: make a point, then justify it with &quot;because&quot;, &quot;so&quot; or &quot;which means&quot;. At least one mark is for the reasoning.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>ASCII can only represent 128 (or 256) characters, mostly English</li><li>Unicode uses more bits per character, so it can represent characters from many languages</li></ul><h3>Model answer</h3><p>ASCII only has 128 characters, which are mostly English, so many languages can't be shown. Unicode uses more bits per character, so it has enough codes for the characters of nearly every language.</p><p class="tip"><b>Examiner tip:</b> Link the number of bits to the number of characters: more bits → more codes → more characters.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Character Encoding. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/character-encoding">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/compression/"><small>Previous</small>Compression</a><a class="on" href="/notes/computer-systems/computational-models/"><small>Next</small>Computational Models</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/" aria-current="page">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Protocols | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A protocol is a set of rules for how devices communicate, so equipment from different makers can work together. Ethernet: wired LANs. Wi-Fi: wireless LANs.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/networks/protocols/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Protocols | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A protocol is a set of rules for how devices communicate, so equipment from different makers can work together. Ethernet: wired LANs. Wi-Fi: wireless LANs.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/networks/protocols/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Networks & Internet","item":"https://csmasterpro.lol/notes/networks/"},{"@type":"ListItem","position":3,"name":"Protocols","item":"https://csmasterpro.lol/notes/networks/protocols/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Protocols","description":"A protocol is a set of rules for how devices communicate, so equipment from different makers can work together. Ethernet: wired LANs. Wi-Fi: wireless LANs. TCP: splits data into numbered packets and makes sure they all arrive and are put back in order. IP: addresses and routes the packets.","url":"https://csmasterpro.lol/notes/networks/protocols/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Networks & Internet"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/networks/">Networks &amp; Internet</a></nav>
+<h1>Protocols</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>A <b>protocol</b> is a set of <b>rules</b> for how devices communicate, so equipment from different makers can work together. <b>Ethernet</b>: wired LANs. <b>Wi-Fi</b>: wireless LANs. <b>TCP</b>: splits data into numbered packets and makes sure they all arrive and are put back in order. <b>IP</b>: addresses and routes the packets. <b>HTTP</b>: web pages. <b>HTTPS</b>: web pages, encrypted. <b>FTP</b>: transferring files. <b>SMTP</b>: sending email. <b>POP3</b>: downloads email to one device (usually removing it from the server). <b>IMAP</b>: keeps email on the server so every device stays in sync.</p><p class="picture"><b>Picture it:</b> Protocols are like the rules of the road: everyone drives on the same side, so the traffic flows.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-protocols-are-essential">Why Protocols Are Essential</a></li><li><a href="#tcp-ip-model-essential-for-exams">TCP/IP Model - ESSENTIAL FOR EXAMS!</a></li><li><a href="#the-four-tcp-ip-layers">The Four TCP/IP Layers</a></li><li><a href="#layer-4-application-layer">Layer 4: Application Layer</a></li><li><a href="#layer-3-transport-layer">Layer 3: Transport Layer</a></li><li><a href="#layer-2-internet-layer">Layer 2: Internet Layer</a></li><li><a href="#layer-1-network-access-layer">Layer 1: Network Access Layer</a></li><li><a href="#mac-address">MAC Address</a></li><li><a href="#ip-address-vs-mac-address">IP Address vs MAC Address</a></li><li><a href="#how-data-travels-through-the-layers">How Data Travels Through the Layers</a></li><li><a href="#practice-questions">Practice Questions</a></li></ul></nav>
+<div class="text"><h2 id="network-protocols">Network Protocols</h2>
+<div class="definition-box">
+    <strong>Protocol:</strong> A set of rules that govern how data is transmitted, received, and formatted over a network. Protocols ensure devices from different manufacturers can communicate with each other.
+</div>
+
+<h3 id="why-protocols-are-essential">Why Protocols Are Essential</h3>
+<ul>
+    <li><strong>Standardization:</strong> Devices from different manufacturers can communicate</li>
+    <li><strong>Data formatting:</strong> Both sender and receiver understand the data structure</li>
+    <li><strong>Error handling:</strong> Errors can be detected and corrected</li>
+    <li><strong>Flow control:</strong> Sender doesn't overwhelm a slower receiver</li>
+    <li><strong>Routing:</strong> Data finds the correct path to its destination</li>
+    <li><strong>Security:</strong> Data can be encrypted and authenticated</li>
+</ul>
+
+<h2 id="tcp-ip-model-essential-for-exams">TCP/IP Model - ESSENTIAL FOR EXAMS!</h2>
+<div class="definition-box">
+    <strong>TCP/IP Model:</strong> A four-layer model that defines how data is transmitted across networks. It's the foundation of the Internet.
+</div>
+
+<h3 id="the-four-tcp-ip-layers">The Four TCP/IP Layers</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Layer</th><th>Name</th><th>Purpose</th><th>Key Protocols</th><th>Data Unit</th></tr>
+    <tr><td><strong>4</strong></td><td>Application</td><td>User-facing services and applications</td><td>HTTP, HTTPS, FTP, SMTP, POP3, IMAP, DNS</td><td>Data</td></tr>
+    <tr><td><strong>3</strong></td><td>Transport</td><td>End-to-end communication, reliability</td><td>TCP, UDP</td><td>Segment</td></tr>
+    <tr><td><strong>2</strong></td><td>Internet</td><td>Addressing and routing between networks</td><td>IP, ICMP</td><td>Packet</td></tr>
+    <tr><td><strong>1</strong></td><td>Network Access</td><td>Physical transmission of data</td><td>Ethernet, Wi-Fi</td><td>Frame</td></tr>
+</table></div>
+
+<h3 id="layer-4-application-layer">Layer 4: Application Layer</h3>
+<p>The layer closest to the user. Provides services that applications use to communicate.</p>
+
+<div class="wide"><table class="notes-table">
+    <tr><th>Protocol</th><th>Full Name</th><th>Purpose</th><th>Port</th></tr>
+    <tr><td><strong>HTTP</strong></td><td>HyperText Transfer Protocol</td><td>Web page requests (unencrypted)</td><td>80</td></tr>
+    <tr><td><strong>HTTPS</strong></td><td>HTTP Secure</td><td>Encrypted web traffic (uses SSL/TLS)</td><td>443</td></tr>
+    <tr><td><strong>FTP</strong></td><td>File Transfer Protocol</td><td>Uploading/downloading files</td><td>21</td></tr>
+    <tr><td><strong>SMTP</strong></td><td>Simple Mail Transfer Protocol</td><td>SENDING emails</td><td>25/587</td></tr>
+    <tr><td><strong>POP3</strong></td><td>Post Office Protocol v3</td><td>RECEIVING emails (downloads to device)</td><td>110</td></tr>
+    <tr><td><strong>IMAP</strong></td><td>Internet Message Access Protocol</td><td>RECEIVING emails (keeps on server)</td><td>143</td></tr>
+    <tr><td><strong>DNS</strong></td><td>Domain Name System</td><td>Converts domain names to IP addresses</td><td>53</td></tr>
+</table></div>
+
+<div class="example-box">
+    <h4>HTTP vs HTTPS</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>HTTP</th><th>HTTPS</th></tr>
+        <tr><td>Unencrypted - data sent as plain text</td><td>Encrypted - data scrambled</td></tr>
+        <tr><td>Can be intercepted and read</td><td>Cannot be read even if intercepted</td></tr>
+        <tr><td>http://example.com</td><td>https://example.com (padlock icon)</td></tr>
+        <tr><td>OK for non-sensitive pages</td><td>Essential for logins, payments, personal data</td></tr>
+    </table></div>
+</div>
+
+<div class="example-box">
+    <h4>Email Protocols: SMTP vs POP3 vs IMAP</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Protocol</th><th>Direction</th><th>Where Emails Stored</th><th>Best For</th></tr>
+        <tr><td><strong>SMTP</strong></td><td>Outgoing (sending)</td><td>N/A - just sends</td><td>All email sending</td></tr>
+        <tr><td><strong>POP3</strong></td><td>Incoming (receiving)</td><td>Downloaded to your device, deleted from server</td><td>Single device, offline access</td></tr>
+        <tr><td><strong>IMAP</strong></td><td>Incoming (receiving)</td><td>Stays on server, synced to devices</td><td>Multiple devices, webmail</td></tr>
+    </table></div>
+    <p><strong>Real example:</strong> When you send an email, SMTP is used. When you read it on your phone and laptop, IMAP keeps them in sync.</p>
+</div>
+
+<h3 id="layer-3-transport-layer">Layer 3: Transport Layer</h3>
+<p>Manages end-to-end communication between applications.</p>
+
+<div class="wide"><table class="notes-table">
+    <tr><th>Protocol</th><th>Full Name</th><th>Features</th><th>Use Cases</th></tr>
+    <tr><td><strong>TCP</strong></td><td>Transmission Control Protocol</td><td>Reliable, ordered delivery, error checking, slower</td><td>Web pages, email, file transfer</td></tr>
+    <tr><td><strong>UDP</strong></td><td>User Datagram Protocol</td><td>Fast, no reliability guarantee, no ordering</td><td>Video streaming, gaming, VoIP</td></tr>
+</table></div>
+
+<div class="example-box">
+    <h4>TCP vs UDP</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>TCP</th><th>UDP</th></tr>
+        <tr><td>Connection-oriented (handshake first)</td><td>Connectionless (just sends)</td></tr>
+        <tr><td>Guarantees delivery</td><td>No delivery guarantee</td></tr>
+        <tr><td>Checks for errors, re-sends lost data</td><td>No error correction</td></tr>
+        <tr><td>Data arrives in order</td><td>Data may arrive out of order</td></tr>
+        <tr><td>Slower but reliable</td><td>Faster but unreliable</td></tr>
+        <tr><td>Web browsing, email, downloads</td><td>Live streaming, online gaming</td></tr>
+    </table></div>
+    <p><strong>Analogy:</strong> TCP is like sending a signed letter (confirmed delivery). UDP is like shouting across a room (fast but might be missed).</p>
+</div>
+
+<h3 id="layer-2-internet-layer">Layer 2: Internet Layer</h3>
+<p>Handles addressing and routing of data packets between networks.</p>
+
+<div class="definition-box">
+    <strong>IP (Internet Protocol):</strong> Responsible for addressing packets with source and destination IP addresses, and routing them across networks.
+</div>
+
+<h4>IP Addresses</h4>
+<div class="wide"><table class="notes-table">
+    <tr><th>Version</th><th>Format</th><th>Example</th><th>Addresses Available</th></tr>
+    <tr><td><strong>IPv4</strong></td><td>32-bit, 4 octets</td><td>192.168.1.1</td><td>~4.3 billion</td></tr>
+    <tr><td><strong>IPv6</strong></td><td>128-bit, 8 groups</td><td>2001:0db8:85a3:0000:0000:8a2e:0370:7334</td><td>~340 undecillion</td></tr>
+</table></div>
+
+<h3 id="layer-1-network-access-layer">Layer 1: Network Access Layer</h3>
+<p>Deals with the physical transmission of data over the network medium.</p>
+
+<ul>
+    <li><strong>Ethernet:</strong> Wired network protocol for LANs</li>
+    <li><strong>Wi-Fi (802.11):</strong> Wireless network protocol</li>
+    <li>Uses <strong>MAC addresses</strong> to identify devices on local network</li>
+</ul>
+
+<h3 id="mac-address">MAC Address</h3>
+<div class="definition-box">
+    <strong>MAC Address (Media Access Control):</strong> A unique physical address assigned to every network interface card (NIC). Permanent and set during manufacturing.
+</div>
+
+<ul>
+    <li><strong>Format:</strong> 48-bit, written in hexadecimal</li>
+    <li><strong>Example:</strong> 00:1A:2B:3C:4D:5E or 00-1A-2B-3C-4D-5E</li>
+    <li><strong>First 3 pairs:</strong> Manufacturer ID</li>
+    <li><strong>Last 3 pairs:</strong> Unique device ID</li>
+    <li>Used for communication within a LAN</li>
+</ul>
+
+<h3 id="ip-address-vs-mac-address">IP Address vs MAC Address</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Feature</th><th>IP Address</th><th>MAC Address</th></tr>
+    <tr><td><strong>Layer</strong></td><td>Internet (Layer 2)</td><td>Network Access (Layer 1)</td></tr>
+    <tr><td><strong>Assigned</strong></td><td>By network/DHCP</td><td>By manufacturer (permanent)</td></tr>
+    <tr><td><strong>Can change?</strong></td><td>Yes</td><td>No (hardcoded)</td></tr>
+    <tr><td><strong>Scope</strong></td><td>Global (across internet)</td><td>Local (within LAN)</td></tr>
+    <tr><td><strong>Format</strong></td><td>192.168.1.1</td><td>00:1A:2B:3C:4D:5E</td></tr>
+</table></div>
+
+<h3 id="how-data-travels-through-the-layers">How Data Travels Through the Layers</h3>
+<div class="example-box">
+    <h4>Sending a web page request</h4>
+<pre><code>1. APPLICATION: Browser creates HTTP request for webpage
+                ↓ Add application data
+2. TRANSPORT:   TCP breaks data into segments, adds port numbers
+                ↓ Add segment header
+3. INTERNET:    IP adds source/destination IP addresses
+                ↓ Add packet header  
+4. NETWORK:     Ethernet adds MAC addresses, converts to signals
+                ↓ Add frame header
+5. PHYSICAL:    Electrical signals sent over cable/wireless
+
+At the receiving end, this process is REVERSED.</code></pre>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <ol>
+        <li>Which protocol would you use to send an email?</li>
+        <li>What's the difference between POP3 and IMAP?</li>
+        <li>Why might you choose UDP over TCP?</li>
+        <li>What is the purpose of DNS?</li>
+        <li>At which layer does the router operate?</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>SMTP (Simple Mail Transfer Protocol)</li>
+            <li>POP3 downloads emails to device and deletes from server; IMAP keeps emails on server and syncs across devices</li>
+            <li>When speed is more important than reliability, e.g., live streaming or gaming</li>
+            <li>To convert domain names (like google.com) to IP addresses (like 142.250.185.46)</li>
+            <li>Internet layer (Layer 2) - routers use IP addresses</li>
+        </ol>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Know ALL protocols and their purposes (HTTP, HTTPS, FTP, SMTP, POP3, IMAP)</li>
+        <li>Remember: SMTP = Sending, POP3/IMAP = Receiving</li>
+        <li>HTTPS = HTTP + encryption (SSL/TLS)</li>
+        <li>TCP = reliable but slow, UDP = fast but unreliable</li>
+        <li>MAC addresses are permanent, IP addresses can change</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Mixing up POP3 and IMAP.</li><li>Saying HTTPS stops a website being hacked. It encrypts the data travelling between the browser and the server.</li><li>Saying SMTP receives email. It sends it.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> You read email on your phone and your laptop and want both to stay in sync. Which protocol?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">SMTP</button><button type="button">POP3</button><button type="button" data-right>IMAP</button><button type="button">FTP</button></div><p class="why" role="status" hidden>IMAP keeps messages on the server, so every device sees the same, up-to-date mailbox.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> What does HTTPS add to HTTP?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">Faster loading</button><button type="button" data-right>Encryption of the data between the browser and the server</button><button type="button">Email support</button><button type="button">File compression</button></div><p class="why" role="status" hidden>HTTPS encrypts the data, so passwords and card details can't be understood if they are intercepted.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask"><strong class="cmd">State</strong> the purpose of each protocol: (i) SMTP (ii) FTP (iii) HTTPS.</p><p class="hint"><b>State</b> means: recall a fact. A short answer is fine and no explanation is needed.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>SMTP: sending email</li><li>FTP: transferring files between computers</li><li>HTTPS: transferring web pages securely, using encryption</li></ul><h3>Model answer</h3><p>SMTP is used to send email. FTP is used to transfer files between computers. HTTPS transfers web pages securely by encrypting the data.</p><p class="tip"><b>Examiner tip:</b> Be specific. &quot;Email&quot; alone isn't enough for SMTP: say it sends email.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Protocols. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/networks/protocols">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/networks/mobile-networks/"><small>Previous</small>Mobile Networks</a><a class="on" href="/notes/networks/tcp-ip-layers/"><small>Next</small>TCP/IP Layers</a></nav>
+</main>
+<nav class="side" aria-label="Networks &amp; Internet"><h2>Networks &amp; Internet</h2><ol><li><a href="/notes/networks/network-types-lan-wan/">Network Types (LAN/WAN)</a></li><li><a href="/notes/networks/data-speeds/">Data Speeds</a></li><li><a href="/notes/networks/network-topologies/">Network Topologies</a></li><li><a href="/notes/networks/network-hardware/">Network Hardware</a></li><li><a href="/notes/networks/mobile-networks/">Mobile Networks</a></li><li><a href="/notes/networks/protocols/" aria-current="page">Protocols</a></li><li><a href="/notes/networks/tcp-ip-layers/">TCP/IP Layers</a></li><li><a href="/notes/networks/the-internet-and-the-www/">The Internet &amp; the WWW</a></li><li><a href="/notes/networks/ip-addresses-and-dns/">IP Addresses &amp; DNS</a></li><li><a href="/notes/networks/network-security/">Network Security</a></li><li><a href="/notes/networks/security-threats/">Security Threats</a></li><li><a href="/notes/networks/security-prevention/">Security Prevention</a></li><li><a href="/notes/networks/finding-and-fixing-weaknesses/">Finding &amp; Fixing Weaknesses</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

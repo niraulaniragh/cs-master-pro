@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Hexadecimal | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Hexadecimal (base 16) uses 0–9 and then A–F (A = 10 … F = 15). One hex digit stands for exactly 4 bits (a nibble), so a byte is always 2 hex digits.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/hexadecimal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Hexadecimal | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Hexadecimal (base 16) uses 0–9 and then A–F (A = 10 … F = 15). One hex digit stands for exactly 4 bits (a nibble), so a byte is always 2 hex digits.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/hexadecimal/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Hexadecimal","item":"https://csmasterpro.lol/notes/data-representation/hexadecimal/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Hexadecimal","description":"Hexadecimal (base 16) uses 0–9 and then A–F (A = 10 … F = 15). One hex digit stands for exactly 4 bits (a nibble), so a byte is always 2 hex digits. People use hex because it is shorter and easier to read and write than binary, so fewer mistakes are made, and it converts to binary easily.","url":"https://csmasterpro.lol/notes/data-representation/hexadecimal/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Hexadecimal</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p><b>Hexadecimal</b> (base 16) uses 0–9 and then A–F (A = 10 … F = 15). One hex digit stands for exactly <b>4 bits (a nibble)</b>, so a byte is always 2 hex digits. People use hex because it is <b>shorter and easier to read and write</b> than binary, so fewer mistakes are made, and it converts to binary easily. Computers still work in binary: hex is for humans. It's used for colour codes (#FF8800), MAC addresses and memory addresses.</p><p class="picture"><b>Picture it:</b> Hex is shorthand: 11111111 becomes FF, like writing "Dr" instead of "Doctor".</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#hex-digits">Hex Digits</a></li><li><a href="#why-use-hexadecimal">Why Use Hexadecimal?</a></li><li><a href="#common-uses-of-hexadecimal">Common Uses of Hexadecimal</a></li><li><a href="#binary-hex-conversion">Binary ↔ Hex Conversion</a></li><li><a href="#hex-denary-conversion">Hex ↔ Denary Conversion</a></li><li><a href="#color-codes-explained">Color Codes Explained</a></li></ul></nav>
+<div class="text"><h2 id="hexadecimal-hex">Hexadecimal (Hex)</h2>
+<div class="definition-box">
+    <strong>Hexadecimal:</strong> A base-16 number system using digits 0-9 and letters A-F. It's used as a human-friendly shorthand for binary because each hex digit represents exactly 4 bits.
+</div>
+
+<h3 id="hex-digits">Hex Digits</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Decimal</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+    <tr><th>Hex</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+    <tr><th>Binary</th><td>0000</td><td>0001</td><td>0010</td><td>0011</td><td>0100</td><td>0101</td><td>0110</td><td>0111</td></tr>
+</table></div>
+<div class="wide"><table class="notes-table">
+    <tr><th>Decimal</th><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+    <tr><th>Hex</th><td>8</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td></tr>
+    <tr><th>Binary</th><td>1000</td><td>1001</td><td>1010</td><td>1011</td><td>1100</td><td>1101</td><td>1110</td><td>1111</td></tr>
+</table></div>
+
+<h3 id="why-use-hexadecimal">Why Use Hexadecimal?</h3>
+<ul>
+    <li><strong>Shorter:</strong> 1 hex digit = 4 bits, so FF is shorter than 11111111</li>
+    <li><strong>Easier to read:</strong> Humans find A3F2 easier than 1010001111110010</li>
+    <li><strong>Error reduction:</strong> Less chance of mistakes when reading/typing</li>
+    <li><strong>Direct conversion:</strong> Easy to convert to/from binary</li>
+</ul>
+
+<h3 id="common-uses-of-hexadecimal">Common Uses of Hexadecimal</h3>
+<ul>
+    <li><strong>Color codes:</strong> #FF5733 (red=FF, green=57, blue=33)</li>
+    <li><strong>MAC addresses:</strong> 00:1A:2B:3C:4D:5E</li>
+    <li><strong>Memory addresses:</strong> 0x7FFF0000</li>
+    <li><strong>Error codes:</strong> Error 0x80070005</li>
+</ul>
+
+<h3 id="binary-hex-conversion">Binary ↔ Hex Conversion</h3>
+<p>Split binary into groups of 4 bits (nibbles), convert each group:</p>
+
+<div class="example-box">
+    <h4>Binary to Hex: 10101111</h4>
+<pre><code>Step 1: Split into nibbles
+        1010  1111
+
+Step 2: Convert each nibble
+        1010 = 10 = A
+        1111 = 15 = F
+
+Answer: 10101111 = AF</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Hex to Binary: 3C</h4>
+<pre><code>Step 1: Convert each hex digit to 4-bit binary
+        3 = 0011
+        C = 1100
+
+Step 2: Combine
+        3C = 0011 1100
+
+Answer: 3C = 00111100</code></pre>
+</div>
+
+<h3 id="hex-denary-conversion">Hex ↔ Denary Conversion</h3>
+<div class="example-box">
+    <h4>Hex to Denary: 2F</h4>
+<pre><code>Hex place values:  16¹  16⁰
+                    ↓    ↓
+                    2    F (F = 15)
+
+Calculation: (2 × 16) + (15 × 1)
+           = 32 + 15
+           = 47
+
+Answer: 2F = 47 in denary</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Denary to Hex: 200</h4>
+<pre><code>200 ÷ 16 = 12 remainder 8
+12  ÷ 16 = 0  remainder 12 (C)
+
+Read bottom to top: C8
+
+Answer: 200 = C8 in hex</code></pre>
+</div>
+
+<h3 id="color-codes-explained">Color Codes Explained</h3>
+<div class="example-box">
+    <h4>Understanding #FF5733</h4>
+<pre><code>#FF5733
+ ││││││
+ ││││└┴─ Blue:  33 = 51  (out of 255)
+ ││└┴─── Green: 57 = 87  (out of 255)
+ └┴───── Red:   FF = 255 (out of 255)
+
+This color is mostly red, a bit of green, little blue = Orange!</code></pre>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Memorize hex A=10, B=11, C=12, D=13, E=14, F=15</li>
+        <li>When converting binary to hex, pad with zeros to make groups of 4</li>
+        <li>Each hex digit is exactly 4 bits - this makes conversion easy</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying computers use hex to save memory or run faster. They don't use hex at all internally.</li><li>Converting the whole byte at once instead of splitting it into two nibbles.</li><li>Writing 14 instead of E inside a hex number.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> What is 3C in binary?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">11000011</button><button type="button" data-right>00111100</button><button type="button">00111010</button><button type="button">00110110</button></div><p class="why" role="status" hidden>3 = 0011 and C (12) = 1100, so 3C = 0011 1100.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Why do programmers use hexadecimal?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">It uses less storage</button><button type="button">It's needed for negative numbers</button><button type="button">Computers process hex faster</button><button type="button" data-right>It's easier for people to read and write than binary</button></div><p class="why" role="status" hidden>Hex is much shorter than binary, so it's quicker to read and write with fewer mistakes. The computer still stores binary.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Convert</strong> the binary number 10111001 to hexadecimal.</p><p class="hint"><b>Convert</b> means: change the value from one representation to another (e.g. binary to hex).</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Splits into nibbles: 1011 = 11 = B and 1001 = 9</li><li>Answer: B9</li></ul><h3>Model answer</h3><p>1011 | 1001 → 11 | 9 → B9.</p><p class="tip"><b>Examiner tip:</b> Split into 4-bit groups from the right, turn each into 0–15, then swap 10–15 for A–F.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Hexadecimal. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/hexadecimal">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/signed-numbers/"><small>Previous</small>Signed Numbers</a><a class="on" href="/notes/data-representation/binary-addition/"><small>Next</small>Binary Addition</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/" aria-current="page">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

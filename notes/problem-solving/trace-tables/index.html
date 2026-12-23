@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Trace Tables | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A trace table follows an algorithm line by line and records the value of each variable whenever it changes.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/problem-solving/trace-tables/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Trace Tables | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A trace table follows an algorithm line by line and records the value of each variable whenever it changes.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/problem-solving/trace-tables/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Problem Solving","item":"https://csmasterpro.lol/notes/problem-solving/"},{"@type":"ListItem","position":3,"name":"Trace Tables","item":"https://csmasterpro.lol/notes/problem-solving/trace-tables/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Trace Tables","description":"A trace table follows an algorithm line by line and records the value of each variable whenever it changes. It shows exactly what an algorithm outputs, and it is the best way to find logic errors. Each column is a variable (plus one for output), and you add a new row each time something changes.","url":"https://csmasterpro.lol/notes/problem-solving/trace-tables/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Problem Solving"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/problem-solving/">Problem Solving</a></nav>
+<h1>Trace Tables</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1 & 2</p>
+<section class="simple"><h2>In simple words</h2><p>A <b>trace table</b> follows an algorithm line by line and records the value of each variable whenever it changes. It shows exactly what an algorithm outputs, and it is the best way to find logic errors. Each column is a variable (plus one for output), and you add a new row each time something changes.</p><p class="picture"><b>Picture it:</b> Like a referee's scorecard: write down the score every time it changes.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-use-trace-tables">Why Use Trace Tables?</a></li><li><a href="#how-to-create-a-trace-table">How to Create a Trace Table</a></li><li><a href="#example-1-simple-loop">Example 1: Simple Loop</a></li><li><a href="#example-2-while-loop-with-condition">Example 2: While Loop with Condition</a></li><li><a href="#example-3-array-processing">Example 3: Array Processing</a></li><li><a href="#example-4-nested-conditions">Example 4: Nested Conditions</a></li></ul></nav>
+<div class="text"><h2 id="trace-tables">Trace Tables</h2>
+<div class="definition-box">
+    <strong>Trace Table:</strong> A technique used to trace the execution of an algorithm by recording the values of variables at each step. Essential for debugging and understanding program flow.
+</div>
+
+<h3 id="why-use-trace-tables">Why Use Trace Tables?</h3>
+<ul>
+    <li><strong>Debugging:</strong> Find logic errors by tracking variable changes</li>
+    <li><strong>Understanding:</strong> See exactly how an algorithm works step-by-step</li>
+    <li><strong>Verification:</strong> Check if algorithm produces correct output</li>
+    <li><strong>Exam skill:</strong> Common exam question type!</li>
+</ul>
+
+<h3 id="how-to-create-a-trace-table">How to Create a Trace Table</h3>
+<ol>
+    <li>Create columns for each variable and any output</li>
+    <li>Add a row for each step/iteration</li>
+    <li>Track changes line by line</li>
+    <li>Only update values when they change</li>
+</ol>
+
+<h3 id="example-1-simple-loop">Example 1: Simple Loop</h3>
+<div class="example-box">
+    <h4>Code:</h4>
+<pre><code>SET total TO 0
+FOR i FROM 1 TO 4 DO
+    SET total TO total + i
+END FOR
+SEND total TO DISPLAY</code></pre>
+
+    <h4>Trace Table:</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Step</th><th>i</th><th>total</th><th>Output</th></tr>
+        <tr><td>1</td><td>-</td><td>0</td><td>-</td></tr>
+        <tr><td>2</td><td>1</td><td>1</td><td>-</td></tr>
+        <tr><td>3</td><td>2</td><td>3</td><td>-</td></tr>
+        <tr><td>4</td><td>3</td><td>6</td><td>-</td></tr>
+        <tr><td>5</td><td>4</td><td>10</td><td>-</td></tr>
+        <tr><td>6</td><td>-</td><td>10</td><td>10</td></tr>
+    </table></div>
+    <p><strong>Result:</strong> Outputs 10 (sum of 1+2+3+4)</p>
+</div>
+
+<h3 id="example-2-while-loop-with-condition">Example 2: While Loop with Condition</h3>
+<div class="example-box">
+    <h4>Code:</h4>
+<pre><code>SET x TO 20
+SET count TO 0
+WHILE x &gt; 1 DO
+    SET x TO x DIV 2
+    SET count TO count + 1
+END WHILE
+SEND count TO DISPLAY</code></pre>
+
+    <h4>Trace Table:</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Iteration</th><th>x</th><th>x > 1?</th><th>count</th><th>Output</th></tr>
+        <tr><td>Start</td><td>20</td><td>-</td><td>0</td><td>-</td></tr>
+        <tr><td>1</td><td>10</td><td>TRUE</td><td>1</td><td>-</td></tr>
+        <tr><td>2</td><td>5</td><td>TRUE</td><td>2</td><td>-</td></tr>
+        <tr><td>3</td><td>2</td><td>TRUE</td><td>3</td><td>-</td></tr>
+        <tr><td>4</td><td>1</td><td>TRUE</td><td>4</td><td>-</td></tr>
+        <tr><td>End</td><td>1</td><td>FALSE</td><td>4</td><td>4</td></tr>
+    </table></div>
+    <p><strong>Result:</strong> Outputs 4</p>
+</div>
+
+<h3 id="example-3-array-processing">Example 3: Array Processing</h3>
+<div class="example-box">
+    <h4>Code:</h4>
+<pre><code>SET nums TO [5, 2, 8, 1]
+SET max TO nums[0]
+FOR i FROM 1 TO 3 DO
+    IF nums[i] &gt; max THEN
+        SET max TO nums[i]
+    END IF
+END FOR
+SEND max TO DISPLAY</code></pre>
+
+    <h4>Trace Table:</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>i</th><th>nums[i]</th><th>nums[i] > max?</th><th>max</th></tr>
+        <tr><td>-</td><td>-</td><td>-</td><td>5</td></tr>
+        <tr><td>1</td><td>2</td><td>FALSE</td><td>5</td></tr>
+        <tr><td>2</td><td>8</td><td>TRUE</td><td>8</td></tr>
+        <tr><td>3</td><td>1</td><td>FALSE</td><td>8</td></tr>
+    </table></div>
+    <p><strong>Result:</strong> Outputs 8 (the maximum value)</p>
+</div>
+
+<h3 id="example-4-nested-conditions">Example 4: Nested Conditions</h3>
+<div class="example-box">
+    <h4>Code:</h4>
+<pre><code>SET age TO 17
+SET hasLicense TO TRUE
+IF age &gt;= 18 THEN
+    IF hasLicense = TRUE THEN
+        SET result TO 'Can drive'
+    ELSE
+        SET result TO 'Get license'
+    END IF
+ELSE
+    SET result TO 'Too young'
+END IF
+SEND result TO DISPLAY</code></pre>
+
+    <h4>Trace Table:</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Step</th><th>age</th><th>hasLicense</th><th>age >= 18?</th><th>result</th><th>Output</th></tr>
+        <tr><td>1</td><td>17</td><td>TRUE</td><td>FALSE</td><td>"Too young"</td><td>"Too young"</td></tr>
+    </table></div>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips for Trace Tables:</strong>
+    <ul>
+        <li>Include ALL variables mentioned in the code</li>
+        <li>Add an output column if the code outputs anything</li>
+        <li>Use "-" or leave blank for unchanged values</li>
+        <li>Show the condition check for loops</li>
+        <li>Number your steps/iterations clearly</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Common Mistakes:</strong>
+    <ul>
+        <li>Forgetting to initialize variables</li>
+        <li>Not showing the loop termination condition</li>
+        <li>Skipping steps or iterations</li>
+        <li>Array index errors (remember arrays start at 0!)</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Changing a variable before the line that changes it has run.</li><li>Forgetting to check the loop condition one last time: the last row is often where the loop stops.</li><li>Copying every variable onto every row. Only record a value when it changes.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> In a trace table, what does each column usually show?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">A test case</button><button type="button">A different algorithm</button><button type="button" data-right>One variable (or the output)</button><button type="button">A line number only</button></div><p class="why" role="status" hidden>Each variable gets its own column, plus a column for output, so you can see how the values change.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> SET x TO 1, then REPEAT 3 TIMES: SET x TO x * 2. What is x at the end?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">3</button><button type="button" data-right>8</button><button type="button">6</button><button type="button">9</button></div><p class="why" role="status" hidden>x goes 1 → 2 → 4 → 8. Doubling 1 three times gives 8.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask"><strong class="cmd">Complete</strong> a trace table for this algorithm.</p><pre><code>SET total TO 0
+FOR i FROM 1 TO 4 DO
+    SET total TO total + i
+END FOR
+SEND total TO DISPLAY</code></pre><p class="hint"><b>Complete</b> means: fill in the table, diagram or algorithm you are given.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>i takes the values 1, 2, 3, 4</li><li>total takes the values 0, 1, 3, 6, 10</li><li>The output is 10</li></ul><h3>Model answer</h3><p>One row for each change:</p><pre><code> i | total | output
+---+-------+-------
+   |   0   |
+ 1 |   1   |
+ 2 |   3   |
+ 3 |   6   |
+ 4 |  10   |
+   |       |  10</code></pre><p class="tip"><b>Examiner tip:</b> Fill in one row per change, in order. FOR i FROM 1 TO 4 includes 4. Off-by-one slips are the most common error here.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Trace Tables. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/problem-solving/trace-tables">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/problem-solving/comparing-algorithms/"><small>Previous</small>Comparing Algorithms</a><a class="on" href="/notes/problem-solving/flowchart-examples/"><small>Next</small>Flowchart Examples</a></nav>
+</main>
+<nav class="side" aria-label="Problem Solving"><h2>Problem Solving</h2><ol><li><a href="/notes/problem-solving/algorithms-and-flowcharts/">Algorithms &amp; Flowcharts</a></li><li><a href="/notes/problem-solving/pseudocode/">Pseudocode</a></li><li><a href="/notes/problem-solving/linear-search/">Linear Search</a></li><li><a href="/notes/problem-solving/binary-search/">Binary Search</a></li><li><a href="/notes/problem-solving/bubble-sort/">Bubble Sort</a></li><li><a href="/notes/problem-solving/merge-sort/">Merge Sort</a></li><li><a href="/notes/problem-solving/comparing-algorithms/">Comparing Algorithms</a></li><li><a href="/notes/problem-solving/trace-tables/" aria-current="page">Trace Tables</a></li><li><a href="/notes/problem-solving/flowchart-examples/">Flowchart Examples</a></li><li><a href="/notes/problem-solving/pseudocode-examples/">Pseudocode Examples</a></li><li><a href="/notes/problem-solving/decomposition/">Decomposition</a></li><li><a href="/notes/problem-solving/abstraction/">Abstraction</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

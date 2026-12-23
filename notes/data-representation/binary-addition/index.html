@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Binary Addition | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Add binary column by column from the right, just like normal addition: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 0 carry 1, and 1 + 1 + 1 = 1 carry 1.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/binary-addition/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Binary Addition | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Add binary column by column from the right, just like normal addition: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 0 carry 1, and 1 + 1 + 1 = 1 carry 1.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/binary-addition/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Binary Addition","item":"https://csmasterpro.lol/notes/data-representation/binary-addition/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Binary Addition","description":"Add binary column by column from the right, just like normal addition: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 0 carry 1, and 1 + 1 + 1 = 1 carry 1. If the answer needs more bits than are available (a 9th bit in an 8-bit register), that is overflow: the extra bit is lost, so the stored result is wrong.","url":"https://csmasterpro.lol/notes/data-representation/binary-addition/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Binary Addition</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>Add binary column by column from the right, just like normal addition: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 0 carry 1, and 1 + 1 + 1 = 1 carry 1. If the answer needs more bits than are available (a 9th bit in an 8-bit register), that is <b>overflow</b>: the extra bit is lost, so the stored result is wrong.</p><p class="picture"><b>Picture it:</b> Like 9 + 1 in denary: the column is full, so you write 0 and carry 1. In binary a column is full at 2.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#binary-addition-rules-memorize-these">Binary Addition Rules - MEMORIZE THESE!</a></li><li><a href="#step-by-step-method">Step-by-Step Method</a></li><li><a href="#example-1-simple-addition">Example 1: Simple Addition</a></li><li><a href="#example-2-larger-numbers-with-multiple-carries">Example 2: Larger Numbers with Multiple Carries</a></li><li><a href="#example-3-8-bit-addition-no-overflow">Example 3: 8-bit Addition (No Overflow)</a></li><li><a href="#overflow-errors-very-important">Overflow Errors - VERY IMPORTANT!</a></li><li><a href="#when-does-overflow-occur">When Does Overflow Occur?</a></li><li><a href="#how-to-detect-overflow">How to Detect Overflow</a></li><li><a href="#real-world-consequences-of-overflow">Real-World Consequences of Overflow</a></li><li><a href="#practice-questions">Practice Questions</a></li></ul></nav>
+<div class="text"><h2 id="binary-addition">Binary Addition</h2>
+<div class="definition-box">
+    <strong>Binary Addition:</strong> Adding binary numbers using the same column method as denary, but with only 0 and 1. When the sum exceeds 1, we carry to the next column.
+</div>
+
+<h3 id="binary-addition-rules-memorize-these">Binary Addition Rules - MEMORIZE THESE!</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>A</th><th>B</th><th>Carry In</th><th>Sum</th><th>Carry Out</th></tr>
+    <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+    <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+    <tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+    <tr><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+    <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+    <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+    <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+</table></div>
+
+<div class="tip-box">
+    <strong>Simple Rules:</strong>
+    <ul>
+        <li>0 + 0 = 0</li>
+        <li>0 + 1 = 1</li>
+        <li>1 + 0 = 1</li>
+        <li>1 + 1 = 10 (write 0, carry 1)</li>
+        <li>1 + 1 + 1 = 11 (write 1, carry 1)</li>
+    </ul>
+</div>
+
+<h3 id="step-by-step-method">Step-by-Step Method</h3>
+<ol>
+    <li>Write numbers aligned by the right (ones column)</li>
+    <li>Start from the <strong>rightmost column</strong></li>
+    <li>Add the digits plus any carry from the previous column</li>
+    <li>Write down the sum digit; if sum ≥ 2, carry 1 to the next column</li>
+    <li>Move left and repeat until done</li>
+</ol>
+
+<h3 id="example-1-simple-addition">Example 1: Simple Addition</h3>
+<div class="example-box">
+    <h4>Add 0101 (5) + 0011 (3)</h4>
+<pre><code>Column:    4   3   2   1
+           ↓   ↓   ↓   ↓
+           0   1   0   1   (5)
+         + 0   0   1   1   (3)
+         ─────────────────
+Carry:         1   1
+         ─────────────────
+           1   0   0   0   (8)
+
+Working right to left:
+• Column 1: 1 + 1 = 0, carry 1
+• Column 2: 0 + 1 + carry(1) = 0, carry 1
+• Column 3: 1 + 0 + carry(1) = 0, carry 1
+• Column 4: 0 + 0 + carry(1) = 1
+
+Check: 5 + 3 = 8 ✓</code></pre>
+</div>
+
+<h3 id="example-2-larger-numbers-with-multiple-carries">Example 2: Larger Numbers with Multiple Carries</h3>
+<div class="example-box">
+    <h4>Add 10110110 (182) + 01101001 (105)</h4>
+<pre><code>         1 0 1 1 0 1 1 0   (182)
+       + 0 1 1 0 1 0 0 1   (105)
+       ─────────────────────
+Carry: 1 1 1 1 1 1 1
+       ─────────────────────
+       1 0 0 0 1 1 1 1 1   (287)
+
+Wait! This needs 9 bits, but we only have 8!
+This is OVERFLOW - see below.</code></pre>
+</div>
+
+<h3 id="example-3-8-bit-addition-no-overflow">Example 3: 8-bit Addition (No Overflow)</h3>
+<div class="example-box">
+    <h4>Add 01100100 (100) + 00011001 (25)</h4>
+<pre><code>         0 1 1 0 0 1 0 0   (100)
+       + 0 0 0 1 1 0 0 1   (25)
+       ─────────────────────
+Carry:       1 1
+       ─────────────────────
+         0 1 1 1 1 1 0 1   (125)
+
+Check: 100 + 25 = 125 ✓
+This fits in 8 bits (max 255), so no overflow.</code></pre>
+</div>
+
+<h2 id="overflow-errors-very-important">Overflow Errors - VERY IMPORTANT!</h2>
+<div class="definition-box">
+    <strong>Overflow:</strong> Occurs when the result of a calculation is too large to be stored in the available number of bits. The extra bit is lost, giving an incorrect result.
+</div>
+
+<h3 id="when-does-overflow-occur">When Does Overflow Occur?</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Number of Bits</th><th>Maximum Unsigned Value</th><th>Overflow If Result Exceeds</th></tr>
+    <tr><td>4 bits</td><td>15</td><td>15</td></tr>
+    <tr><td>8 bits</td><td>255</td><td>255</td></tr>
+    <tr><td>16 bits</td><td>65,535</td><td>65,535</td></tr>
+</table></div>
+
+<div class="example-box">
+    <h4>Overflow Example 1: 4-bit (max 15)</h4>
+<pre><code>Add 1100 (12) + 0110 (6)
+
+      1 1 0 0   (12)
+    + 0 1 1 0   (6)
+    ─────────────
+    1 0 0 1 0   (18 needs 5 bits!)
+
+In 4-bit system: Result is 0010 (2) ← WRONG!
+The leading 1 is lost.
+12 + 6 should equal 18, but we get 2!
+
+OVERFLOW has occurred!</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Overflow Example 2: 8-bit (max 255)</h4>
+<pre><code>Add 11111111 (255) + 00000001 (1)
+
+      1 1 1 1 1 1 1 1   (255)
+    + 0 0 0 0 0 0 0 1   (1)
+    ───────────────────
+    1 0 0 0 0 0 0 0 0   (256 needs 9 bits!)
+
+In 8-bit system: Result is 00000000 (0) ← WRONG!
+255 + 1 should equal 256, but we get 0!
+
+OVERFLOW has occurred!</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Overflow Example 3: 8-bit</h4>
+<pre><code>Add 11000000 (192) + 01100000 (96)
+
+      1 1 0 0 0 0 0 0   (192)
+    + 0 1 1 0 0 0 0 0   (96)
+    ───────────────────
+    1 0 0 1 0 0 0 0 0   (288 needs 9 bits!)
+
+In 8-bit: Result is 00100000 (32) ← WRONG!
+192 + 96 = 288, but we get 32.
+
+OVERFLOW - the 9th bit carrying 256 is lost!</code></pre>
+</div>
+
+<h3 id="how-to-detect-overflow">How to Detect Overflow</h3>
+<ul>
+    <li><strong>Check the result:</strong> Is it smaller than either input? Overflow!</li>
+    <li><strong>Check the carry:</strong> Is there a carry out of the last bit? Overflow!</li>
+    <li><strong>Do the maths:</strong> Would the decimal result exceed maximum value? Overflow!</li>
+</ul>
+
+<h3 id="real-world-consequences-of-overflow">Real-World Consequences of Overflow</h3>
+<div class="example-box">
+    <p><strong>Ariane 5 Rocket (1996):</strong> A 64-bit number was converted to 16-bit, causing overflow. The rocket veered off course and self-destructed 37 seconds after launch. Cost: $370 million!</p>
+    <p><strong>Pac-Man Kill Screen:</strong> Level counter stored in 8 bits. Level 256 causes overflow, corrupting the screen and making the game unplayable.</p>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <p><strong>Try these (8-bit):</strong></p>
+    <ol>
+        <li>Add 00110101 + 00101010</li>
+        <li>Add 11001010 + 01010101</li>
+        <li>Add 11110000 + 00010001</li>
+        <li>Which of the above causes overflow?</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>00110101 (53) + 00101010 (42) = 01011111 (95) ✓</li>
+            <li>11001010 (202) + 01010101 (85) = 100011111 → 00011111 (31) OVERFLOW! (should be 287)</li>
+            <li>11110000 (240) + 00010001 (17) = 100000001 → 00000001 (1) OVERFLOW! (should be 257)</li>
+            <li>Questions 2 and 3 cause overflow</li>
+        </ol>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Always work right to left</li>
+        <li>Show your carry row clearly</li>
+        <li>Check your answer by converting to decimal</li>
+        <li>State if overflow has occurred and why</li>
+        <li>Remember: overflow = result too big for available bits</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Common Mistakes:</strong>
+    <ul>
+        <li>Forgetting to add the carry</li>
+        <li>Working left to right instead of right to left</li>
+        <li>Not recognizing when overflow has occurred</li>
+        <li>Writing 2 instead of 10 (0 with carry)</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Forgetting carries, especially 1 + 1 + carry 1 = 1 carry 1.</li><li>Not mentioning overflow when the result is bigger than 255 in 8 bits.</li><li>Describing overflow as "the answer is too long". Say the result is too large to fit in the number of bits available.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> What is 1 + 1 + 1 in binary?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">3</button><button type="button" data-right>11</button><button type="button">10</button><button type="button">111</button></div><p class="why" role="status" hidden>1 + 1 + 1 = 3, which is 11 in binary: write 1, carry 1.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Two 8-bit numbers are added and the result needs 9 bits. What has happened?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">Nothing: the computer adds a bit</button><button type="button">Underflow</button><button type="button">A logic error</button><button type="button" data-right>Overflow</button></div><p class="why" role="status" hidden>The result is too big for the 8 bits available. The 9th bit is lost and the stored answer is wrong: that's overflow.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask"><strong class="cmd">Perform</strong> the binary addition of these two unsigned 8-bit numbers. Show your working and state whether overflow occurs.</p><pre><code>  01101101
++ 01011011</code></pre><p class="hint"><b>Perform</b> means: carry out the process step by step, showing each stage.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Carries shown correctly</li><li>Answer: 11001000</li><li>No overflow: the result (200) fits in 8 bits</li></ul><h3>Model answer</h3><p>Working from the right with carries gives 11001000 (= 200). There is no overflow, because 200 is not more than 255, so it fits in 8 bits.</p><p class="tip"><b>Examiner tip:</b> Write the carries above the columns. Method marks are often given even if the final answer has a slip. Check by converting to denary: 109 + 91 = 200.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Binary Addition. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/binary-addition">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/hexadecimal/"><small>Previous</small>Hexadecimal</a><a class="on" href="/notes/data-representation/binary-shifts/"><small>Next</small>Binary Shifts</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/" aria-current="page">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

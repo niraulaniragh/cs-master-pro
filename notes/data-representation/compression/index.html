@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Compression | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Compression makes files smaller, so they use less storage and are quicker to send.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/compression/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Compression | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Compression makes files smaller, so they use less storage and are quicker to send.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/compression/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Compression","item":"https://csmasterpro.lol/notes/data-representation/compression/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Compression","description":"Compression makes files smaller, so they use less storage and are quicker to send. Lossless compression keeps all the data, so the original can be rebuilt exactly; it's needed for text, code and spreadsheets.","url":"https://csmasterpro.lol/notes/data-representation/compression/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Compression</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>Compression makes files <b>smaller</b>, so they use less storage and are <b>quicker to send</b>. <b>Lossless</b> compression keeps all the data, so the original can be rebuilt exactly; it's needed for text, code and spreadsheets. <b>Lossy</b> compression permanently removes data people are unlikely to notice, giving much smaller files; JPEG and MP3 are lossy. <b>Run-length encoding (RLE)</b> is lossless: it stores a run of repeated values as a count and the value, so AAAAABBB becomes 5A3B.</p><p class="picture"><b>Picture it:</b> Lossless is vacuum-packing your clothes: everything comes back out. Lossy is leaving some clothes behind to fit a smaller bag.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-compress">Why Compress?</a></li><li><a href="#two-types-of-compression">Two Types of Compression</a></li><li><a href="#1-lossy-compression">1. Lossy Compression</a></li><li><a href="#2-lossless-compression">2. Lossless Compression</a></li><li><a href="#lossless-compression-techniques">Lossless Compression Techniques</a></li><li><a href="#comparison-lossy-vs-lossless">Comparison: Lossy vs Lossless</a></li><li><a href="#when-to-use-each-type">When to Use Each Type</a></li><li><a href="#practice-questions">Practice Questions</a></li></ul></nav>
+<div class="text"><h2 id="compression-comprehensive-guide">Compression - Comprehensive Guide</h2>
+<div class="definition-box">
+    <strong>Compression:</strong> The process of reducing file size by encoding data more efficiently. Compressed files take up less storage space and transfer faster over networks.
+</div>
+
+<h3 id="why-compress">Why Compress?</h3>
+<ul>
+    <li><strong>Save storage:</strong> Fit more files on a device (a 4GB movie → 1.5GB)</li>
+    <li><strong>Faster transfers:</strong> Quicker downloads and uploads</li>
+    <li><strong>Reduce bandwidth:</strong> Use less internet data</li>
+    <li><strong>Faster streaming:</strong> Video/music streams without buffering</li>
+    <li><strong>Email attachments:</strong> Stay within size limits</li>
+</ul>
+
+<h2 id="two-types-of-compression">Two Types of Compression</h2>
+
+<h3 id="1-lossy-compression">1. Lossy Compression</h3>
+<div class="definition-box">
+    <strong>Lossy:</strong> Permanently removes some data that humans are less likely to notice. The original CANNOT be perfectly restored.
+</div>
+
+<div class="wide"><table class="notes-table">
+    <tr><th>Format</th><th>Type</th><th>How It Works</th><th>Typical Reduction</th></tr>
+    <tr><td><strong>JPEG</strong></td><td>Images</td><td>Removes fine color details, averages similar colors</td><td>80-95%</td></tr>
+    <tr><td><strong>MP3</strong></td><td>Audio</td><td>Removes frequencies humans can't easily hear</td><td>70-90%</td></tr>
+    <tr><td><strong>MP4/H.264</strong></td><td>Video</td><td>Stores only changes between frames</td><td>90-98%</td></tr>
+    <tr><td><strong>AAC</strong></td><td>Audio</td><td>More efficient than MP3, used in iTunes</td><td>75-90%</td></tr>
+</table></div>
+
+<div class="example-box">
+    <h4>JPEG Compression - Practical Example</h4>
+<pre><code>Original photo: 24MB (RAW from camera)
+      ↓
+JPEG Quality 100%: 8MB (minimal loss, hard to see)
+      ↓
+JPEG Quality 80%: 2MB (slight loss, acceptable for web)
+      ↓
+JPEG Quality 50%: 500KB (visible artifacts, small file)
+      ↓
+JPEG Quality 10%: 80KB (very blocky, unusable for printing)</code></pre>
+    <p>Lower quality = smaller file = more data permanently lost</p>
+</div>
+
+<div class="example-box">
+    <h4>MP3 Bit Rate Comparison</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Bit Rate</th><th>File Size (3 min song)</th><th>Quality</th></tr>
+        <tr><td>320 kbps</td><td>~7 MB</td><td>Near CD quality</td></tr>
+        <tr><td>192 kbps</td><td>~4 MB</td><td>Good quality</td></tr>
+        <tr><td>128 kbps</td><td>~3 MB</td><td>Acceptable quality</td></tr>
+        <tr><td>64 kbps</td><td>~1.5 MB</td><td>Noticeable quality loss</td></tr>
+    </table></div>
+</div>
+
+<h3 id="2-lossless-compression">2. Lossless Compression</h3>
+<div class="definition-box">
+    <strong>Lossless:</strong> Reduces file size WITHOUT losing any data. The original CAN be perfectly restored.
+</div>
+
+<div class="wide"><table class="notes-table">
+    <tr><th>Format</th><th>Type</th><th>How It Works</th><th>Typical Reduction</th></tr>
+    <tr><td><strong>PNG</strong></td><td>Images</td><td>Finds patterns, stores references</td><td>20-50%</td></tr>
+    <tr><td><strong>ZIP/RAR</strong></td><td>Any files</td><td>Dictionary-based compression</td><td>40-80%</td></tr>
+    <tr><td><strong>FLAC</strong></td><td>Audio</td><td>Lossless audio codec</td><td>40-60%</td></tr>
+    <tr><td><strong>GIF</strong></td><td>Images</td><td>Limited to 256 colors, patterns</td><td>50-70%</td></tr>
+</table></div>
+
+<h3 id="lossless-compression-techniques">Lossless Compression Techniques</h3>
+
+<h4>1. Run-Length Encoding (RLE)</h4>
+<p>Replaces consecutive repeated values with a count and the value.</p>
+
+<div class="example-box">
+    <h4>RLE Example</h4>
+<pre><code>Original:    AAAABBBCCDDDDDD
+Encoded:     4A3B2C6D
+
+Original:    15 characters
+Compressed:  8 characters
+Reduction:   47% smaller!
+
+How it works:
+AAAA → 4A (4 occurrences of A)
+BBB  → 3B (3 occurrences of B)
+CC   → 2C (2 occurrences of C)
+DDDDDD → 6D (6 occurrences of D)</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>RLE for Images (Black & White)</h4>
+<pre><code>Image row (W=white, B=black):
+WWWWWWWBBBWWWWWBBBBBBBB
+
+RLE encoded:
+7W3B5W8B
+
+Perfect for simple graphics with large areas of same color.
+NOT effective for photos (too many color variations).</code></pre>
+</div>
+
+<h4>2. Dictionary-Based Compression (Used in ZIP)</h4>
+<p>Builds a dictionary of repeated patterns and replaces them with shorter codes.</p>
+
+<div class="example-box">
+    <h4>Dictionary Compression Example</h4>
+<pre><code>Original text:
+"the cat sat on the mat and the cat ate the rat"
+
+Dictionary built:
+1 = "the "
+2 = "cat "
+3 = "at "
+
+Compressed:
+"1 2s3on 1m3and 12ate 1r3"
+
+Repeated phrases replaced with short codes!</code></pre>
+</div>
+
+<h4>3. Huffman Coding</h4>
+<p>Uses shorter codes for more frequent characters, longer codes for rare ones.</p>
+
+<div class="example-box">
+    <h4>Huffman Coding Example</h4>
+<pre><code>Text: "AAAAAABBBCCCD"
+
+Character frequency:
+A: 6 times (most common)
+B: 3 times
+C: 3 times
+D: 1 time (least common)
+
+Standard ASCII: Each character = 8 bits
+Total: 13 × 8 = 104 bits
+
+Huffman codes:
+A = 0      (1 bit - most common)
+B = 10     (2 bits)
+C = 110    (3 bits)
+D = 111    (3 bits - least common)
+
+Encoded: 000000 101010 110110110 111
+Total: 6 + 6 + 9 + 3 = 24 bits
+
+Compression: 104 bits → 24 bits = 77% smaller!</code></pre>
+</div>
+
+<h3 id="comparison-lossy-vs-lossless">Comparison: Lossy vs Lossless</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Feature</th><th>Lossy</th><th>Lossless</th></tr>
+    <tr><td><strong>Quality</strong></td><td>Some permanent loss</td><td>Perfect - no loss</td></tr>
+    <tr><td><strong>File size</strong></td><td>Much smaller (80-95%)</td><td>Moderately smaller (40-70%)</td></tr>
+    <tr><td><strong>Reversible?</strong></td><td>NO - original lost forever</td><td>YES - can restore original</td></tr>
+    <tr><td><strong>Best for</strong></td><td>Photos, music, video</td><td>Text, code, important originals</td></tr>
+    <tr><td><strong>Repeated compression</strong></td><td>Quality degrades further</td><td>No additional loss</td></tr>
+</table></div>
+
+<h3 id="when-to-use-each-type">When to Use Each Type</h3>
+<div class="info-box">
+    <h4>Use Lossy When:</h4>
+    <ul>
+        <li>Sharing photos on social media</li>
+        <li>Streaming music or video</li>
+        <li>Storage space is critical</li>
+        <li>Perfect quality isn't essential</li>
+    </ul>
+    
+    <h4>Use Lossless When:</h4>
+    <ul>
+        <li>Archiving important documents</li>
+        <li>Storing source code</li>
+        <li>Professional photo/audio editing (keep originals)</li>
+        <li>Medical images, legal documents</li>
+        <li>Any data where accuracy is critical</li>
+    </ul>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <ol>
+        <li>Apply RLE to: WWWWBBBBBWWWBBBB</li>
+        <li>Why is lossy compression unsuitable for text documents?</li>
+        <li>A photographer wants to archive original photos. Should they use JPEG or PNG? Why?</li>
+        <li>Why can lossy compression achieve smaller file sizes than lossless?</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>4W5B3W4B (16 chars → 8 chars)</li>
+            <li>Lossy compression removes data permanently. In text, every character matters - removing any would make the document incorrect or unreadable.</li>
+            <li>PNG (lossless) - archives should preserve the original exactly. JPEG would permanently lose quality that cannot be recovered.</li>
+            <li>Lossy compression permanently discards data that algorithms determine humans won't notice (like inaudible frequencies), allowing much greater reduction than lossless which must keep everything.</li>
+        </ol>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Know RLE - be able to encode AND decode</li>
+        <li>Remember: Lossy = permanent loss, Lossless = reversible</li>
+        <li>JPEG = lossy images, PNG = lossless images</li>
+        <li>ZIP files use lossless compression</li>
+        <li>Know when to use each type and why</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying lossy is always worse. For photos and music the loss is usually not noticed.</li><li>Using lossy compression on text or a program. Losing any data would corrupt it.</li><li>Expecting RLE to help with data that has few repeats. It can even make the file bigger.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> Compress WWWWBBBWWW using RLE.</p><div class="opts" role="group" aria-labelledby="q1"><button type="button" data-right>4W3B3W</button><button type="button">W4B3W3</button><button type="button">10WB</button><button type="button">4W6B</button></div><p class="why" role="status" hidden>Four Ws, three Bs, then three Ws: 4W3B3W.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which file must use lossless compression?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">A song</button><button type="button" data-right>A program's source code</button><button type="button">A streamed film</button><button type="button">A holiday photo</button></div><p class="why" role="status" hidden>Every character in source code matters. Losing any of it would break the program.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask">A musician wants to email a 50 MB recording. <strong class="cmd">Explain</strong> why lossy compression is suitable.</p><p class="hint"><b>Explain</b> means: make a point, then justify it with &quot;because&quot;, &quot;so&quot; or &quot;which means&quot;. At least one mark is for the reasoning.</p>
+        <details><summary>Show the mark scheme</summary><p>Any 2 of these points score, up to 2 marks.</p><ul><li>Lossy compression greatly reduces the file size</li><li>… so it fits the email attachment limit / sends faster</li><li>The data removed is mostly sound people can't hear</li><li>… so the drop in quality will hardly be noticed</li></ul><h3>Model answer</h3><p>Lossy compression makes the file much smaller, so it will fit within email attachment limits and send more quickly. The data it removes is mostly sound people can't hear, so the drop in quality will hardly be noticed.</p><p class="tip"><b>Examiner tip:</b> Link compression to the scenario: attachment limits, upload time, storage. &quot;It makes it smaller&quot; on its own gets one mark at most.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Compression. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/compression">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/units-and-file-sizes/"><small>Previous</small>Units &amp; File Sizes</a><a class="on" href="/notes/data-representation/character-encoding/"><small>Next</small>Character Encoding</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/" aria-current="page">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

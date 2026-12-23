@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Binary Numbers | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Computers store everything in binary (base 2), using only 0 and 1, because their circuits have two states: off and on.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/binary-numbers/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Binary Numbers | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Computers store everything in binary (base 2), using only 0 and 1, because their circuits have two states: off and on.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/binary-numbers/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Binary Numbers","item":"https://csmasterpro.lol/notes/data-representation/binary-numbers/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Binary Numbers","description":"Computers store everything in binary (base 2), using only 0 and 1, because their circuits have two states: off and on. Each place is worth double the one to its right: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. Binary → denary: add up the place values that have a 1.","url":"https://csmasterpro.lol/notes/data-representation/binary-numbers/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Binary Numbers</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>Computers store everything in <b>binary</b> (base 2), using only 0 and 1, because their circuits have two states: off and on. Each place is worth double the one to its right: <b>128, 64, 32, 16, 8, 4, 2, 1</b> for 8 bits. Binary → denary: add up the place values that have a 1. Denary → binary: take the biggest place value that fits, subtract it, and repeat.</p><p class="picture"><b>Picture it:</b> A row of 8 light switches, each worth a different amount: 128 64 32 16 8 4 2 1.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-binary">Why Binary?</a></li><li><a href="#place-values-memorize-this">Place Values (MEMORIZE THIS!)</a></li><li><a href="#binary-to-denary-decimal-conversion">Binary to Denary (Decimal) Conversion</a></li><li><a href="#denary-to-binary-conversion">Denary to Binary Conversion</a></li><li><a href="#key-terms">Key Terms</a></li><li><a href="#maximum-values-important-for-exams">Maximum Values - IMPORTANT FOR EXAMS!</a></li><li><a href="#two-s-complement-signed-binary">Two's Complement (Signed Binary)</a></li><li><a href="#why-two-s-complement">Why Two's Complement?</a></li><li><a href="#two-s-complement-range">Two's Complement Range</a></li><li><a href="#converting-positive-to-negative-finding-two-s-complement">Converting Positive to Negative (Finding Two's Complement)</a></li><li><a href="#reading-two-s-complement-numbers">Reading Two's Complement Numbers</a></li><li><a href="#practice-questions">Practice Questions</a></li></ul></nav>
+<div class="text"><h2 id="binary-number-system">Binary Number System</h2>
+<div class="definition-box">
+    <strong>Binary:</strong> A base-2 number system using only two digits: 0 and 1. Computers use binary because electronic circuits have two states: ON (1) and OFF (0), like a light switch.
+</div>
+
+<h3 id="why-binary">Why Binary?</h3>
+<ul>
+    <li><strong>Electronics:</strong> Circuits are either on or off - perfect for 0 and 1</li>
+    <li><strong>Reliability:</strong> Easy to distinguish between two states (less error-prone than 10 voltage levels)</li>
+    <li><strong>Simple logic:</strong> All operations can be built from basic AND, OR, NOT gates</li>
+    <li><strong>Noise immunity:</strong> Small voltage fluctuations don't change 0 to 1</li>
+</ul>
+
+<h3 id="place-values-memorize-this">Place Values (MEMORIZE THIS!)</h3>
+<p>Each position in binary is worth 2× the position to its right (powers of 2):</p>
+
+<div class="wide"><table class="notes-table">
+    <tr><th>Position</th><td>7</td><td>6</td><td>5</td><td>4</td><td>3</td><td>2</td><td>1</td><td>0</td></tr>
+    <tr><th>Place Value</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+    <tr><th>Power of 2</th><td>2⁷</td><td>2⁶</td><td>2⁵</td><td>2⁴</td><td>2³</td><td>2²</td><td>2¹</td><td>2⁰</td></tr>
+</table></div>
+
+<div class="tip-box">
+    <strong>Memory trick:</strong> Learn the sequence: 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024...<br>
+    Each number is double the previous one!
+</div>
+
+<h3 id="binary-to-denary-decimal-conversion">Binary to Denary (Decimal) Conversion</h3>
+<p>Add up the place values where there's a 1:</p>
+
+<div class="example-box">
+    <h4>Convert 10110101 to denary</h4>
+<pre><code>Place values: 128  64  32  16   8   4   2   1
+Binary:         1   0   1   1   0   1   0   1
+                ↓       ↓   ↓       ↓       ↓
+              128  +  32 + 16  +  4   +  1  = 181
+
+Answer: 10110101 in binary = 181 in denary</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Practice: Convert 01100110 to denary</h4>
+<pre><code>Place values: 128  64  32  16   8   4   2   1
+Binary:         0   1   1   0   0   1   1   0
+                    ↓   ↓           ↓   ↓
+                   64 + 32    +    4 + 2  = 102
+
+Answer: 01100110 = 102</code></pre>
+</div>
+
+<h3 id="denary-to-binary-conversion">Denary to Binary Conversion</h3>
+<p><strong>Method 1: Repeated Division by 2</strong></p>
+
+<div class="example-box">
+    <h4>Convert 45 to binary</h4>
+<pre><code>45 ÷ 2 = 22 remainder 1  ↑
+22 ÷ 2 = 11 remainder 0  │ Read remainders
+11 ÷ 2 = 5  remainder 1  │ from bottom
+5  ÷ 2 = 2  remainder 1  │ to top
+2  ÷ 2 = 1  remainder 0  │
+1  ÷ 2 = 0  remainder 1  ↓
+
+Answer: 45 = 101101 in binary</code></pre>
+</div>
+
+<p><strong>Method 2: Place Values (Subtraction Method - FASTER!)</strong></p>
+<div class="example-box">
+    <h4>Convert 45 to binary using place values</h4>
+<pre><code>Place values: 128  64  32  16   8   4   2   1
+
+45 - 128 = -83 ✗ (128 doesn't fit, write 0)
+45 - 64  = -19 ✗ (64 doesn't fit, write 0)
+45 - 32  = 13  ✓ (32 fits! write 1, continue with 13)
+13 - 16  = -3  ✗ (16 doesn't fit, write 0)
+13 - 8   = 5   ✓ (8 fits! write 1, continue with 5)
+5  - 4   = 1   ✓ (4 fits! write 1, continue with 1)
+1  - 2   = -1  ✗ (2 doesn't fit, write 0)
+1  - 1   = 0   ✓ (1 fits! write 1, done!)
+
+Binary:       0   0   1   0   1   1   0   1
+Answer: 45 = 00101101 in 8-bit binary</code></pre>
+</div>
+
+<h3 id="key-terms">Key Terms</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Term</th><th>Definition</th><th>Example</th></tr>
+    <tr><td><strong>Bit</strong></td><td>Single binary digit (0 or 1) - smallest unit</td><td>1</td></tr>
+    <tr><td><strong>Nibble</strong></td><td>4 bits (half a byte)</td><td>1010</td></tr>
+    <tr><td><strong>Byte</strong></td><td>8 bits - standard unit for storing a character</td><td>10101010</td></tr>
+    <tr><td><strong>Kilobyte (KB)</strong></td><td>1,024 bytes (2¹⁰)</td><td>A short email</td></tr>
+    <tr><td><strong>Megabyte (MB)</strong></td><td>1,024 KB (2²⁰ bytes)</td><td>An MP3 song</td></tr>
+    <tr><td><strong>Gigabyte (GB)</strong></td><td>1,024 MB (2³⁰ bytes)</td><td>A movie file</td></tr>
+    <tr><td><strong>Terabyte (TB)</strong></td><td>1,024 GB (2⁴⁰ bytes)</td><td>Large hard drive</td></tr>
+</table></div>
+
+<h3 id="maximum-values-important-for-exams">Maximum Values - IMPORTANT FOR EXAMS!</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Bits</th><th>Maximum Value (Unsigned)</th><th>Range</th><th>Formula</th></tr>
+    <tr><td>4 bits (nibble)</td><td>15</td><td>0 to 15</td><td>2⁴ - 1</td></tr>
+    <tr><td>8 bits (byte)</td><td>255</td><td>0 to 255</td><td>2⁸ - 1</td></tr>
+    <tr><td>16 bits</td><td>65,535</td><td>0 to 65,535</td><td>2¹⁶ - 1</td></tr>
+    <tr><td>32 bits</td><td>4,294,967,295</td><td>0 to ~4 billion</td><td>2³² - 1</td></tr>
+</table></div>
+
+<div class="tip-box">
+    <strong>Quick Formula:</strong> Maximum value for n bits = 2ⁿ - 1<br>
+    Example: 8 bits = 2⁸ - 1 = 256 - 1 = 255
+</div>
+
+<h2 id="two-s-complement-signed-binary">Two's Complement (Signed Binary)</h2>
+<div class="definition-box">
+    <strong>Two's Complement:</strong> A method for representing NEGATIVE numbers in binary. The leftmost bit (MSB - Most Significant Bit) indicates the sign: 0 = positive, 1 = negative.
+</div>
+
+<h3 id="why-two-s-complement">Why Two's Complement?</h3>
+<ul>
+    <li>Allows representation of negative numbers</li>
+    <li>Only ONE representation of zero (unlike sign-magnitude)</li>
+    <li>Addition and subtraction work the same way as unsigned</li>
+</ul>
+
+<h3 id="two-s-complement-range">Two's Complement Range</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Bits</th><th>Range</th><th>Min</th><th>Max</th></tr>
+    <tr><td>4 bits</td><td>-8 to +7</td><td>1000 = -8</td><td>0111 = +7</td></tr>
+    <tr><td>8 bits</td><td>-128 to +127</td><td>10000000 = -128</td><td>01111111 = +127</td></tr>
+</table></div>
+
+<h3 id="converting-positive-to-negative-finding-two-s-complement">Converting Positive to Negative (Finding Two's Complement)</h3>
+<p><strong>Method: Flip all bits, then add 1</strong></p>
+
+<div class="example-box">
+    <h4>Convert +5 to -5 in 8-bit two's complement</h4>
+<pre><code>Step 1: Write +5 in binary
+        +5 = 00000101
+
+Step 2: Flip ALL bits (0→1, 1→0)
+        00000101 → 11111010
+
+Step 3: Add 1
+        11111010
+      +        1
+        --------
+        11111011
+
+Answer: -5 = 11111011 in two's complement</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Convert +35 to -35 in 8-bit two's complement</h4>
+<pre><code>Step 1: +35 = 00100011
+Step 2: Flip:  11011100
+Step 3: Add 1: 11011101
+
+Answer: -35 = 11011101</code></pre>
+</div>
+
+<h3 id="reading-two-s-complement-numbers">Reading Two's Complement Numbers</h3>
+<p><strong>If MSB is 0:</strong> Read normally (it's positive)<br>
+<strong>If MSB is 1:</strong> It's negative - flip and add 1 to find the magnitude</p>
+
+<div class="example-box">
+    <h4>What decimal number is 11110011 in two's complement?</h4>
+<pre><code>MSB is 1, so it's NEGATIVE
+
+Step 1: Flip all bits
+        11110011 → 00001100
+
+Step 2: Add 1
+        00001100 + 1 = 00001101
+
+Step 3: Convert to decimal
+        00001101 = 8 + 4 + 1 = 13
+
+Answer: 11110011 = -13</code></pre>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <p><strong>Try these yourself:</strong></p>
+    <ol>
+        <li>Convert 156 to binary</li>
+        <li>Convert 10011100 to denary</li>
+        <li>What is -20 in 8-bit two's complement?</li>
+        <li>What decimal is 11101010 in two's complement?</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>156 = 10011100</li>
+            <li>10011100 = 128 + 16 + 8 + 4 = 156</li>
+            <li>+20 = 00010100, flip = 11101011, add 1 = 11101100</li>
+            <li>Flip 11101010 = 00010101, add 1 = 00010110 = 22, so answer is -22</li>
+        </ol>
+    </details>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Common Exam Mistakes:</strong>
+    <ul>
+        <li>Forgetting to add 1 after flipping bits</li>
+        <li>Not checking if the number should be negative (MSB = 1)</li>
+        <li>Mixing up unsigned and two's complement ranges</li>
+    </ul>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Always state if you're using unsigned or two's complement</li>
+        <li>Check your answer by converting back</li>
+        <li>In 8-bit two's complement: range is -128 to +127</li>
+        <li>The most negative number in 8-bit is 10000000 = -128</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Writing the place values the wrong way round. The 1s column is always on the right.</li><li>Dropping the leading zeros. In an 8-bit answer, 5 is 00000101, not 101.</li><li>Saying a byte can store up to 256. The biggest 8-bit value is 255; there are 256 values, 0 to 255.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> What is 10010110 in denary?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button" data-right>150</button><button type="button">105</button><button type="button">148</button><button type="button">182</button></div><p class="why" role="status" hidden>128 + 16 + 4 + 2 = 150.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> What is the largest denary number an 8-bit unsigned integer can hold?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button" data-right>255</button><button type="button">512</button><button type="button">256</button><button type="button">128</button></div><p class="why" role="status" hidden>All eight bits on: 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 = 255. Counting 0, that's 256 different values.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Convert</strong> the denary number 77 into an 8-bit binary number. Show your working.</p><p class="hint"><b>Convert</b> means: change the value from one representation to another (e.g. binary to hex).</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Working: 77 = 64 + 8 + 4 + 1</li><li>Answer: 01001101 (8 bits, including the leading 0)</li></ul><h3>Model answer</h3><p>77 − 64 = 13, 13 − 8 = 5, 5 − 4 = 1, 1 − 1 = 0. So 64 + 8 + 4 + 1 gives 01001101.</p><p class="tip"><b>Examiner tip:</b> Write 128 … 1 above your answer first. When 8 bits are asked for, always give exactly 8.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Binary Numbers. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/binary-numbers">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/testing/"><small>Previous</small>Testing</a><a class="on" href="/notes/data-representation/signed-numbers/"><small>Next</small>Signed Numbers</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/" aria-current="page">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

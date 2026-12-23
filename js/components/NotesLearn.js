@@ -280,5 +280,6 @@ const NotesLearn = (() => {
 
     const has = (topic, section) => !!entry(topic, section);
 
-    return { top, bottom, bind, has, HINTS };
+    // order, withCommand and LEVELLED are for scripts/build-notes.js, which draws the same questions on the public pages
+    return { top, bottom, bind, has, HINTS, LEVELLED, order, withCommand };
 })();

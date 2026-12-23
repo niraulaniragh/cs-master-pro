@@ -28,6 +28,16 @@ const Router = (() => {
     const NAVIGATION_TIMEOUT = 5000; // Safety timeout to reset stuck navigation
 
     /**
+     * The page an address asks for. #learn/data-representation/images is one section of the notes
+     */
+    const asked = () => {
+        const [route, topicPage, sectionPage] = window.location.hash.slice(1).split('/');
+        if (!Object.prototype.hasOwnProperty.call(routes, route)) return null;
+        const note = route === 'learn' && topicPage && typeof findNote === 'function' ? findNote(topicPage, sectionPage) : null;
+        return { route, params: note || {} };
+    };
+
+    /**
      * Get view safely
      */
     const getView = (route) => {
@@ -270,43 +280,43 @@ const Router = (() => {
 
             // Handle browser back/forward
             window.addEventListener('popstate', (e) => {
-                const hash = window.location.hash.slice(1);
-                let route = e.state && e.state.route;
+                const to = asked();
+                let route = e.state && e.state.route, params = (e.state && e.state.params) || {};
                 if (!route) {
                     // An address typed by hand or a plain #link has no saved page.
                     // One that isn't a page (such as "Skip to main content") stays on
                     // this page, and is saved with it so Back can return here.
-                    if (hash && !routes[hash]) {
+                    if (window.location.hash.length > 1 && !to) {
                         try { history.replaceState({ route: getCurrentRoute(), params: {} }, ''); } catch (err) { /* non-critical */ }
                         return;
                     }
-                    route = hash || (Auth.isLoggedIn() ? 'home' : 'landing');
+                    route = to ? to.route : (Auth.isLoggedIn() ? 'home' : 'landing');
+                    params = to ? to.params : {};
                 }
-                const params = (e.state && e.state.params) || {};
                 // Pressed while another page is still opening: go there straight after,
                 // or the page shown wouldn't match the address
                 whenShown(() => navigate(route, params, false));
             });
 
             // Check for initial hash route
-            const hash = window.location.hash.slice(1);
+            const first = asked();
             
             // Determine initial route based on login status
             const isLoggedIn = typeof Auth !== 'undefined' && Auth.isLoggedIn && Auth.isLoggedIn();
-            let initialRoute;
+            let initialRoute = isLoggedIn ? 'home' : 'landing', params = {};
             
-            if (isLoggedIn) {
-                // Logged in users always go to home (or their requested route, but never landing)
-                initialRoute = (hash && routes[hash] && hash !== 'landing') ? hash : 'home';
-            } else {
-                // Guests go to landing (or landing if trying to access protected routes)
-                initialRoute = 'landing';
+            // People who are logged in go to the page they asked for. Everybody else starts on the
+            // landing page, except for the notes: those are open to all, and the public pages link here
+            if (first && first.route !== 'landing' && (isLoggedIn || first.route === 'learn')) {
+                initialRoute = first.route;
+                params = first.params;
+                if (!isLoggedIn) { try { sessionStorage.setItem('guest_mode', 'true'); } catch (e) { /* storage blocked */ } }
             }
             
             isInitialized = true;
             // Remember which page this is, so Back can return to it
-            try { history.replaceState({ route: initialRoute, params: {} }, ''); } catch (e) { /* non-critical */ }
-            navigate(initialRoute, {}, false);
+            try { history.replaceState({ route: initialRoute, params }, ''); } catch (e) { /* non-critical */ }
+            navigate(initialRoute, params, false);
             
         } catch (error) {
             // Try to navigate to home as fallback
@@ -325,8 +335,8 @@ const Router = (() => {
         if (typeof AppState !== 'undefined' && typeof AppState.getState === 'function') {
             return AppState.getState('ui.currentRoute') || 'home';
         }
-        const hash = window.location.hash.slice(1);
-        return hash && routes[hash] ? hash : 'home';
+        const to = asked();
+        return to ? to.route : 'home';
     };
 
     /**

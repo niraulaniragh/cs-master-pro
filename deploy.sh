@@ -1,5 +1,6 @@
 #!/bin/bash
-# deploy.sh - Checks the site, updates the cache version, commits and pushes to GitHub.
+# deploy.sh - Checks the site, makes the public notes pages, updates the cache version,
+# commits and pushes to GitHub.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -19,8 +20,10 @@ if command -v node >/dev/null 2>&1; then
         exit 1
     fi
     echo "✔ JavaScript syntax check passed"
+    # The public pages of the notes (/notes/...) and the sitemap, from the notes as they are now
+    node scripts/build-notes.js
 else
-    echo "⚠️  node not found - skipping the JavaScript syntax check"
+    echo "⚠️  node not found - skipping the JavaScript syntax check, and the public notes pages stay as they are"
 fi
 
 # 2. Generate timestamp version (YYYYMMDDHHmmss)

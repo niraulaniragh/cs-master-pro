@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>File Handling | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Values in variables are lost when a program ends. Writing to a text file stores data permanently on secondary storage, so it can be loaded again next time.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/programming/file-handling/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="File Handling | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Values in variables are lost when a program ends. Writing to a text file stores data permanently on secondary storage, so it can be loaded again next time.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/programming/file-handling/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Programming","item":"https://csmasterpro.lol/notes/programming/"},{"@type":"ListItem","position":3,"name":"File Handling","item":"https://csmasterpro.lol/notes/programming/file-handling/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"File Handling","description":"Values in variables are lost when a program ends. Writing to a text file stores data permanently on secondary storage, so it can be loaded again next time. The steps are: open the file (to read, write or append), read or write, then close it.","url":"https://csmasterpro.lol/notes/programming/file-handling/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Programming"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/programming/">Programming</a></nav>
+<h1>File Handling</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 2</p>
+<section class="simple"><h2>In simple words</h2><p>Values in variables are lost when a program ends. Writing to a <b>text file</b> stores data <b>permanently</b> on secondary storage, so it can be loaded again next time. The steps are: <b>open</b> the file (to read, write or append), <b>read or write</b>, then <b>close</b> it. Write mode replaces the whole file; append mode adds to the end.</p><p class="picture"><b>Picture it:</b> Saving a game: without a save file, all your progress disappears when you switch off.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-use-files">Why Use Files?</a></li><li><a href="#file-operations">File Operations</a></li><li><a href="#file-modes">File Modes</a></li><li><a href="#reading-from-a-file">Reading from a File</a></li><li><a href="#writing-to-a-file">Writing to a File</a></li><li><a href="#appending-to-a-file">Appending to a File</a></li><li><a href="#practical-example-1-high-score-system">Practical Example 1: High Score System</a></li><li><a href="#practical-example-2-process-csv-data">Practical Example 2: Process CSV Data</a></li><li><a href="#practical-example-3-search-and-update-file">Practical Example 3: Search and Update File</a></li><li><a href="#error-handling">Error Handling</a></li></ul></nav>
+<div class="text"><h2 id="file-handling-paper-2">File Handling (Paper 2)</h2>
+<div class="definition-box">
+    <strong>File Handling:</strong> Reading data from files and writing data to files. This allows programs to store data permanently (data persists after program ends).
+</div>
+
+<h3 id="why-use-files">Why Use Files?</h3>
+<ul>
+    <li><strong>Persistence:</strong> Data survives after program closes</li>
+    <li><strong>Large data:</strong> Store more data than fits in memory</li>
+    <li><strong>Sharing:</strong> Data can be used by other programs</li>
+    <li><strong>Input:</strong> Read data prepared in advance</li>
+</ul>
+
+<h3 id="file-operations">File Operations</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Operation</th><th>Purpose</th></tr>
+    <tr><td><strong>OPEN</strong></td><td>Open a file for reading or writing</td></tr>
+    <tr><td><strong>READ</strong></td><td>Get data from a file</td></tr>
+    <tr><td><strong>WRITE</strong></td><td>Put data into a file</td></tr>
+    <tr><td><strong>CLOSE</strong></td><td>Finish using the file</td></tr>
+    <tr><td><strong>EOF</strong></td><td>Check for End Of File</td></tr>
+</table></div>
+
+<p>Exam pseudocode only has <code>READ</code> and <code>WRITE</code>, and each one handles a single record. In Python you also open and close the file yourself, and choose a mode.</p>
+
+<h3 id="file-modes">File Modes</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Mode</th><th>Description</th><th>Behavior</th></tr>
+    <tr><td><strong>Read ("r")</strong></td><td>Open for reading only</td><td>File must exist</td></tr>
+    <tr><td><strong>Write ("w")</strong></td><td>Open for writing</td><td>Creates new / overwrites existing</td></tr>
+    <tr><td><strong>Append ("a")</strong></td><td>Open for appending</td><td>Creates new / adds to end</td></tr>
+</table></div>
+
+<h3 id="reading-from-a-file">Reading from a File</h3>
+<div class="example-box">
+    <h4>Read entire file line by line</h4>
+<pre><code># Read and display the first 5 records
+FOR count FROM 1 TO 5 DO
+    READ data.txt record
+    SEND record TO DISPLAY
+END FOR</code></pre>
+
+<pre><code><i class="c"># Python</i>
+file = open(<i class="s">&quot;data.txt&quot;</i>, <i class="s">&quot;r&quot;</i>)
+<i class="k">for</i> line <i class="k">in</i> file:
+    print(line.strip())  <i class="c"># strip() removes newline</i>
+file.close()
+
+<i class="c"># Using 'with' (automatically closes file)</i>
+<i class="k">with</i> open(<i class="s">&quot;data.txt&quot;</i>, <i class="s">&quot;r&quot;</i>) <i class="k">as</i> file:
+    <i class="k">for</i> line <i class="k">in</i> file:
+        print(line.strip())</code></pre>
+</div>
+
+<h3 id="writing-to-a-file">Writing to a File</h3>
+<div class="example-box">
+    <h4>Write new content (overwrites existing)</h4>
+<pre><code># Each WRITE saves one record
+WRITE output.txt 'Hello World'
+WRITE output.txt 'This is line 2'
+WRITE output.txt 'This is line 3'</code></pre>
+
+<pre><code><i class="c"># Python</i>
+file = open(<i class="s">&quot;output.txt&quot;</i>, <i class="s">&quot;w&quot;</i>)
+file.write(<i class="s">&quot;Hello World\n&quot;</i>)
+file.write(<i class="s">&quot;This is line 2\n&quot;</i>)
+file.write(<i class="s">&quot;This is line 3\n&quot;</i>)
+file.close()</code></pre>
+</div>
+
+<h3 id="appending-to-a-file">Appending to a File</h3>
+<div class="example-box">
+    <h4>Add to existing file</h4>
+<pre><code><i class="c"># Python: &quot;a&quot; adds to the end without deleting</i>
+file = open(<i class="s">&quot;log.txt&quot;</i>, <i class="s">&quot;a&quot;</i>)
+file.write(<i class="s">&quot;New entry\n&quot;</i>)
+file.close()</code></pre>
+</div>
+
+<h3 id="practical-example-1-high-score-system">Practical Example 1: High Score System</h3>
+<div class="example-box">
+<pre><code># Save 5 high scores, with one record for each player
+PROCEDURE saveScores (names, scores)
+BEGIN PROCEDURE
+    FOR i FROM 0 TO 4 DO
+        WRITE highscores.txt names[i], scores[i]
+    END FOR
+END PROCEDURE
+
+# Load and display them
+PROCEDURE displayScores ()
+BEGIN PROCEDURE
+    SEND '=== HIGH SCORES ===' TO DISPLAY
+    FOR i FROM 0 TO 4 DO
+        READ highscores.txt record       # record[0] is the name, record[1] the score
+        SEND record[0] &amp; ': ' &amp; record[1] TO DISPLAY
+    END FOR
+END PROCEDURE</code></pre>
+</div>
+
+<h3 id="practical-example-2-process-csv-data">Practical Example 2: Process CSV Data</h3>
+<div class="example-box">
+    <h4>Read student grades from CSV file</h4>
+<pre><code># students.txt has 30 records: name, maths, English, science
+SET totalMaths TO 0
+
+FOR count FROM 1 TO 30 DO
+    READ students.txt record
+    SET average TO (record[1] + record[2] + record[3]) / 3
+    SEND record[0] &amp; ' average: ' &amp; average TO DISPLAY
+    SET totalMaths TO totalMaths + record[1]
+END FOR
+
+SEND 'Class maths average: ' &amp; (totalMaths / 30) TO DISPLAY</code></pre>
+<pre><code><i class="c"># Python: reading a real CSV file, where every line is text</i>
+<i class="c"># Name,Maths,English,Science</i>
+<i class="c"># Alice,85,92,78</i>
+<i class="c"># Bob,76,88,91</i>
+file = open(<i class="s">&quot;students.csv&quot;</i>, <i class="s">&quot;r&quot;</i>)
+file.readline()                          <i class="c"># skip the header line</i>
+
+total_maths = <i class="n">0</i>
+count = <i class="n">0</i>
+<i class="k">for</i> line <i class="k">in</i> file:
+    parts = line.strip().split(<i class="s">&quot;,&quot;</i>)      <i class="c"># split the line at each comma</i>
+    name = parts[<i class="n">0</i>]
+    maths = int(parts[<i class="n">1</i>])                <i class="c"># turn text into numbers</i>
+    english = int(parts[<i class="n">2</i>])
+    science = int(parts[<i class="n">3</i>])
+    print(name, <i class="s">&quot;average:&quot;</i>, (maths + english + science) / <i class="n">3</i>)
+    total_maths = total_maths + maths
+    count = count + <i class="n">1</i>
+file.close()
+
+print(<i class="s">&quot;Class maths average:&quot;</i>, total_maths / count)</code></pre>
+</div>
+
+<h3 id="practical-example-3-search-and-update-file">Practical Example 3: Search and Update File</h3>
+<div class="example-box">
+    <h4>Find and update a record</h4>
+<pre><code># scores.txt has 30 records: name, score
+PROCEDURE updateScore (targetName, newScore)
+BEGIN PROCEDURE
+    SET records TO []
+    SET found TO FALSE
+
+    # Read every record into an array, changing the right one
+    FOR i FROM 0 TO 29 DO
+        READ scores.txt record
+        IF record[0] = targetName THEN
+            SET record[1] TO newScore
+            SET found TO TRUE
+        END IF
+        SET records[i] TO record
+    END FOR
+
+    # Write all the records back
+    IF found = TRUE THEN
+        FOR i FROM 0 TO 29 DO
+            WRITE scores.txt records[i, 0], records[i, 1]
+        END FOR
+        SEND 'Updated successfully' TO DISPLAY
+    ELSE
+        SEND 'Student not found' TO DISPLAY
+    END IF
+END PROCEDURE</code></pre>
+</div>
+
+<h3 id="error-handling">Error Handling</h3>
+<div class="example-box">
+<pre><code><i class="c"># Python: deal with a missing file instead of crashing</i>
+<i class="k">try</i>:
+    file = open(<i class="s">&quot;data.txt&quot;</i>, <i class="s">&quot;r&quot;</i>)
+    <i class="k">for</i> line <i class="k">in</i> file:
+        print(line.strip())
+    file.close()
+<i class="k">except</i> FileNotFoundError:
+    print(<i class="s">&quot;Error: File not found&quot;</i>)</code></pre>
+</div>
+
+<div class="tip-box">
+    <strong>Paper 2 Tips:</strong>
+    <ul>
+        <li>In Python, always close files when finished</li>
+        <li>Use READ mode for input, WRITE for output</li>
+        <li>APPEND adds to end, WRITE overwrites everything</li>
+        <li>In Python, <code>for line in file</code> stops at the end of the file for you</li>
+        <li>Each WRITE saves one record. In Python, add \n to start a new line</li>
+        <li>Use split(",") to separate CSV data in Python</li>
+        <li>Convert text to numbers with int() when needed</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Common Mistakes:</strong>
+    <ul>
+        <li>Forgetting to close the file</li>
+        <li>Using WRITE when you meant APPEND (data lost!)</li>
+        <li>Not handling missing files</li>
+        <li>Trying to read more records than the file has</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Opening in write mode when you meant to add data. It wipes what was already there.</li><li>Forgetting to close the file, so data may not be saved.</li><li>Forgetting that lines read from a file are strings, often with a newline at the end. Convert and strip them before use.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> Why would a program store high scores in a text file?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">Because variables can't hold numbers</button><button type="button">To make it run faster</button><button type="button" data-right>So the scores are kept after the program closes</button><button type="button">So they use less memory</button></div><p class="why" role="status" hidden>Variables are held in RAM and lost when the program ends. A file on secondary storage keeps the data.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which mode adds a new line to the end of a file without deleting what's there?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">Read</button><button type="button" data-right>Append</button><button type="button">Close</button><button type="button">Write</button></div><p class="why" role="status" hidden>Append keeps the contents and writes after them. Write mode replaces the whole file.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask"><strong class="cmd">Write</strong> code that adds a new name, stored in the variable name, to the end of the text file members.txt.</p><p class="hint"><b>Write</b> means: produce code, pseudocode or a logic statement in a correct notation.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Opens members.txt in append mode</li><li>Writes the name (followed by a new line)</li><li>Closes the file</li></ul><h3>Model answer</h3><p>Open in append mode, write, close:</p><pre><code># Python
+file = open('members.txt', 'a')
+file.write(name + '\n')
+file.close()</code></pre><p class="tip"><b>Examiner tip:</b> Open → read/write → close. Three steps, often three marks. Always make the mode clear.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on File Handling. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/programming/file-handling">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/data-structures/"><small>Previous</small>Data Structures</a><a class="on" href="/notes/programming/readable-code/"><small>Next</small>Readable Code</a></nav>
+</main>
+<nav class="side" aria-label="Programming"><h2>Programming</h2><ol><li><a href="/notes/programming/data-types/">Data Types</a></li><li><a href="/notes/programming/variables-and-constants/">Variables &amp; Constants</a></li><li><a href="/notes/programming/operators/">Operators</a></li><li><a href="/notes/programming/selection-if-else/">Selection (IF/ELSE)</a></li><li><a href="/notes/programming/iteration-loops/">Iteration (Loops)</a></li><li><a href="/notes/programming/arrays/">Arrays</a></li><li><a href="/notes/programming/functions-and-procedures/">Functions &amp; Procedures</a></li><li><a href="/notes/programming/local-and-global-variables/">Local &amp; Global Variables</a></li><li><a href="/notes/programming/validation-techniques/">Validation Techniques</a></li><li><a href="/notes/programming/validation/">Validation</a></li><li><a href="/notes/programming/string-handling/">String Handling</a></li><li><a href="/notes/programming/data-structures/">Data Structures</a></li><li><a href="/notes/programming/file-handling/" aria-current="page">File Handling</a></li><li><a href="/notes/programming/readable-code/">Readable Code</a></li><li><a href="/notes/programming/testing/">Testing</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

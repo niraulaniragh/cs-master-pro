@@ -1,6 +1,6 @@
 /**
- * GuestLimiter.js - Restricts content for non-logged-in users
- * Shows ~20% of content and prompts to sign up for full access
+ * GuestLimiter.js - what visitors can try before they make an account: a few questions,
+ * flashcards, games and tools. The notes are open to everybody, without a limit.
  */
 
 const GuestLimiter = (function() {
@@ -11,9 +11,7 @@ const GuestLimiter = (function() {
         questions: 3,        // Questions per quiz session
         flashcards: 5,       // Flashcards viewable
         games: 2,            // Games playable
-        topics: 2,           // Topics accessible in learn view
         tools: 2,            // Tools accessible
-        notes: 1,            // Notes viewable per topic
         pastPapers: 0        // Exam-style papers (account needed)
     };
     
@@ -33,7 +31,6 @@ const GuestLimiter = (function() {
             questionsAnswered: 0,
             flashcardsViewed: 0,
             gamesPlayed: [],
-            topicsViewed: [],
             toolsUsed: []
         };
     }
@@ -198,45 +195,6 @@ const GuestLimiter = (function() {
     }
     
     /**
-     * Check if guest can view a topic
-     */
-    function canViewTopic(topicId) {
-        if (!isGuest()) return { allowed: true };
-        
-        // If already viewing this topic, allow
-        if (sessionUsage.topicsViewed.includes(topicId)) {
-            return { allowed: true };
-        }
-        
-        if (sessionUsage.topicsViewed.length >= LIMITS.topics) {
-            return {
-                allowed: false,
-                reason: `You've explored ${LIMITS.topics} topics. Sign up to access all 10 International GCSE topics!`,
-                showSignup: true
-            };
-        }
-        return { allowed: true };
-    }
-    
-    /**
-     * Record a topic viewed
-     * Returns false if limit reached and topic not already viewed
-     */
-    function recordTopic(topicId) {
-        if (isGuest()) {
-            if (sessionUsage.topicsViewed.includes(topicId)) {
-                return true;
-            }
-            if (sessionUsage.topicsViewed.length >= LIMITS.topics) {
-                return false;
-            }
-            sessionUsage.topicsViewed.push(topicId);
-            saveSessionUsage();
-        }
-        return true;
-    }
-    
-    /**
      * Check if guest can use a tool
      */
     function canUseTool(toolId) {
@@ -339,7 +297,7 @@ const GuestLimiter = (function() {
         overlay.querySelector('#guest-signup-btn').addEventListener('click', () => {
             closeOverlay();
             if (typeof AuthModal !== 'undefined') {
-                AuthModal.show('register');
+                AuthModal.show('signup');
             }
         });
         
@@ -467,8 +425,6 @@ const GuestLimiter = (function() {
         recordFlashcard,
         canPlayGame,
         recordGame,
-        canViewTopic,
-        recordTopic,
         canUseTool,
         recordTool,
         limitArray,

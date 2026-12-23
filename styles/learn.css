@@ -241,6 +241,9 @@ html.light-mode .notes-content .nl-tip span { color: #b45309; }
 .under-notes small { display: block; margin-bottom: 10px; color: var(--text-muted); font-size: 0.8125rem; }
 .under-notes:has(ins[data-ad-status="unfilled"]) { display: none; }
 
+/* Very small phones: the link is worth more than the Print button */
+@media (max-width: 380px) { .subtopic-actions .btn[onclick*="printNotes"] { display: none !important; } }
+
 @media print {
     .under-notes { display: none !important; }
     .notes-content .nl-check,

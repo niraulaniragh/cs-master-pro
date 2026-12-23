@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Decomposition | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Decomposition means breaking a big problem into smaller sub-problems that are each easier to solve, test and share between programmers.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/problem-solving/decomposition/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Decomposition | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Decomposition means breaking a big problem into smaller sub-problems that are each easier to solve, test and share between programmers.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/problem-solving/decomposition/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Problem Solving","item":"https://csmasterpro.lol/notes/problem-solving/"},{"@type":"ListItem","position":3,"name":"Decomposition","item":"https://csmasterpro.lol/notes/problem-solving/decomposition/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Decomposition","description":"Decomposition means breaking a big problem into smaller sub-problems that are each easier to solve, test and share between programmers. The smaller parts often become separate subprograms (procedures and functions).","url":"https://csmasterpro.lol/notes/problem-solving/decomposition/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Problem Solving"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/problem-solving/">Problem Solving</a></nav>
+<h1>Decomposition</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1 & 2</p>
+<section class="simple"><h2>In simple words</h2><p><b>Decomposition</b> means breaking a big problem into <b>smaller sub-problems</b> that are each easier to solve, test and share between programmers. The smaller parts often become separate subprograms (procedures and functions).</p><p class="picture"><b>Picture it:</b> Planning a party: you split it into invitations, food, music and decorations, and different people handle each part.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-decompose">Why decompose?</a></li><li><a href="#example-a-quiz-program">Example: a quiz program</a></li><li><a href="#analyse-the-problem-first">Analyse the problem first</a></li></ul></nav>
+<div class="text"><h2 id="decomposition-and-problem-analysis">Decomposition and Problem Analysis</h2>
+<p class="spec-ref">Specification 1.2.1, 1.2.2</p>
+<div class="definition-box">
+    <strong>Decomposition:</strong> breaking a large problem down into smaller sub-problems that are easier to understand, solve and test. Each sub-problem can be broken down again until every part is simple enough to code.
+</div>
+
+<h3 id="why-decompose">Why decompose?</h3>
+<ul>
+    <li>Small problems are easier to understand and solve.</li>
+    <li>Different people can work on different parts at the same time.</li>
+    <li>Each part can be tested on its own, so errors are easier to find.</li>
+    <li>Parts can become subprograms and be reused in other programs.</li>
+</ul>
+
+<h3 id="example-a-quiz-program">Example: a quiz program</h3>
+<pre><code>Quiz program
+├── Set up the quiz (load the questions, set score to 0)
+├── Ask each question
+│   ├── Show the question and the options
+│   ├── Get the player's answer
+│   └── Check the answer and update the score
+└── Show the result (score, percentage, message)</code></pre>
+<p>A diagram like this is called a <strong>structure diagram</strong>. Each box could become its own subprogram.</p>
+
+<h3 id="analyse-the-problem-first">Analyse the problem first</h3>
+<p>Before designing a solution, work out the requirements:</p>
+<div class="wide"><table class="notes-table">
+    <tr><th>Part</th><th>Question to ask</th><th>Quiz example</th></tr>
+    <tr><td><strong>Inputs</strong></td><td>What data does the program receive?</td><td>The player's answers</td></tr>
+    <tr><td><strong>Outputs</strong></td><td>What does it show or produce?</td><td>Questions, final score, a message</td></tr>
+    <tr><td><strong>Processing</strong></td><td>What calculations and decisions are needed?</td><td>Compare each answer with the correct one, add 1 to the score, work out the percentage</td></tr>
+    <tr><td><strong>Initialisation</strong></td><td>What starting values are needed?</td><td>score = 0, question number = 1</td></tr>
+</table></div>
+
+<div class="example-box">
+    <strong>Worked example:</strong> a cinema charges £8 per adult and £5 per child. The program asks how many of each and shows the total cost.
+    <ul>
+        <li><strong>Inputs:</strong> number of adults, number of children</li>
+        <li><strong>Processing:</strong> total = adults × 8 + children × 5</li>
+        <li><strong>Output:</strong> the total cost</li>
+        <li><strong>Initialisation:</strong> the two prices, stored as constants</li>
+    </ul>
+<pre><code>CONST INTEGER ADULT_PRICE
+SET ADULT_PRICE TO 8
+CONST INTEGER CHILD_PRICE
+SET CHILD_PRICE TO 5
+RECEIVE adults FROM (INTEGER) KEYBOARD
+RECEIVE children FROM (INTEGER) KEYBOARD
+SET total TO adults * ADULT_PRICE + children * CHILD_PRICE
+SEND 'Total cost: £' &amp; total TO DISPLAY</code></pre>
+</div>
+
+<div class="tip-box">
+    <strong>Exam tip:</strong> "Decompose" means list the sub-problems clearly, not write code. "Analyse the requirements" means name the inputs, outputs, processing and initialisation.
+</div></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>Decomposition breaks a problem into smaller sub-problems that are easier to solve, test and share out.</li><li>A structure diagram shows a problem broken into levels of sub-problems.</li><li>Analyse a problem by finding its inputs, outputs, processing and initialisation.</li><li>Each sub-problem can become a subprogram that can be reused.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Mixing up decomposition (breaking into parts) with abstraction (removing unnecessary detail).</li><li>Listing parts that are still huge ("make the game"). Each sub-problem should be small and clear.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> Which is an example of decomposition?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">Sorting a list</button><button type="button" data-right>Splitting a quiz app into login, questions and scoring parts</button><button type="button">Ignoring the colour of cars in a traffic simulation</button><button type="button">Using a variable called score</button></div><p class="why" role="status" hidden>Decomposition is breaking the problem into smaller parts. Ignoring details is abstraction.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which is a benefit of decomposition?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">Variables are no longer needed</button><button type="button">The program needs no testing</button><button type="button">The program always runs faster</button><button type="button" data-right>Each part can be written and tested separately</button></div><p class="why" role="status" hidden>Small parts are easier to write, test and debug, and different people can work on them at the same time.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Explain</strong> one benefit of decomposing a large problem.</p><p class="hint"><b>Explain</b> means: make a point, then justify it with &quot;because&quot;, &quot;so&quot; or &quot;which means&quot;. At least one mark is for the reasoning.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>A benefit, e.g. each sub-problem is simpler / parts can be shared between programmers / tested separately / reused</li><li>A linked reason, e.g. … so the program is finished sooner / errors are easier to find</li></ul><h3>Model answer</h3><p>Each sub-problem can be given to a different programmer, so they can work at the same time and the program is completed more quickly.</p><p class="tip"><b>Examiner tip:</b> &quot;Explain&quot; needs a point AND a reason linked to it. &quot;So&quot;, &quot;because&quot; and &quot;which means&quot; turn a 1-mark statement into a 2-mark answer.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Decomposition. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/problem-solving/decomposition">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/problem-solving/pseudocode-examples/"><small>Previous</small>Pseudocode Examples</a><a class="on" href="/notes/problem-solving/abstraction/"><small>Next</small>Abstraction</a></nav>
+</main>
+<nav class="side" aria-label="Problem Solving"><h2>Problem Solving</h2><ol><li><a href="/notes/problem-solving/algorithms-and-flowcharts/">Algorithms &amp; Flowcharts</a></li><li><a href="/notes/problem-solving/pseudocode/">Pseudocode</a></li><li><a href="/notes/problem-solving/linear-search/">Linear Search</a></li><li><a href="/notes/problem-solving/binary-search/">Binary Search</a></li><li><a href="/notes/problem-solving/bubble-sort/">Bubble Sort</a></li><li><a href="/notes/problem-solving/merge-sort/">Merge Sort</a></li><li><a href="/notes/problem-solving/comparing-algorithms/">Comparing Algorithms</a></li><li><a href="/notes/problem-solving/trace-tables/">Trace Tables</a></li><li><a href="/notes/problem-solving/flowchart-examples/">Flowchart Examples</a></li><li><a href="/notes/problem-solving/pseudocode-examples/">Pseudocode Examples</a></li><li><a href="/notes/problem-solving/decomposition/" aria-current="page">Decomposition</a></li><li><a href="/notes/problem-solving/abstraction/">Abstraction</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

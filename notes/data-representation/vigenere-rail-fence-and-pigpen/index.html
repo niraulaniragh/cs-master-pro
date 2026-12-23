@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Vigenère, Rail Fence &amp; Pigpen | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Vigenère is like Caesar, but each letter gets a different shift taken from a keyword (key BED → shifts 1, 4, 3, repeating), so the same letter can be…">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/vigenere-rail-fence-and-pigpen/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Vigenère, Rail Fence &amp; Pigpen | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Vigenère is like Caesar, but each letter gets a different shift taken from a keyword (key BED → shifts 1, 4, 3, repeating), so the same letter can be…">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/vigenere-rail-fence-and-pigpen/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Vigenère, Rail Fence & Pigpen","item":"https://csmasterpro.lol/notes/data-representation/vigenere-rail-fence-and-pigpen/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Vigenère, Rail Fence & Pigpen","description":"Vigenère is like Caesar, but each letter gets a different shift taken from a keyword (key BED → shifts 1, 4, 3, repeating), so the same letter can be encrypted differently each time.","url":"https://csmasterpro.lol/notes/data-representation/vigenere-rail-fence-and-pigpen/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Vigenère, Rail Fence &amp; Pigpen</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p><b>Vigenère</b> is like Caesar, but each letter gets a different shift taken from a keyword (key BED → shifts 1, 4, 3, repeating), so the same letter can be encrypted differently each time. <b>Rail fence</b> is a transposition cipher: write the message in a zig-zag across a number of rails, then read each rail from left to right. <b>Pigpen</b> replaces each letter with a symbol based on its position in a grid (with or without a dot).</p><p class="picture"><b>Picture it:</b> Caesar is one lock for every letter. Vigenère rotates through several locks, which makes it much harder to pick.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#vigenere-cipher">Vigenère cipher</a></li><li><a href="#rail-fence-cipher">Rail Fence cipher</a></li><li><a href="#pigpen-cipher">Pigpen cipher</a></li><li><a href="#comparing-the-four-ciphers">Comparing the four ciphers</a></li></ul></nav>
+<div class="text"><h2 id="vigenere-rail-fence-and-pigpen-ciphers">Vigenère, Rail Fence and Pigpen Ciphers</h2>
+<p class="spec-ref">Specification 3.4.2</p>
+<p>You need to know how four ciphers work: <strong>Caesar</strong> (covered in Encryption), <strong>Vigenère</strong>, <strong>Rail Fence</strong> and <strong>Pigpen</strong>.</p>
+
+<h3 id="vigenere-cipher">Vigenère cipher</h3>
+<p>Like a Caesar cipher, but the shift changes from letter to letter, following a <strong>keyword</strong>. Each key letter gives a shift: A = 0, B = 1, C = 2 … Z = 25. The keyword is repeated along the message.</p>
+<div class="example-box">
+    Encrypt <strong>ATTACK</strong> with the keyword <strong>LEMON</strong>:
+    <div class="wide"><table class="notes-table">
+        <tr><th>Plain text</th><td>A</td><td>T</td><td>T</td><td>A</td><td>C</td><td>K</td></tr>
+        <tr><th>Key letter</th><td>L</td><td>E</td><td>M</td><td>O</td><td>N</td><td>L</td></tr>
+        <tr><th>Shift</th><td>11</td><td>4</td><td>12</td><td>14</td><td>13</td><td>11</td></tr>
+        <tr><th>Cipher text</th><td>L</td><td>X</td><td>F</td><td>O</td><td>P</td><td>V</td></tr>
+    </table></div>
+    T shifted by 12 goes past Z and wraps round to F. To decrypt, shift each letter <em>back</em> by its key letter.
+</div>
+<p><strong>Strength:</strong> the same letter is encrypted differently in different places (the two Ts above became X and F), so simple frequency analysis does not work. It is much stronger than a Caesar cipher, though a short, repeated keyword can still be cracked.</p>
+
+<h3 id="rail-fence-cipher">Rail Fence cipher</h3>
+<p>A <strong>transposition</strong> cipher: the letters stay the same but are rearranged. The message is written in a zigzag across a number of rows ("rails"), then read off one row at a time.</p>
+<div class="example-box">
+    Encrypt <strong>HELLOWORLD</strong> with 3 rails:
+<pre><code>H . . . O . . . L .
+. E . L . W . R . D
+. . L . . . O . . .</code></pre>
+    Read along each rail: HOL + ELWRD + LO = <strong>HOLELWRDLO</strong><br>
+    To decrypt, work out how many letters sit on each rail (here 3, 5 and 2), write them back on the zigzag, then read it diagonally.
+</div>
+<p><strong>Weakness:</strong> there are only a few possible numbers of rails to try, and the letters are unchanged.</p>
+
+<h3 id="pigpen-cipher">Pigpen cipher</h3>
+<p>A <strong>substitution</strong> cipher that swaps each letter for a symbol. The letters are placed in two noughts-and-crosses grids and two X shapes; one of each pair has dots added. A letter's symbol is the shape of the lines (and dot) around it.</p>
+<pre><code>Grid 1          Grid 2 (with dots)     X shapes
+A | B | C       J | K | L              S, T, U, V    (plain X)
+--+---+--       --+---+--              W, X, Y, Z    (X with dots)
+D | E | F       M | N | O
+--+---+--       --+---+--
+G | H | I       P | Q | R</code></pre>
+<ul>
+    <li>E sits in the middle box, which has lines on all four sides, so E is drawn as a square.</li>
+    <li>A sits in the top-left box, with lines on its right and bottom, so A is drawn as ⌟.</li>
+    <li>N is drawn like E but with a dot inside.</li>
+</ul>
+<p><strong>Weakness:</strong> each letter always becomes the same symbol, so frequency analysis cracks it, and anyone who knows the grid can read it. (Layouts vary, so the exam will give you the key.)</p>
+
+<h3 id="comparing-the-four-ciphers">Comparing the four ciphers</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Cipher</th><th>Type</th><th>Key</th><th>How secure?</th></tr>
+    <tr><td>Caesar</td><td>Substitution</td><td>A shift of 1–25</td><td>Very weak: only 25 keys to try</td></tr>
+    <tr><td>Vigenère</td><td>Substitution</td><td>A keyword</td><td>Strongest of the four</td></tr>
+    <tr><td>Rail Fence</td><td>Transposition</td><td>Number of rails</td><td>Weak: few keys, letters unchanged</td></tr>
+    <tr><td>Pigpen</td><td>Substitution (symbols)</td><td>The grid layout</td><td>Weak once the grid is known</td></tr>
+</table></div></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>Vigenère: each key letter gives a different shift (A = 0 … Z = 25); the keyword repeats along the message.</li><li>Rail Fence: write the message in a zigzag over the rails, then read each rail in turn (letters are rearranged, not replaced).</li><li>Pigpen: each letter is replaced by the shape of its box in a grid or X, with or without a dot.</li><li>Caesar, Vigenère and Pigpen are substitution ciphers; Rail Fence is a transposition cipher.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Using A = 1 in a Vigenère key. With the usual convention, A means a shift of 0 and B a shift of 1.</li><li>Reading a rail fence column by column instead of rail by rail.</li><li>Keeping the spaces in a rail fence message. They are usually removed first.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> With the Vigenère key &quot;B&quot; (a shift of 1), what is &quot;HI&quot; encrypted?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">GH</button><button type="button">JK</button><button type="button" data-right>IJ</button><button type="button">HI</button></div><p class="why" role="status" hidden>B means a shift of 1 (A = 0), so H → I and I → J.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which cipher rearranges the letters instead of replacing them?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">Vigenère</button><button type="button" data-right>Rail fence</button><button type="button">Pigpen</button><button type="button">Caesar</button></div><p class="why" role="status" hidden>Rail fence is a transposition cipher: the letters stay the same, but their order changes.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Perform</strong> rail fence encryption on the message HELLOWORLD, using 3 rails.</p><p class="hint"><b>Perform</b> means: carry out the process step by step, showing each stage.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Zig-zag written correctly: rail 1 H, O, L; rail 2 E, L, W, R, D; rail 3 L, O</li><li>Answer: HOLELWRDLO</li></ul><h3>Model answer</h3><p>Rail 1: H O L. Rail 2: E L W R D. Rail 3: L O. Reading each rail in turn gives HOLELWRDLO.</p><pre><code>H . . . O . . . L .
+. E . L . W . R . D
+. . L . . . O . . .</code></pre><p class="tip"><b>Examiner tip:</b> Draw the zig-zag! Most marks are lost by skipping the diagram and miscounting positions.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Vigenère, Rail Fence &amp; Pigpen. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/vigenere-rail-fence-and-pigpen">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/encryption/"><small>Previous</small>Encryption</a><a class="on" href="/notes/data-representation/images/"><small>Next</small>Images</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/" aria-current="page">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

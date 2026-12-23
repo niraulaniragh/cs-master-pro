@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>String Handling | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A string is a sequence of characters, and each character has a position (an index, starting at 0).">
+<link rel="canonical" href="https://csmasterpro.lol/notes/programming/string-handling/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="String Handling | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A string is a sequence of characters, and each character has a position (an index, starting at 0).">
+<meta property="og:url" content="https://csmasterpro.lol/notes/programming/string-handling/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Programming","item":"https://csmasterpro.lol/notes/programming/"},{"@type":"ListItem","position":3,"name":"String Handling","item":"https://csmasterpro.lol/notes/programming/string-handling/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"String Handling","description":"A string is a sequence of characters, and each character has a position (an index, starting at 0). Common string operations are: finding the length, concatenation (joining strings with + or &), taking a substring or slice (part of a string), changing case (upper or lower), and converting between…","url":"https://csmasterpro.lol/notes/programming/string-handling/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Programming"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/programming/">Programming</a></nav>
+<h1>String Handling</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 2</p>
+<section class="simple"><h2>In simple words</h2><p>A <b>string</b> is a sequence of characters, and each character has a position (an index, starting at 0). Common string operations are: finding the <b>length</b>, <b>concatenation</b> (joining strings with + or &), taking a <b>substring</b> or slice (part of a string), changing <b>case</b> (upper or lower), and converting between strings and numbers.</p><p class="picture"><b>Picture it:</b> Beads on a string: you can count them, add more, or cut out a section.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#key-string-operations">Key String Operations</a></li><li><a href="#accessing-individual-characters">Accessing Individual Characters</a></li><li><a href="#common-string-tasks">Common String Tasks</a></li></ul></nav>
+<div class="text"><h2 id="string-handling-paper-2">String Handling (Paper 2)</h2>
+<div class="definition-box">
+    <strong>String:</strong> A sequence of characters (text). String handling involves manipulating, searching, and modifying text data - essential for Paper 2 programming.
+</div>
+
+<h3 id="key-string-operations">Key String Operations</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Operation</th><th>Description</th><th>In Python</th><th>Result</th></tr>
+    <tr><td><strong>LENGTH</strong></td><td>Number of characters</td><td>len("Hello")</td><td>5</td></tr>
+    <tr><td><strong>SUBSTRING</strong></td><td>Extract part of string</td><td>"Hello"[0:2]</td><td>"He"</td></tr>
+    <tr><td><strong>UPPER</strong></td><td>Convert to uppercase</td><td>"Hello".upper()</td><td>"HELLO"</td></tr>
+    <tr><td><strong>LOWER</strong></td><td>Convert to lowercase</td><td>"Hello".lower()</td><td>"hello"</td></tr>
+    <tr><td><strong>CONCATENATE</strong></td><td>Join strings together</td><td>"Hello" + " World"</td><td>"Hello World"</td></tr>
+    <tr><td><strong>ASC</strong></td><td>Get ASCII code</td><td>ord("A")</td><td>65</td></tr>
+    <tr><td><strong>CHR</strong></td><td>Get character from code</td><td>chr(65)</td><td>"A"</td></tr>
+</table></div>
+<p>Exam pseudocode has <code>LENGTH()</code>, joins strings with <code>&amp;</code> and gets one character with an index, such as <code>word[0]</code>. For the rest, use a loop, or Python.</p>
+
+<h3 id="accessing-individual-characters">Accessing Individual Characters</h3>
+<p>Strings are like arrays - each character has an index (starting from 0):</p>
+<pre><code>text = <i class="s">&quot;Hello&quot;</i>
+<i class="c"># Index:  01234</i>
+
+text[<i class="n">0</i>]    <i class="c"># &quot;H&quot; (first character)</i>
+text[<i class="n">1</i>]    <i class="c"># &quot;e&quot; (second character)</i>
+text[<i class="n">4</i>]    <i class="c"># &quot;o&quot; (last character)</i>
+text[-<i class="n">1</i>]   <i class="c"># &quot;o&quot; (last character - Python)</i>
+</code></pre>
+
+<h3 id="common-string-tasks">Common String Tasks</h3>
+
+<h4>1. Count occurrences of a character</h4>
+<pre><code>SET text TO 'Hello World'
+SET count TO 0
+FOR i FROM 0 TO LENGTH(text) - 1 DO
+    IF text[i] = 'l' THEN
+        SET count TO count + 1
+    END IF
+END FOR
+SEND count TO DISPLAY          # 3</code></pre>
+
+<h4>2. Reverse a string</h4>
+<pre><code>SET text TO 'Hello'
+SET reversed TO ''
+FOR i FROM LENGTH(text) - 1 TO 0 STEP -1 DO
+    SET reversed TO reversed &amp; text[i]
+END FOR
+SEND reversed TO DISPLAY       # olleH</code></pre>
+
+<h4>3. Check if palindrome</h4>
+<pre><code>SET text TO 'radar'
+SET reversed TO ''
+FOR i FROM LENGTH(text) - 1 TO 0 STEP -1 DO
+    SET reversed TO reversed &amp; text[i]
+END FOR
+IF text = reversed THEN
+    SEND 'Palindrome!' TO DISPLAY
+ELSE
+    SEND 'Not a palindrome' TO DISPLAY
+END IF</code></pre>
+
+<h4>4. Extract first name from full name</h4>
+<pre><code>SET fullName TO 'John Smith'
+SET firstName TO ''
+SET i TO 0
+WHILE i &lt; LENGTH(fullName) AND fullName[i] &lt;&gt; ' ' DO      # stop at the space
+    SET firstName TO firstName &amp; fullName[i]
+    SET i TO i + 1
+END WHILE
+SEND firstName TO DISPLAY      # John</code></pre>
+
+<div class="tip-box">
+    <strong>Paper 2 Tips:</strong>
+    <ul>
+        <li>Remember strings are 0-indexed (first character is position 0)</li>
+        <li>LENGTH gives total characters, so last index is LENGTH - 1</li>
+        <li>Build new strings by concatenating characters one at a time</li>
+        <li>Practice reversing, searching, and extracting substrings</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Forgetting that the first character is at index 0.</li><li>Adding strings that look like numbers: "5" + "3" gives "53", not 8. Convert them first.</li><li>Off-by-one in slices: in Python, word[0:3] gives indexes 0, 1 and 2 (three characters).</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> word = &quot;COMPUTER&quot;. What is LENGTH(word)?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">0</button><button type="button" data-right>8</button><button type="button">9</button><button type="button">7</button></div><p class="why" role="status" hidden>C-O-M-P-U-T-E-R has 8 characters.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> What is &quot;12&quot; + &quot;3&quot; when both are strings?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">15</button><button type="button" data-right>&quot;123&quot;</button><button type="button">&quot;12 3&quot;</button><button type="button">An error</button></div><p class="why" role="status" hidden>With strings, + joins them together (concatenation), giving &quot;123&quot;.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask">A username is made from the first three letters of a surname followed by the person's age, e.g. Patel aged 15 gives &quot;Pat15&quot;. <strong class="cmd">Write</strong> code to create the username from the variables surname and age.</p><p class="hint"><b>Write</b> means: produce code, pseudocode or a logic statement in a correct notation.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Takes the first three characters of surname</li><li>Converts age to a string (or uses &amp; in pseudocode, which converts it)</li><li>Joins them in the right order and stores or displays the result</li></ul><h3>Model answer</h3><p>Slice the surname, convert the age to text, then join them:</p><pre><code># Python
+username = surname[0:3] + str(age)
+
+# Pearson pseudocode (&amp; joins and converts to a string)
+SET username TO ''
+FOR i FROM 0 TO 2 DO
+    SET username TO username &amp; surname[i]
+END FOR
+SET username TO username &amp; age</code></pre><p class="tip"><b>Examiner tip:</b> Any language is accepted. Show the number-to-text conversion clearly: it is often a separate mark.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on String Handling. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/programming/string-handling">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/validation/"><small>Previous</small>Validation</a><a class="on" href="/notes/programming/data-structures/"><small>Next</small>Data Structures</a></nav>
+</main>
+<nav class="side" aria-label="Programming"><h2>Programming</h2><ol><li><a href="/notes/programming/data-types/">Data Types</a></li><li><a href="/notes/programming/variables-and-constants/">Variables &amp; Constants</a></li><li><a href="/notes/programming/operators/">Operators</a></li><li><a href="/notes/programming/selection-if-else/">Selection (IF/ELSE)</a></li><li><a href="/notes/programming/iteration-loops/">Iteration (Loops)</a></li><li><a href="/notes/programming/arrays/">Arrays</a></li><li><a href="/notes/programming/functions-and-procedures/">Functions &amp; Procedures</a></li><li><a href="/notes/programming/local-and-global-variables/">Local &amp; Global Variables</a></li><li><a href="/notes/programming/validation-techniques/">Validation Techniques</a></li><li><a href="/notes/programming/validation/">Validation</a></li><li><a href="/notes/programming/string-handling/" aria-current="page">String Handling</a></li><li><a href="/notes/programming/data-structures/">Data Structures</a></li><li><a href="/notes/programming/file-handling/">File Handling</a></li><li><a href="/notes/programming/readable-code/">Readable Code</a></li><li><a href="/notes/programming/testing/">Testing</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

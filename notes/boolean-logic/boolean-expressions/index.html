@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Boolean Expressions | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A Boolean expression combines conditions that are True (1) or False (0) using AND (both must be true), OR (at least one must be true) and NOT (reverses the…">
+<link rel="canonical" href="https://csmasterpro.lol/notes/boolean-logic/boolean-expressions/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Boolean Expressions | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A Boolean expression combines conditions that are True (1) or False (0) using AND (both must be true), OR (at least one must be true) and NOT (reverses the…">
+<meta property="og:url" content="https://csmasterpro.lol/notes/boolean-logic/boolean-expressions/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Boolean Logic","item":"https://csmasterpro.lol/notes/boolean-logic/"},{"@type":"ListItem","position":3,"name":"Boolean Expressions","item":"https://csmasterpro.lol/notes/boolean-logic/boolean-expressions/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Boolean Expressions","description":"A Boolean expression combines conditions that are True (1) or False (0) using AND (both must be true), OR (at least one must be true) and NOT (reverses the value). Work out brackets first, then NOT, then AND, then OR.","url":"https://csmasterpro.lol/notes/boolean-logic/boolean-expressions/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Boolean Logic"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/boolean-logic/">Boolean Logic</a></nav>
+<h1>Boolean Expressions</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>A Boolean expression combines conditions that are True (1) or False (0) using <b>AND</b> (both must be true), <b>OR</b> (at least one must be true) and <b>NOT</b> (reverses the value). Work out brackets first, then NOT, then AND, then OR. In the exam you may have to write a logic statement for a real situation, such as "the alarm sounds if the door opens AND the system is armed".</p><p class="picture"><b>Picture it:</b> AND is a door with two locks: you need both keys. OR is a room with two doors: either one gets you in.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#boolean-expressions">Boolean Expressions</a></li><li><a href="#boolean-laws-and-identities">Boolean Laws and Identities</a></li><li><a href="#de-morgan-s-laws-very-important">De Morgan's Laws - VERY IMPORTANT!</a></li><li><a href="#simplification-techniques">Simplification Techniques</a></li></ul></nav>
+<div class="text"><h2 id="boolean-expressions">Boolean Expressions</h2>
+<div class="definition-box">
+    <strong>Boolean Expression:</strong> An expression that evaluates to either TRUE (1) or FALSE (0). Used in programming conditions, logic circuits, and digital systems. Named after mathematician George Boole.
+</div>
+
+<h3 id="boolean-operators">Boolean Operators</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Operator</th><th>Symbols</th><th>Description</th><th>Result is TRUE when...</th></tr>
+    <tr><td><strong>AND</strong></td><td>∧ or · or &&</td><td>Logical conjunction</td><td>BOTH inputs are TRUE</td></tr>
+    <tr><td><strong>OR</strong></td><td>∨ or + or ||</td><td>Logical disjunction</td><td>AT LEAST ONE input is TRUE</td></tr>
+    <tr><td><strong>NOT</strong></td><td>¬ or ! or ‾ (overline)</td><td>Logical negation</td><td>Input is FALSE</td></tr>
+    <tr><td><strong>XOR</strong></td><td>⊕</td><td>Exclusive OR</td><td>Inputs are DIFFERENT</td></tr>
+    <tr><td><strong>NAND</strong></td><td>NOT AND</td><td>Negated AND</td><td>NOT both TRUE</td></tr>
+    <tr><td><strong>NOR</strong></td><td>NOT OR</td><td>Negated OR</td><td>BOTH inputs are FALSE</td></tr>
+</table></div>
+
+<h3 id="writing-boolean-expressions">Writing Boolean Expressions</h3>
+<div class="example-box">
+    <h4>Different notations:</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Expression</th><th>Mathematical</th><th>Programming</th></tr>
+        <tr><td>A AND B</td><td>A ∧ B or A · B</td><td>A && B</td></tr>
+        <tr><td>A OR B</td><td>A ∨ B or A + B</td><td>A || B</td></tr>
+        <tr><td>NOT A</td><td>¬A or Ā</td><td>!A or NOT A</td></tr>
+        <tr><td>A XOR B</td><td>A ⊕ B</td><td>A ^ B</td></tr>
+    </table></div>
+</div>
+
+<h3 id="order-of-operations-precedence">Order of Operations (Precedence)</h3>
+<p>When evaluating Boolean expressions without brackets, follow this order:</p>
+<ol>
+    <li><strong>Brackets ()</strong> - highest priority, evaluate first</li>
+    <li><strong>NOT</strong></li>
+    <li><strong>AND</strong></li>
+    <li><strong>XOR</strong></li>
+    <li><strong>OR</strong> - lowest priority, evaluate last</li>
+</ol>
+
+<div class="example-box">
+    <h4>Evaluate: A OR B AND NOT C, where A=1, B=1, C=1</h4>
+<pre><code>Step 1: NOT C = NOT 1 = 0         (NOT first)
+Step 2: B AND 0 = 1 AND 0 = 0     (AND second)
+Step 3: A OR 0 = 1 OR 0 = 1       (OR last)
+
+Answer: 1 (TRUE)</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Evaluate: (A OR B) AND NOT C, where A=0, B=1, C=0</h4>
+<pre><code>Step 1: (A OR B) = (0 OR 1) = 1   (Brackets first)
+Step 2: NOT C = NOT 0 = 1         (NOT second)
+Step 3: 1 AND 1 = 1               (AND last)
+
+Answer: 1 (TRUE)</code></pre>
+</div>
+
+<h2 id="boolean-laws-and-identities">Boolean Laws and Identities</h2>
+
+<h3 id="basic-laws">Basic Laws</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Law</th><th>AND Form</th><th>OR Form</th></tr>
+    <tr><td><strong>Identity</strong></td><td>A AND 1 = A</td><td>A OR 0 = A</td></tr>
+    <tr><td><strong>Null</strong></td><td>A AND 0 = 0</td><td>A OR 1 = 1</td></tr>
+    <tr><td><strong>Idempotent</strong></td><td>A AND A = A</td><td>A OR A = A</td></tr>
+    <tr><td><strong>Complement</strong></td><td>A AND NOT A = 0</td><td>A OR NOT A = 1</td></tr>
+    <tr><td><strong>Double Negation</strong></td><td colspan="2">NOT (NOT A) = A</td></tr>
+    <tr><td><strong>Commutative</strong></td><td>A AND B = B AND A</td><td>A OR B = B OR A</td></tr>
+    <tr><td><strong>Associative</strong></td><td>(A AND B) AND C = A AND (B AND C)</td><td>(A OR B) OR C = A OR (B OR C)</td></tr>
+</table></div>
+
+<h2 id="de-morgan-s-laws-very-important">De Morgan's Laws - VERY IMPORTANT!</h2>
+
+<div class="definition-box">
+    <strong>De Morgan's Laws:</strong> Two rules for converting between AND and OR expressions by using NOT. Essential for simplifying Boolean expressions.
+</div>
+
+<h3 id="the-two-laws">The Two Laws</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Law</th><th>Formula</th><th>In Words</th></tr>
+    <tr><td><strong>First Law</strong></td><td>NOT (A AND B) = (NOT A) OR (NOT B)</td><td>"NOT both" = "either NOT"</td></tr>
+    <tr><td><strong>Second Law</strong></td><td>NOT (A OR B) = (NOT A) AND (NOT B)</td><td>"NOT either" = "both NOT"</td></tr>
+</table></div>
+
+<div class="tip-box">
+    <strong>Memory Trick:</strong> "Break the line, change the sign"<br>
+    When you push NOT through brackets:<br>
+    • AND becomes OR<br>
+    • OR becomes AND<br>
+    • Each term gets inverted
+</div>
+
+<h3 id="de-morgan-s-examples">De Morgan's Examples</h3>
+<div class="example-box">
+    <h4>Example 1: Simplify NOT (A AND B)</h4>
+<pre><code>Using De Morgan's First Law:
+NOT (A AND B) = (NOT A) OR (NOT B)
+
+Verification with truth table:
+A | B | A AND B | NOT(A AND B) | NOT A | NOT B | (NOT A) OR (NOT B)
+0 | 0 |    0    |      1       |   1   |   1   |         1
+0 | 1 |    0    |      1       |   1   |   0   |         1
+1 | 0 |    0    |      1       |   0   |   1   |         1
+1 | 1 |    1    |      0       |   0   |   0   |         0
+
+Both columns match! ✓</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Example 2: Simplify NOT (P OR Q)</h4>
+<pre><code>Using De Morgan's Second Law:
+NOT (P OR Q) = (NOT P) AND (NOT Q)
+
+Real-world meaning:
+"It's NOT raining OR snowing" 
+means
+"It's NOT raining AND it's NOT snowing"</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Example 3: Simplify NOT ((NOT A) AND B)</h4>
+<pre><code>Step 1: Apply De Morgan's First Law
+NOT ((NOT A) AND B) = (NOT (NOT A)) OR (NOT B)
+
+Step 2: Apply Double Negation
+(NOT (NOT A)) = A
+
+Final answer: A OR (NOT B)</code></pre>
+</div>
+
+<h2 id="simplification-techniques">Simplification Techniques</h2>
+
+<h3 id="using-boolean-laws-to-simplify">Using Boolean Laws to Simplify</h3>
+<div class="example-box">
+    <h4>Simplify: A AND (A OR B)</h4>
+<pre><code>Using Absorption Law:
+A AND (A OR B) = A
+
+Proof:
+If A = 0: 0 AND (0 OR B) = 0 AND B = 0 = A ✓
+If A = 1: 1 AND (1 OR B) = 1 AND 1 = 1 = A ✓</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Simplify: (A AND B) OR (A AND NOT B)</h4>
+<pre><code>Step 1: Factor out A (Distributive Law)
+= A AND (B OR NOT B)
+
+Step 2: Apply Complement Law (B OR NOT B = 1)
+= A AND 1
+
+Step 3: Apply Identity Law
+= A
+
+Final answer: A</code></pre>
+</div>
+
+<div class="example-box">
+    <h4>Simplify: NOT A AND NOT B OR NOT A AND B</h4>
+<pre><code>Step 1: Factor out NOT A
+= NOT A AND (NOT B OR B)
+
+Step 2: Apply Complement Law (NOT B OR B = 1)
+= NOT A AND 1
+
+Step 3: Apply Identity Law
+= NOT A
+
+Final answer: NOT A</code></pre>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <ol>
+        <li>Evaluate: (1 AND 0) OR (NOT 0)</li>
+        <li>Simplify using De Morgan: NOT (X OR Y)</li>
+        <li>Simplify: A OR (NOT A AND B)</li>
+        <li>What is NOT (NOT (P AND Q))?</li>
+        <li>Evaluate: NOT (1 AND 1) OR 0</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>(1 AND 0) OR (NOT 0) = 0 OR 1 = 1</li>
+            <li>NOT (X OR Y) = (NOT X) AND (NOT Y)</li>
+            <li>A OR (NOT A AND B) = A OR B (Absorption Law)</li>
+            <li>NOT (NOT (P AND Q)) = P AND Q (Double Negation)</li>
+            <li>NOT (1 AND 1) OR 0 = NOT 1 OR 0 = 0 OR 0 = 0</li>
+        </ol>
+    </details>
+</div>
+
+<h3 id="boolean-in-programming">Boolean in Programming</h3>
+<pre><code>SET age TO 18
+SET hasLicense TO TRUE
+SET hasCar TO FALSE
+
+# AND: both must be true
+IF age &gt;= 17 AND hasLicense = TRUE THEN
+    SEND 'Can drive' TO DISPLAY
+END IF
+
+# OR: at least one must be true
+IF hasCar = TRUE OR hasLicense = TRUE THEN
+    SEND 'Has a car or a license' TO DISPLAY
+END IF
+
+# NOT: reverses the condition
+IF NOT (hasCar = TRUE) THEN
+    SEND 'Needs to get a car' TO DISPLAY
+END IF
+
+# Combining them
+IF (age &gt;= 17 AND hasLicense = TRUE) OR age &gt;= 21 THEN
+    SEND 'Can rent a car' TO DISPLAY
+END IF</code></pre>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Know De Morgan's Laws by heart - they come up frequently!</li>
+        <li>Remember order of precedence: NOT, then AND, then OR</li>
+        <li>Use brackets to make expressions clearer</li>
+        <li>Verify your simplifications with a truth table if unsure</li>
+        <li>A AND NOT A always = 0, A OR NOT A always = 1</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Reading OR as "one or the other but not both". In logic, OR is also true when both are true.</li><li>Ignoring brackets, or applying NOT to the wrong part.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> A = 1 and B = 0. What is A AND NOT B?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">An error</button><button type="button">2</button><button type="button">0</button><button type="button" data-right>1</button></div><p class="why" role="status" hidden>NOT B = 1, and 1 AND 1 = 1.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which statement means &quot;the light is on if it is dark and someone is moving&quot;?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">L = D OR M</button><button type="button" data-right>L = D AND M</button><button type="button">L = NOT D AND M</button><button type="button">L = D AND NOT M</button></div><p class="why" role="status" hidden>Both conditions must be true, so use AND: L = D AND M.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask">A greenhouse fan (F) turns on when the temperature is high (T) or the humidity is high (H), but only if the window is not open (W). <strong class="cmd">Write</strong> a logic statement for F.</p><p class="hint"><b>Write</b> means: produce code, pseudocode or a logic statement in a correct notation.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Uses T OR H</li><li>Uses NOT W</li><li>Combines them correctly with AND and brackets</li></ul><h3>Model answer</h3><p>F = (T OR H) AND NOT W</p><p class="tip"><b>Examiner tip:</b> Underline &quot;and&quot;, &quot;or&quot;, &quot;not&quot; and &quot;but only if&quot; in the question, then turn each into an operator. Use brackets to group what belongs together.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Boolean Expressions. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/boolean-logic/boolean-expressions">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/web-development/css-basics/"><small>Previous</small>CSS Basics</a><a class="on" href="/notes/boolean-logic/truth-tables/"><small>Next</small>Truth Tables</a></nav>
+</main>
+<nav class="side" aria-label="Boolean Logic"><h2>Boolean Logic</h2><ol><li><a href="/notes/boolean-logic/boolean-expressions/" aria-current="page">Boolean Expressions</a></li><li><a href="/notes/boolean-logic/truth-tables/">Truth Tables</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

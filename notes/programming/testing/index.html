@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Testing | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Testing checks that a program works and finds errors. There are three types of error: syntax (breaks the rules of the language, so it won't run, e.g.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/programming/testing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Testing | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Testing checks that a program works and finds errors. There are three types of error: syntax (breaks the rules of the language, so it won't run, e.g.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/programming/testing/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Programming","item":"https://csmasterpro.lol/notes/programming/"},{"@type":"ListItem","position":3,"name":"Testing","item":"https://csmasterpro.lol/notes/programming/testing/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Testing","description":"Testing checks that a program works and finds errors. There are three types of error: syntax (breaks the rules of the language, so it won't run, e.g. a missing bracket), runtime (crashes while running, e.g. dividing by zero) and logic (runs but gives the wrong result, e.g. \u003c instead of \u003c=).","url":"https://csmasterpro.lol/notes/programming/testing/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Programming"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/programming/">Programming</a></nav>
+<h1>Testing</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 2</p>
+<section class="simple"><h2>In simple words</h2><p>Testing checks that a program works and finds errors. There are three types of error: <b>syntax</b> (breaks the rules of the language, so it won't run, e.g. a missing bracket), <b>runtime</b> (crashes while running, e.g. dividing by zero) and <b>logic</b> (runs but gives the wrong result, e.g. &lt; instead of &lt;=). A <b>test plan</b> lists tests with <b>normal</b> data (should be accepted), <b>boundary</b> data (at the very edges of what is allowed) and <b>erroneous</b> data (should be rejected), each with an expected result.</p><p class="picture"><b>Picture it:</b> For ages 11 to 18: normal data is 15, boundary data is 11 and 18, and erroneous data is "abc" or −5.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#three-types-of-error">Three types of error</a></li><li><a href="#reading-python-error-messages">Reading Python error messages</a></li><li><a href="#test-data">Test data</a></li><li><a href="#a-test-plan">A test plan</a></li><li><a href="#finding-logic-errors">Finding logic errors</a></li></ul></nav>
+<div class="text"><h2 id="errors-and-testing">Errors and Testing</h2>
+<p class="spec-ref">Specification 2.1.3, 2.1.4, 2.1.5, 2.1.6</p>
+
+<h3 id="three-types-of-error">Three types of error</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Type</th><th>What happens</th><th>Example</th></tr>
+    <tr><td><strong>Syntax error</strong></td><td>The code breaks the rules of the language, so it will not run at all. The translator reports it.</td><td><code>if score &gt; 10</code> with the colon missing; <code>pritn("Hi")</code></td></tr>
+    <tr><td><strong>Logic error</strong></td><td>The program runs but gives the wrong result. Hardest to spot, because there is no error message.</td><td>Using <code>&gt;</code> instead of <code>&gt;=</code>; <code>average = a + b / 2</code> without brackets</td></tr>
+    <tr><td><strong>Runtime error</strong></td><td>The program crashes while running.</td><td>Dividing by zero, an index outside the list, <code>int("abc")</code>, a missing file</td></tr>
+</table></div>
+
+<h3 id="reading-python-error-messages">Reading Python error messages</h3>
+<p>The last line tells you the <strong>type</strong> of error; the line number tells you <strong>where</strong> to look.</p>
+<div class="wide"><table class="notes-table">
+    <tr><th>Message</th><th>Usual cause</th></tr>
+    <tr><td><code>SyntaxError</code></td><td>Missing colon, bracket or quote; misspelt keyword</td></tr>
+    <tr><td><code>IndentationError</code></td><td>Lines inside a block are not lined up</td></tr>
+    <tr><td><code>NameError</code></td><td>Variable used before it is created, often a typo</td></tr>
+    <tr><td><code>TypeError</code></td><td>Mixing types, e.g. <code>"Age: " + 15</code></td></tr>
+    <tr><td><code>ValueError</code></td><td>Converting text that isn't a number, e.g. <code>int("ten")</code></td></tr>
+    <tr><td><code>IndexError</code></td><td>Index past the end of a list or string</td></tr>
+    <tr><td><code>ZeroDivisionError</code></td><td>Dividing by 0</td></tr>
+</table></div>
+
+<h3 id="test-data">Test data</h3>
+<ul>
+    <li><strong>Normal:</strong> sensible data that should be accepted.</li>
+    <li><strong>Boundary:</strong> data at the very edge of the allowed range, which should still be accepted.</li>
+    <li><strong>Erroneous:</strong> data that should be rejected: outside the range, or the wrong type.</li>
+</ul>
+
+<h3 id="a-test-plan">A test plan</h3>
+<div class="example-box">
+    A school club accepts ages 11 to 18.
+    <div class="wide"><table class="notes-table">
+        <tr><th>Test</th><th>Type</th><th>Data</th><th>Expected result</th></tr>
+        <tr><td>1</td><td>Normal</td><td>15</td><td>Accepted</td></tr>
+        <tr><td>2</td><td>Boundary</td><td>11</td><td>Accepted</td></tr>
+        <tr><td>3</td><td>Boundary</td><td>18</td><td>Accepted</td></tr>
+        <tr><td>4</td><td>Erroneous (just below)</td><td>10</td><td>Rejected with a message</td></tr>
+        <tr><td>5</td><td>Erroneous (just above)</td><td>19</td><td>Rejected with a message</td></tr>
+        <tr><td>6</td><td>Erroneous (wrong type)</td><td>"twelve"</td><td>Rejected, program does not crash</td></tr>
+    </table></div>
+    A full test plan also has columns for the <strong>actual result</strong> and whether the test <strong>passed</strong>.
+</div>
+
+<h3 id="finding-logic-errors">Finding logic errors</h3>
+<p>Use a <strong>trace table</strong>: follow the program line by line and record each variable's value. Where the table differs from what you expected is where the logic error is.</p>
+
+<div class="tip-box">
+    <strong>Exam tip:</strong> testing values just inside <em>and</em> just outside each limit is the best way to catch <code>&gt;</code> / <code>&gt;=</code> mistakes.
+</div></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>Syntax errors stop a program running; logic errors give wrong results; runtime errors crash it while it runs.</li><li>Test with normal, boundary (at the limits) and erroneous (should be rejected) data.</li><li>A test plan lists each test, its data, the expected result and the actual result.</li><li>Trace tables help find logic errors by tracking variable values line by line.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Calling a wrong answer a syntax error. If it runs and gives the wrong result, it's a logic error.</li><li>Leaving out the expected result in a test plan. Every test needs one.</li><li>Choosing "boundary" values that are nowhere near the limits.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> A program runs, but the average it calculates is always too big. Which type of error is this?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">Syntax error</button><button type="button">Runtime error</button><button type="button" data-right>Logic error</button><button type="button">Validation error</button></div><p class="why" role="status" hidden>The program runs without crashing but gives the wrong result, so it is a logic error.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Valid quantities are 1 to 50. Which is boundary test data?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">−3</button><button type="button">&quot;ten&quot;</button><button type="button" data-right>50</button><button type="button">25</button></div><p class="why" role="status" hidden>50 is right on the edge of the valid range. 25 is normal; &quot;ten&quot; and −3 are erroneous.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask">A program accepts exam marks from 0 to 100. <strong class="cmd">Complete</strong> a test plan with one example each of normal, boundary and erroneous test data, and the expected result of each.</p><p class="hint"><b>Complete</b> means: fill in the table, diagram or algorithm you are given.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Normal, e.g. 56 → accepted</li><li>Boundary, e.g. 0 or 100 → accepted</li><li>Erroneous, e.g. &quot;abc&quot; or −7 → rejected with an error message</li></ul><h3>Model answer</h3><p>Normal: 56, accepted. Boundary: 100, accepted. Erroneous: &quot;abc&quot;, rejected with an error message.</p><p class="tip"><b>Examiner tip:</b> Always give the expected result. Erroneous data should be rejected safely, not crash the program.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Testing. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/programming/testing">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/readable-code/"><small>Previous</small>Readable Code</a><a class="on" href="/notes/data-representation/binary-numbers/"><small>Next</small>Binary Numbers</a></nav>
+</main>
+<nav class="side" aria-label="Programming"><h2>Programming</h2><ol><li><a href="/notes/programming/data-types/">Data Types</a></li><li><a href="/notes/programming/variables-and-constants/">Variables &amp; Constants</a></li><li><a href="/notes/programming/operators/">Operators</a></li><li><a href="/notes/programming/selection-if-else/">Selection (IF/ELSE)</a></li><li><a href="/notes/programming/iteration-loops/">Iteration (Loops)</a></li><li><a href="/notes/programming/arrays/">Arrays</a></li><li><a href="/notes/programming/functions-and-procedures/">Functions &amp; Procedures</a></li><li><a href="/notes/programming/local-and-global-variables/">Local &amp; Global Variables</a></li><li><a href="/notes/programming/validation-techniques/">Validation Techniques</a></li><li><a href="/notes/programming/validation/">Validation</a></li><li><a href="/notes/programming/string-handling/">String Handling</a></li><li><a href="/notes/programming/data-structures/">Data Structures</a></li><li><a href="/notes/programming/file-handling/">File Handling</a></li><li><a href="/notes/programming/readable-code/">Readable Code</a></li><li><a href="/notes/programming/testing/" aria-current="page">Testing</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

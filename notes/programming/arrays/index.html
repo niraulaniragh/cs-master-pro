@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Arrays | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="An array stores many values of the same data type under one name. Each value has a numbered position called an index (starting at 0 in Pearson pseudocode).">
+<link rel="canonical" href="https://csmasterpro.lol/notes/programming/arrays/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Arrays | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="An array stores many values of the same data type under one name. Each value has a numbered position called an index (starting at 0 in Pearson pseudocode).">
+<meta property="og:url" content="https://csmasterpro.lol/notes/programming/arrays/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Programming","item":"https://csmasterpro.lol/notes/programming/"},{"@type":"ListItem","position":3,"name":"Arrays","item":"https://csmasterpro.lol/notes/programming/arrays/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Arrays","description":"An array stores many values of the same data type under one name. Each value has a numbered position called an index (starting at 0 in Pearson pseudocode). A 2D array is a grid with rows and columns, like a table or a game board: board[row, column].","url":"https://csmasterpro.lol/notes/programming/arrays/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Programming"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/programming/">Programming</a></nav>
+<h1>Arrays</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 2</p>
+<section class="simple"><h2>In simple words</h2><p>An <b>array</b> stores many values of the <b>same data type</b> under <b>one name</b>. Each value has a numbered position called an <b>index</b> (starting at 0 in Pearson pseudocode). A <b>2D array</b> is a grid with rows and columns, like a table or a game board: <code>board[row, column]</code>. Arrays let one loop process lots of data instead of needing many separate variables.</p><p class="picture"><b>Picture it:</b> A row of numbered lockers (1D), or cinema seats found by row and seat number (2D).</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-use-arrays">Why Use Arrays?</a></li><li><a href="#key-concepts">Key Concepts</a></li><li><a href="#visual-representation">Visual Representation</a></li><li><a href="#declaring-and-using-arrays">Declaring and Using Arrays</a></li><li><a href="#looping-through-arrays">Looping Through Arrays</a></li><li><a href="#common-array-operations">Common Array Operations</a></li><li><a href="#2d-arrays-tables-grids">2D Arrays (Tables/Grids)</a></li></ul></nav>
+<div class="text"><h2 id="arrays">Arrays</h2>
+<div class="definition-box">
+    <strong>Array:</strong> A data structure that stores multiple values of the SAME type under ONE name, where each value is accessed by its index (position number). Think of it as a row of numbered boxes.
+</div>
+
+<h3 id="why-use-arrays">Why Use Arrays?</h3>
+<p>Without arrays, storing 100 student scores would need 100 separate variables! Arrays let you store and process large amounts of related data efficiently.</p>
+
+<h3 id="key-concepts">Key Concepts</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td><strong>Index</strong></td><td>Position number (usually starts at 0)</td><td>scores[0] is the first element</td></tr>
+    <tr><td><strong>Element</strong></td><td>Individual value stored in the array</td><td>The value 85 at position 2</td></tr>
+    <tr><td><strong>Length/Size</strong></td><td>Number of elements in the array</td><td>An array with 5 elements</td></tr>
+</table></div>
+
+<h3 id="visual-representation">Visual Representation</h3>
+<div class="example-box">
+    <h4>Array: names = ["Alice", "Bob", "Charlie", "Diana"]</h4>
+<pre><code>Index:     0        1        2          3
+        ┌────────┬────────┬──────────┬────────┐
+        │ Alice  │  Bob   │ Charlie  │ Diana  │
+        └────────┴────────┴──────────┴────────┘
+        
+names[0] = "Alice"     (first element)
+names[1] = "Bob"       (second element)
+names[2] = "Charlie"   (third element)
+names[3] = "Diana"     (fourth element, LAST)
+names[4] = ERROR!      (index out of bounds)</code></pre>
+</div>
+
+<h3 id="declaring-and-using-arrays">Declaring and Using Arrays</h3>
+<pre><code><i class="c"># Creating arrays</i>
+scores = [<i class="n">85</i>, <i class="n">92</i>, <i class="n">78</i>, <i class="n">95</i>, <i class="n">88</i>]      <i class="c"># Array of 5 integers</i>
+names = [<i class="s">&quot;Alice&quot;</i>, <i class="s">&quot;Bob&quot;</i>, <i class="s">&quot;Charlie&quot;</i>] <i class="c"># Array of 3 strings</i>
+empty = []                          <i class="c"># Empty array</i>
+
+<i class="c"># Accessing elements (0-indexed!)</i>
+firstScore = scores[<i class="n">0</i>]    <i class="c"># 85</i>
+lastScore = scores[<i class="n">4</i>]     <i class="c"># 88</i>
+
+<i class="c"># Changing elements</i>
+scores[<i class="n">2</i>] = <i class="n">80</i>            <i class="c"># Change 78 to 80</i>
+
+<i class="c"># Getting array length</i>
+size = len(scores)        <i class="c"># 5</i></code></pre>
+
+<h3 id="looping-through-arrays">Looping Through Arrays</h3>
+<pre><code># Method 1: using the index
+FOR i FROM 0 TO LENGTH(scores) - 1 DO
+    SEND scores[i] TO DISPLAY
+END FOR
+
+# Method 2: going through each item
+FOR EACH score FROM scores DO
+    SEND score TO DISPLAY
+END FOREACH</code></pre>
+
+<h3 id="common-array-operations">Common Array Operations</h3>
+
+<h4>Find the total/sum</h4>
+<pre><code>SET total TO 0
+FOR i FROM 0 TO LENGTH(scores) - 1 DO
+    SET total TO total + scores[i]
+END FOR
+SEND 'Total: ' &amp; total TO DISPLAY</code></pre>
+
+<h4>Find the average</h4>
+<pre><code>SET total TO 0
+FOR i FROM 0 TO LENGTH(scores) - 1 DO
+    SET total TO total + scores[i]
+END FOR
+SET average TO total / LENGTH(scores)
+SEND 'Average: ' &amp; average TO DISPLAY</code></pre>
+
+<h4>Find the maximum</h4>
+<pre><code>SET max TO scores[0]              # assume the first is the largest
+FOR i FROM 1 TO LENGTH(scores) - 1 DO
+    IF scores[i] &gt; max THEN
+        SET max TO scores[i]
+    END IF
+END FOR
+SEND 'Maximum: ' &amp; max TO DISPLAY</code></pre>
+
+<h3 id="2d-arrays-tables-grids">2D Arrays (Tables/Grids)</h3>
+<p>Arrays can have multiple dimensions - like a table with rows and columns.</p>
+
+<div class="example-box">
+    <h4>2D Array: A 3x3 grid</h4>
+<pre><code>grid = [[1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]]
+
+        Col 0  Col 1  Col 2
+Row 0  [  1  ,   2  ,   3  ]
+Row 1  [  4  ,   5  ,   6  ]
+Row 2  [  7  ,   8  ,   9  ]
+
+grid[0][0] = 1   (row 0, column 0)
+grid[1][2] = 6   (row 1, column 2)
+grid[2][1] = 8   (row 2, column 1)</code></pre>
+</div>
+
+<p class="warning">⚠️ <strong>Common Error - Index Out of Bounds:</strong><br>
+If an array has 5 elements (indices 0-4), accessing index 5 causes an error!<br>
+Always use <code>LENGTH(array) - 1</code> as the maximum valid index.</p>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Arrays are 0-indexed: first element is at index 0</li>
+        <li>Last valid index = LENGTH - 1</li>
+        <li>All elements should be the same data type</li>
+        <li>Use loops to process arrays - don't write repetitive code</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Off-by-one: an array of 5 items has indexes 0 to 4, so names[5] doesn't exist.</li><li>Putting different data types in one array. Use a record for related values of different types.</li><li>Swapping the row and column in a 2D array.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> SET scores TO [12, 7, 19, 4]. What is scores[2]?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">4</button><button type="button">7</button><button type="button">12</button><button type="button" data-right>19</button></div><p class="why" role="status" hidden>Indexes start at 0: scores[0] = 12, scores[1] = 7, scores[2] = 19.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> What is the best way to store the marks of 30 students in 5 tests?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button" data-right>A 2D array with 30 rows and 5 columns</button><button type="button">A single string</button><button type="button">30 separate variables</button><button type="button">A 1D array of 5 items</button></div><p class="why" role="status" hidden>A grid of students × tests fits a 2D array: marks[student, test].</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Explain</strong> why an array would be used to store the names of 30 students, rather than 30 separate variables.</p><p class="hint"><b>Explain</b> means: make a point, then justify it with &quot;because&quot;, &quot;so&quot; or &quot;which means&quot;. At least one mark is for the reasoning.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>All the names are stored under one identifier</li><li>A loop can process every name using the index, so the code is shorter / easier to change</li></ul><h3>Model answer</h3><p>An array stores all 30 names under one name, so a single loop can use the index to process every name. The code is much shorter and easier to change than writing the same instructions for 30 separate variables.</p><p class="tip"><b>Examiner tip:</b> Benefits of arrays nearly always link to loops: &quot;one name plus an index, so one loop can process them all&quot;.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Arrays. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/programming/arrays">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/programming/iteration-loops/"><small>Previous</small>Iteration (Loops)</a><a class="on" href="/notes/programming/functions-and-procedures/"><small>Next</small>Functions &amp; Procedures</a></nav>
+</main>
+<nav class="side" aria-label="Programming"><h2>Programming</h2><ol><li><a href="/notes/programming/data-types/">Data Types</a></li><li><a href="/notes/programming/variables-and-constants/">Variables &amp; Constants</a></li><li><a href="/notes/programming/operators/">Operators</a></li><li><a href="/notes/programming/selection-if-else/">Selection (IF/ELSE)</a></li><li><a href="/notes/programming/iteration-loops/">Iteration (Loops)</a></li><li><a href="/notes/programming/arrays/" aria-current="page">Arrays</a></li><li><a href="/notes/programming/functions-and-procedures/">Functions &amp; Procedures</a></li><li><a href="/notes/programming/local-and-global-variables/">Local &amp; Global Variables</a></li><li><a href="/notes/programming/validation-techniques/">Validation Techniques</a></li><li><a href="/notes/programming/validation/">Validation</a></li><li><a href="/notes/programming/string-handling/">String Handling</a></li><li><a href="/notes/programming/data-structures/">Data Structures</a></li><li><a href="/notes/programming/file-handling/">File Handling</a></li><li><a href="/notes/programming/readable-code/">Readable Code</a></li><li><a href="/notes/programming/testing/">Testing</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

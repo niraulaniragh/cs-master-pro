@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Mobile Networks | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Mobile networks send data by radio between phones and cell masts. Each generation is faster: 3G made mobile internet practical, 4G made HD video streaming and…">
+<link rel="canonical" href="https://csmasterpro.lol/notes/networks/mobile-networks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Mobile Networks | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Mobile networks send data by radio between phones and cell masts. Each generation is faster: 3G made mobile internet practical, 4G made HD video streaming and…">
+<meta property="og:url" content="https://csmasterpro.lol/notes/networks/mobile-networks/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Networks & Internet","item":"https://csmasterpro.lol/notes/networks/"},{"@type":"ListItem","position":3,"name":"Mobile Networks","item":"https://csmasterpro.lol/notes/networks/mobile-networks/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Mobile Networks","description":"Mobile networks send data by radio between phones and cell masts. Each generation is faster: 3G made mobile internet practical, 4G made HD video streaming and video calls normal, and 5G brings much higher speeds, much lower latency (delay) and support for far more devices at once, which helps things…","url":"https://csmasterpro.lol/notes/networks/mobile-networks/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Networks & Internet"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/networks/">Networks &amp; Internet</a></nav>
+<h1>Mobile Networks</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>Mobile networks send data by radio between phones and <b>cell masts</b>. Each generation is faster: <b>3G</b> made mobile internet practical, <b>4G</b> made HD video streaming and video calls normal, and <b>5G</b> brings much higher speeds, much lower <b>latency</b> (delay) and support for far more devices at once, which helps things like self-driving cars and smart cities. Newer generations need more masts and have a shorter range, so coverage takes time to spread.</p><p class="picture"><b>Picture it:</b> Each generation widens the motorway (speed), shortens the queue at the junctions (latency) and lets more cars on (devices).</p></section>
+<div class="text"><h2 id="mobile-communication-3g-4g-and-5g">Mobile Communication: 3G, 4G and 5G</h2>
+<p class="spec-ref">Specification 5.1.8</p>
+<p>Mobile phones connect to masts that link into the wider network. Each new "generation" (G) brings faster data, lower <strong>latency</strong> (delay) and room for more devices.</p>
+
+<div class="wide"><table class="notes-table">
+    <tr><th>Generation</th><th>Introduced</th><th>What it made possible</th></tr>
+    <tr><td>1G</td><td>1980s</td><td>Analogue voice calls only</td></tr>
+    <tr><td>2G</td><td>1990s</td><td>Digital calls and text messages (SMS)</td></tr>
+    <tr><td><strong>3G</strong></td><td>2000s</td><td>Mobile internet: web browsing, email and video calls, at a few Mbps</td></tr>
+    <tr><td><strong>4G</strong></td><td>2010s</td><td>Fast mobile broadband (typically tens of Mbps): HD video streaming, video calls and online gaming on the move</td></tr>
+    <tr><td><strong>5G</strong></td><td>From 2019</td><td>Much faster (hundreds of Mbps, up to several Gbps), with very low latency and far more connected devices: smart cities, connected cars, remote surgery, the Internet of Things</td></tr>
+</table></div>
+
+<h3 id="trade-offs-of-newer-generations">Trade-offs of newer generations</h3>
+<ul>
+    <li>Higher frequencies carry more data but travel shorter distances, so 5G needs many more masts.</li>
+    <li>Coverage starts in cities, which can widen the gap with rural areas.</li>
+    <li>Upgrading networks is expensive, and older phones can't use the newer networks.</li>
+</ul></div>
+<section class="keys"><h2>Key points to remember</h2><ul><li>Each generation brings faster speeds, lower latency and more capacity.</li><li>3G brought mobile internet; 4G fast mobile broadband and HD streaming.</li><li>5G gives very high speeds, very low latency and supports huge numbers of devices.</li><li>5G needs many more masts because its signals travel shorter distances.</li></ul></section>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying 5G is just "faster". Its low latency and capacity for many devices matter just as much.</li><li>Confusing mobile data (cell masts) with Wi-Fi (a local wireless access point).</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> Which is a key advantage of 5G over 4G?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">It doesn't need masts</button><button type="button">It only works indoors</button><button type="button" data-right>Lower latency and support for many more devices</button><button type="button">It uses cables</button></div><p class="why" role="status" hidden>5G cuts the delay and can serve many more connected devices at once, as well as being faster.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> What does latency mean?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">The size of a file</button><button type="button">The number of masts</button><button type="button" data-right>The delay before data arrives</button><button type="button">Your data allowance</button></div><p class="why" role="status" hidden>Latency is the delay in a connection. Low latency matters for gaming, video calls and remote control.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>2 marks</span></h2><p class="ask"><strong class="cmd">Explain</strong> one benefit of 5G for self-driving cars.</p><p class="hint"><b>Explain</b> means: make a point, then justify it with &quot;because&quot;, &quot;so&quot; or &quot;which means&quot;. At least one mark is for the reasoning.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>5G has very low latency (or high speed)</li><li>… so cars can send and receive information about traffic and hazards almost instantly and react in time</li></ul><h3>Model answer</h3><p>5G has very low latency, so a self-driving car can receive information about hazards and other vehicles almost instantly and react in time.</p><p class="tip"><b>Examiner tip:</b> Match the 5G feature (speed, latency, number of devices) to the need in the scenario.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Mobile Networks. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/networks/mobile-networks">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/networks/network-hardware/"><small>Previous</small>Network Hardware</a><a class="on" href="/notes/networks/protocols/"><small>Next</small>Protocols</a></nav>
+</main>
+<nav class="side" aria-label="Networks &amp; Internet"><h2>Networks &amp; Internet</h2><ol><li><a href="/notes/networks/network-types-lan-wan/">Network Types (LAN/WAN)</a></li><li><a href="/notes/networks/data-speeds/">Data Speeds</a></li><li><a href="/notes/networks/network-topologies/">Network Topologies</a></li><li><a href="/notes/networks/network-hardware/">Network Hardware</a></li><li><a href="/notes/networks/mobile-networks/" aria-current="page">Mobile Networks</a></li><li><a href="/notes/networks/protocols/">Protocols</a></li><li><a href="/notes/networks/tcp-ip-layers/">TCP/IP Layers</a></li><li><a href="/notes/networks/the-internet-and-the-www/">The Internet &amp; the WWW</a></li><li><a href="/notes/networks/ip-addresses-and-dns/">IP Addresses &amp; DNS</a></li><li><a href="/notes/networks/network-security/">Network Security</a></li><li><a href="/notes/networks/security-threats/">Security Threats</a></li><li><a href="/notes/networks/security-prevention/">Security Prevention</a></li><li><a href="/notes/networks/finding-and-fixing-weaknesses/">Finding &amp; Fixing Weaknesses</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

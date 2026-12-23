@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Bubble Sort | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A bubble sort goes through the list comparing each pair of neighbours and swapping them if they are in the wrong order.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/problem-solving/bubble-sort/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Bubble Sort | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A bubble sort goes through the list comparing each pair of neighbours and swapping them if they are in the wrong order.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/problem-solving/bubble-sort/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Problem Solving","item":"https://csmasterpro.lol/notes/problem-solving/"},{"@type":"ListItem","position":3,"name":"Bubble Sort","item":"https://csmasterpro.lol/notes/problem-solving/bubble-sort/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Bubble Sort","description":"A bubble sort goes through the list comparing each pair of neighbours and swapping them if they are in the wrong order. One full pass pushes the largest value to the end. It keeps doing passes until a whole pass makes no swaps, which means the list is sorted.","url":"https://csmasterpro.lol/notes/problem-solving/bubble-sort/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Problem Solving"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/problem-solving/">Problem Solving</a></nav>
+<h1>Bubble Sort</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1 & 2</p>
+<section class="simple"><h2>In simple words</h2><p>A <b>bubble sort</b> goes through the list comparing <b>each pair of neighbours</b> and swapping them if they are in the wrong order. One full pass pushes the largest value to the end. It keeps doing passes until a whole pass makes <b>no swaps</b>, which means the list is sorted.</p><p class="picture"><b>Picture it:</b> Bubbles in a fizzy drink: the biggest rise to the top one at a time.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#how-bubble-sort-works">How Bubble Sort Works</a></li><li><a href="#complete-walkthrough-example">Complete Walkthrough Example</a></li><li><a href="#pseudocode-implementation">Pseudocode Implementation</a></li><li><a href="#efficiency-analysis">Efficiency Analysis</a></li><li><a href="#why-bubble-sort">Why &quot;Bubble&quot; Sort?</a></li><li><a href="#advantages">Advantages</a></li><li><a href="#disadvantages">Disadvantages</a></li></ul></nav>
+<div class="text"><h2 id="bubble-sort-algorithm">Bubble Sort Algorithm</h2>
+<div class="definition-box">
+    <strong>Bubble Sort:</strong> A simple sorting algorithm that repeatedly steps through the list, compares adjacent pairs of elements, and swaps them if they're in the wrong order. Larger values "bubble up" to the end of the list with each pass.
+</div>
+
+<h3 id="how-bubble-sort-works">How Bubble Sort Works</h3>
+<ol>
+    <li>Start at the beginning of the list</li>
+    <li>Compare the first two adjacent elements</li>
+    <li>If they're in the wrong order, <strong>swap</strong> them</li>
+    <li>Move to the next pair and repeat</li>
+    <li>When you reach the end, that's one <strong>"pass"</strong></li>
+    <li>The largest unsorted item is now in its correct position</li>
+    <li>Repeat passes until no more swaps are needed</li>
+</ol>
+
+<h3 id="complete-walkthrough-example">Complete Walkthrough Example</h3>
+<div class="example-box">
+    <h4>Sorting [5, 3, 8, 1, 2] in ascending order</h4>
+<pre><code>PASS 1:
+[5, 3, 8, 1, 2]  Compare 5 and 3: 5 > 3, SWAP
+[3, 5, 8, 1, 2]  Compare 5 and 8: 5 < 8, no swap
+[3, 5, 8, 1, 2]  Compare 8 and 1: 8 > 1, SWAP
+[3, 5, 1, 8, 2]  Compare 8 and 2: 8 > 2, SWAP
+[3, 5, 1, 2, 8]  ← 8 is now in final position ✓
+
+PASS 2:
+[3, 5, 1, 2, 8]  Compare 3 and 5: 3 < 5, no swap
+[3, 5, 1, 2, 8]  Compare 5 and 1: 5 > 1, SWAP
+[3, 1, 5, 2, 8]  Compare 5 and 2: 5 > 2, SWAP
+[3, 1, 2, 5, 8]  ← 5 is now in final position ✓
+
+PASS 3:
+[3, 1, 2, 5, 8]  Compare 3 and 1: 3 > 1, SWAP
+[1, 3, 2, 5, 8]  Compare 3 and 2: 3 > 2, SWAP
+[1, 2, 3, 5, 8]  ← 3 is now in final position ✓
+
+PASS 4:
+[1, 2, 3, 5, 8]  Compare 1 and 2: 1 < 2, no swap
+[1, 2, 3, 5, 8]  ← No swaps = DONE! ✓
+
+Final sorted array: [1, 2, 3, 5, 8]</code></pre>
+</div>
+
+<h3 id="pseudocode-implementation">Pseudocode Implementation</h3>
+<pre><code>PROCEDURE bubbleSort (list)
+BEGIN PROCEDURE
+    SET last TO LENGTH(list) - 1
+
+    REPEAT                                # each repeat is one pass
+        SET swapped TO FALSE
+
+        FOR j FROM 0 TO last - 1 DO       # compare each pair of neighbours
+            IF list[j] &gt; list[j + 1] THEN
+                # Swap the two items
+                SET temp TO list[j]
+                SET list[j] TO list[j + 1]
+                SET list[j + 1] TO temp
+                SET swapped TO TRUE
+            END IF
+        END FOR
+
+        SET last TO last - 1              # the biggest item is now in place
+    UNTIL swapped = FALSE                 # a pass with no swaps means it's sorted
+END PROCEDURE</code></pre>
+
+<h3 id="efficiency-analysis">Efficiency Analysis</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Case</th><th>Comparisons</th><th>When This Happens</th></tr>
+    <tr><td><strong>Best Case</strong></td><td>O(n)</td><td>Already sorted (with optimization)</td></tr>
+    <tr><td><strong>Worst Case</strong></td><td>O(n²)</td><td>Reverse sorted [5,4,3,2,1]</td></tr>
+    <tr><td><strong>Average Case</strong></td><td>O(n²)</td><td>Random order</td></tr>
+</table></div>
+
+<h3 id="why-bubble-sort">Why "Bubble" Sort?</h3>
+<p>The name comes from the way larger elements "bubble up" to the top (end) of the list, like bubbles rising in water. Each pass guarantees the largest unsorted element reaches its final position.</p>
+
+<h3 id="advantages">Advantages</h3>
+<ul>
+    <li><strong>Simple:</strong> Easy to understand and implement</li>
+    <li><strong>In-place:</strong> Doesn't need extra memory (sorts within the array)</li>
+    <li><strong>Stable:</strong> Equal elements stay in their original relative order</li>
+    <li><strong>Adaptive:</strong> Fast if data is nearly sorted (with optimization)</li>
+</ul>
+
+<h3 id="disadvantages">Disadvantages</h3>
+<ul>
+    <li><strong>Very slow:</strong> O(n²) makes it impractical for large datasets</li>
+    <li><strong>Many swaps:</strong> Moves elements one position at a time</li>
+    <li><strong>Inefficient:</strong> Other algorithms (merge sort, quicksort) are much faster</li>
+</ul>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>Show your working clearly - write out each comparison and swap</li>
+        <li>Remember: after pass k, the last k items are in their final positions</li>
+        <li>The optimization (checking for swaps) can make it O(n) for sorted data</li>
+        <li>Bubble sort is mainly used for educational purposes, not real applications</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Stopping after one pass. One pass only guarantees that the largest item is in place.</li><li>Comparing items that are not next to each other.</li><li>Forgetting the stopping rule: the sort ends after a pass with no swaps.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> After the first pass of a bubble sort into ascending order, what is guaranteed?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">Half of the list is sorted</button><button type="button" data-right>The largest item is last</button><button type="button">The smallest item is first</button><button type="button">The whole list is sorted</button></div><p class="why" role="status" hidden>The largest value wins every comparison it is part of, so it is carried all the way to the end in the first pass.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> How does a bubble sort know the list is sorted?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">When the middle item is found</button><button type="button">When the first item is the smallest</button><button type="button" data-right>When a pass makes no swaps</button><button type="button">After exactly n passes</button></div><p class="why" role="status" hidden>If a whole pass makes no swaps, every neighbouring pair is in order, so the list is sorted.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask"><strong class="cmd">Perform</strong> the first pass of a bubble sort that puts this list into ascending order. Show the list after each comparison.</p><pre><code>[5, 1, 4, 2]</code></pre><p class="hint"><b>Perform</b> means: carry out the process step by step, showing each stage.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>5 and 1 are swapped: [1, 5, 4, 2]</li><li>5 and 4 are swapped: [1, 4, 5, 2]</li><li>5 and 2 are swapped: [1, 4, 2, 5] at the end of the pass</li></ul><h3>Model answer</h3><p>Compare 5 and 1: swap → [1, 5, 4, 2]. Compare 5 and 4: swap → [1, 4, 5, 2]. Compare 5 and 2: swap → [1, 4, 2, 5]. After the first pass, 5 is in its final place.</p><p class="tip"><b>Examiner tip:</b> Write the list out again after every comparison. Marks are given for each correct step, even if a later one goes wrong.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Bubble Sort. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/problem-solving/bubble-sort">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/problem-solving/binary-search/"><small>Previous</small>Binary Search</a><a class="on" href="/notes/problem-solving/merge-sort/"><small>Next</small>Merge Sort</a></nav>
+</main>
+<nav class="side" aria-label="Problem Solving"><h2>Problem Solving</h2><ol><li><a href="/notes/problem-solving/algorithms-and-flowcharts/">Algorithms &amp; Flowcharts</a></li><li><a href="/notes/problem-solving/pseudocode/">Pseudocode</a></li><li><a href="/notes/problem-solving/linear-search/">Linear Search</a></li><li><a href="/notes/problem-solving/binary-search/">Binary Search</a></li><li><a href="/notes/problem-solving/bubble-sort/" aria-current="page">Bubble Sort</a></li><li><a href="/notes/problem-solving/merge-sort/">Merge Sort</a></li><li><a href="/notes/problem-solving/comparing-algorithms/">Comparing Algorithms</a></li><li><a href="/notes/problem-solving/trace-tables/">Trace Tables</a></li><li><a href="/notes/problem-solving/flowchart-examples/">Flowchart Examples</a></li><li><a href="/notes/problem-solving/pseudocode-examples/">Pseudocode Examples</a></li><li><a href="/notes/problem-solving/decomposition/">Decomposition</a></li><li><a href="/notes/problem-solving/abstraction/">Abstraction</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

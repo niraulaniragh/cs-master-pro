@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Images | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A bitmap image is a grid of pixels, and each pixel's colour is stored as a binary number. Resolution is the number of pixels (width × height).">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/images/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Images | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A bitmap image is a grid of pixels, and each pixel's colour is stored as a binary number. Resolution is the number of pixels (width × height).">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/images/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Images","item":"https://csmasterpro.lol/notes/data-representation/images/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Images","description":"A bitmap image is a grid of pixels, and each pixel's colour is stored as a binary number. Resolution is the number of pixels (width × height). Colour depth is the number of bits per pixel: n bits give 2ⁿ colours. More pixels or more bits give better quality but a bigger file.","url":"https://csmasterpro.lol/notes/data-representation/images/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Images</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>A bitmap image is a grid of <b>pixels</b>, and each pixel's colour is stored as a binary number. <b>Resolution</b> is the number of pixels (width × height). <b>Colour depth</b> is the number of bits per pixel: n bits give 2ⁿ colours. More pixels or more bits give better quality but a <b>bigger file</b>. File size in bits = width × height × colour depth; divide by 8 for bytes.</p><p class="picture"><b>Picture it:</b> A mosaic: more, smaller tiles (resolution) and more tile colours (colour depth) make a more realistic picture, but use more tiles.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#key-terms-learn-these-definitions">Key Terms - Learn These Definitions!</a></li><li><a href="#resolution-explained">Resolution Explained</a></li><li><a href="#color-depth-explained">Color Depth Explained</a></li><li><a href="#file-size-calculations-exam-essential">FILE SIZE CALCULATIONS - EXAM ESSENTIAL!</a></li><li><a href="#unit-conversions-memorize">Unit Conversions - MEMORIZE!</a></li><li><a href="#worked-example-1-full-working">Worked Example 1 - FULL WORKING</a></li><li><a href="#worked-example-2">Worked Example 2</a></li><li><a href="#worked-example-3-small-image">Worked Example 3 - Small Image</a></li><li><a href="#24-bit-true-color-explained">24-bit True Color Explained</a></li><li><a href="#quality-vs-file-size-trade-off">Quality vs File Size Trade-off</a></li><li><a href="#practice-questions">Practice Questions</a></li></ul></nav>
+<div class="text"><h2 id="image-representation">Image Representation</h2>
+<div class="definition-box">
+    <strong>Bitmap Image:</strong> A digital image made up of a grid of tiny squares called pixels (picture elements). Each pixel stores color information as binary data. The image is essentially a map of bits.
+</div>
+
+<h3 id="key-terms-learn-these-definitions">Key Terms - Learn These Definitions!</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Term</th><th>Definition</th><th>Example</th></tr>
+    <tr><td><strong>Pixel</strong></td><td>Smallest single point in an image - one colored square</td><td>A single dot of color</td></tr>
+    <tr><td><strong>Resolution</strong></td><td>Total number of pixels (Width × Height)</td><td>1920 × 1080 = 2,073,600 pixels</td></tr>
+    <tr><td><strong>Color Depth</strong></td><td>Number of bits used to represent each pixel's color</td><td>24-bit = 16.7 million colors</td></tr>
+    <tr><td><strong>Metadata</strong></td><td>Additional information stored about the image</td><td>Date taken, camera model, GPS location</td></tr>
+</table></div>
+
+<h3 id="resolution-explained">Resolution Explained</h3>
+<p>Resolution determines how much detail an image can show:</p>
+<div class="wide"><table class="notes-table">
+    <tr><th>Resolution</th><th>Name</th><th>Total Pixels</th><th>Use</th></tr>
+    <tr><td>640 × 480</td><td>VGA</td><td>307,200</td><td>Old monitors, low quality</td></tr>
+    <tr><td>1280 × 720</td><td>HD (720p)</td><td>921,600</td><td>Web videos</td></tr>
+    <tr><td>1920 × 1080</td><td>Full HD (1080p)</td><td>2,073,600</td><td>TVs, monitors</td></tr>
+    <tr><td>3840 × 2160</td><td>4K UHD</td><td>8,294,400</td><td>High-end TVs</td></tr>
+    <tr><td>4032 × 3024</td><td>12 MP</td><td>12,192,768</td><td>Smartphone cameras</td></tr>
+</table></div>
+
+<h3 id="color-depth-explained">Color Depth Explained</h3>
+<p>More bits per pixel = more possible colors:</p>
+<div class="wide"><table class="notes-table">
+    <tr><th>Color Depth</th><th>Colors Available</th><th>Calculation</th><th>Use Case</th></tr>
+    <tr><td>1-bit</td><td>2 (black & white)</td><td>2¹ = 2</td><td>Simple line drawings, fax</td></tr>
+    <tr><td>4-bit</td><td>16</td><td>2⁴ = 16</td><td>Early computer graphics</td></tr>
+    <tr><td>8-bit</td><td>256</td><td>2⁸ = 256</td><td>GIFs, simple graphics</td></tr>
+    <tr><td>16-bit</td><td>65,536</td><td>2¹⁶ = 65,536</td><td>High Color displays</td></tr>
+    <tr><td>24-bit</td><td>16,777,216</td><td>2²⁴ = 16.7M</td><td>True Color - photos</td></tr>
+    <tr><td>32-bit</td><td>16.7M + transparency</td><td>24-bit + 8-bit alpha</td><td>Graphics with transparency</td></tr>
+</table></div>
+
+<h2 id="file-size-calculations-exam-essential">FILE SIZE CALCULATIONS - EXAM ESSENTIAL!</h2>
+
+<div class="definition-box">
+    <strong>Formula:</strong><br>
+    <strong>File Size (bits) = Width × Height × Color Depth</strong><br><br>
+    <strong>File Size (bytes) = (Width × Height × Color Depth) ÷ 8</strong>
+</div>
+
+<h3 id="unit-conversions-memorize">Unit Conversions - MEMORIZE!</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Conversion</th><th>Value</th></tr>
+    <tr><td>8 bits</td><td>= 1 byte</td></tr>
+    <tr><td>1024 bytes</td><td>= 1 Kilobyte (KB)</td></tr>
+    <tr><td>1024 KB</td><td>= 1 Megabyte (MB)</td></tr>
+    <tr><td>1024 MB</td><td>= 1 Gigabyte (GB)</td></tr>
+</table></div>
+
+<h3 id="worked-example-1-full-working">Worked Example 1 - FULL WORKING</h3>
+<div class="example-box">
+    <h4>Calculate the file size of an 800×600 image with 24-bit color depth</h4>
+<pre><code><strong>Step 1: Calculate total pixels</strong>
+Total pixels = Width × Height
+             = 800 × 600
+             = 480,000 pixels
+
+<strong>Step 2: Calculate size in bits</strong>
+Size in bits = Total pixels × Color depth
+             = 480,000 × 24
+             = 11,520,000 bits
+
+<strong>Step 3: Convert bits to bytes</strong>
+Size in bytes = 11,520,000 ÷ 8
+              = 1,440,000 bytes
+
+<strong>Step 4: Convert bytes to KB</strong>
+Size in KB = 1,440,000 ÷ 1024
+           = 1,406.25 KB
+
+<strong>Step 5: Convert KB to MB</strong>
+Size in MB = 1,406.25 ÷ 1024
+           = 1.373 MB (approximately 1.37 MB)
+
+<strong>Answer: The image file size is approximately 1.37 MB (uncompressed)</strong></code></pre>
+</div>
+
+<h3 id="worked-example-2">Worked Example 2</h3>
+<div class="example-box">
+    <h4>Calculate the file size of a 1920×1080 image with 32-bit color</h4>
+<pre><code>Step 1: Total pixels = 1920 × 1080 = 2,073,600 pixels
+
+Step 2: Size in bits = 2,073,600 × 32 = 66,355,200 bits
+
+Step 3: Size in bytes = 66,355,200 ÷ 8 = 8,294,400 bytes
+
+Step 4: Size in KB = 8,294,400 ÷ 1024 = 8,100 KB
+
+Step 5: Size in MB = 8,100 ÷ 1024 = 7.91 MB
+
+<strong>Answer: Approximately 7.91 MB</strong></code></pre>
+</div>
+
+<h3 id="worked-example-3-small-image">Worked Example 3 - Small Image</h3>
+<div class="example-box">
+    <h4>Calculate the file size of a 100×100 image with 8-bit color</h4>
+<pre><code>Total pixels = 100 × 100 = 10,000 pixels
+Size in bits = 10,000 × 8 = 80,000 bits
+Size in bytes = 80,000 ÷ 8 = 10,000 bytes
+Size in KB = 10,000 ÷ 1024 = 9.77 KB
+
+<strong>Answer: Approximately 9.77 KB</strong></code></pre>
+</div>
+
+<h3 id="24-bit-true-color-explained">24-bit True Color Explained</h3>
+<p>Each pixel uses 24 bits: 8 bits for Red, 8 bits for Green, 8 bits for Blue (RGB).</p>
+
+<div class="example-box">
+    <h4>How 24-bit color works</h4>
+<pre><code>24 bits per pixel:
+┌────────────┬────────────┬────────────┐
+│  8 bits    │   8 bits   │   8 bits   │
+│   RED      │   GREEN    │   BLUE     │
+│  0-255     │   0-255    │   0-255    │
+└────────────┴────────────┴────────────┘
+
+Color Examples:
+Pure Red:    R=255, G=0,   B=0   → Hex: #FF0000
+Pure Green:  R=0,   G=255, B=0   → Hex: #00FF00
+Pure Blue:   R=0,   G=0,   B=255 → Hex: #0000FF
+White:       R=255, G=255, B=255 → Hex: #FFFFFF
+Black:       R=0,   G=0,   B=0   → Hex: #000000
+Yellow:      R=255, G=255, B=0   → Hex: #FFFF00
+Orange:      R=255, G=128, B=0   → Hex: #FF8000</code></pre>
+</div>
+
+<h3 id="quality-vs-file-size-trade-off">Quality vs File Size Trade-off</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Change</th><th>Effect on Quality</th><th>Effect on File Size</th></tr>
+    <tr><td>↑ Resolution</td><td>Better - more detail, sharper</td><td>LARGER file</td></tr>
+    <tr><td>↓ Resolution</td><td>Worse - less detail, pixelated</td><td>Smaller file</td></tr>
+    <tr><td>↑ Color Depth</td><td>Better - more colors, smoother gradients</td><td>LARGER file</td></tr>
+    <tr><td>↓ Color Depth</td><td>Worse - fewer colors, banding</td><td>Smaller file</td></tr>
+</table></div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <p><strong>Calculate the file sizes:</strong></p>
+    <ol>
+        <li>400 × 300 pixels, 8-bit color</li>
+        <li>1024 × 768 pixels, 24-bit color</li>
+        <li>3000 × 2000 pixels, 16-bit color</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>400 × 300 × 8 = 960,000 bits = 120,000 bytes = 117.19 KB</li>
+            <li>1024 × 768 × 24 = 18,874,368 bits = 2,359,296 bytes = 2,304 KB = 2.25 MB</li>
+            <li>3000 × 2000 × 16 = 96,000,000 bits = 12,000,000 bytes = 11,718.75 KB = 11.44 MB</li>
+        </ol>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>ALWAYS show your working step by step</li>
+        <li>Remember: 8 bits = 1 byte, 1024 bytes = 1 KB, 1024 KB = 1 MB</li>
+        <li>File size formula gives UNCOMPRESSED size - actual files may be smaller due to compression</li>
+        <li>Double the resolution = 4× the file size (because both width AND height double)</li>
+        <li>If asked about metadata, mention it adds to file size but is usually small</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Common Mistakes:</strong>
+    <ul>
+        <li>Forgetting to divide by 8 when converting bits to bytes</li>
+        <li>Using 1000 instead of 1024 for KB/MB conversions</li>
+        <li>Not showing working (even if answer is correct)</li>
+        <li>Confusing color depth (bits per pixel) with total colors (2^bits)</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Forgetting to divide by 8 for bytes (then by 1,024 for KiB, or 1,000 for kB).</li><li>Saying colour depth is the number of colours. It's the number of bits; the number of colours is 2 to the power of the bits.</li><li>Forgetting that metadata (width, height, colour depth) is stored too, so real files are a little bigger.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> How many colours can a 4-bit colour depth show?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">4</button><button type="button" data-right>16</button><button type="button">8</button><button type="button">32</button></div><p class="why" role="status" hidden>2⁴ = 16 different bit patterns, so 16 colours.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> An image is 100 × 50 pixels with 8-bit colour. What is its size in bytes?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">50,000</button><button type="button" data-right>5,000</button><button type="button">400</button><button type="button">40,000</button></div><p class="why" role="status" hidden>100 × 50 × 8 = 40,000 bits, and 40,000 ÷ 8 = 5,000 bytes.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask">An image is 800 pixels wide and 600 pixels high, with a colour depth of 24 bits. <strong class="cmd">Calculate</strong> its file size in mebibytes (MiB). Show your working.</p><p class="hint"><b>Calculate</b> means: work out a number. Show your working and include the unit.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>800 × 600 × 24 = 11,520,000 bits</li><li>÷ 8 = 1,440,000 bytes</li><li>÷ 1,024 ÷ 1,024 = 1.37 MiB (with the unit)</li></ul><h3>Model answer</h3><p>800 × 600 × 24 = 11,520,000 bits. ÷ 8 = 1,440,000 bytes. ÷ 1,024 = 1,406.25 KiB. ÷ 1,024 = 1.37 MiB.</p><p class="tip"><b>Examiner tip:</b> Show every step and give the unit. &quot;Calculate&quot; questions give method marks, and a missing unit can cost the last mark.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Images. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/images">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/vigenere-rail-fence-and-pigpen/"><small>Previous</small>Vigenère, Rail Fence &amp; Pigpen</a><a class="on" href="/notes/data-representation/sound/"><small>Next</small>Sound</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/" aria-current="page">Images</a></li><li><a href="/notes/data-representation/sound/">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

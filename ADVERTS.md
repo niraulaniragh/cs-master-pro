@@ -11,9 +11,8 @@ papers, classes or the log-in.
    or guardian can use their own Google account, and the money goes to them. They
    accept Google's terms and type the payment details themselves.
 2. **Move the site to another host.** GitHub Pages isn't meant for running a business.
-3. **Let Google read the site.** Google looks at the whole site before it says yes,
-   and visitors without an account can only open 2 topics (`GuestLimiter.js`). Notes
-   should be open to everybody, best with an address of their own for each section.
+3. **Let Google read the site.** Done on 23 December 2026: the notes are open to
+   everybody, and each section has a page of its own under `/notes/`.
 4. **In AdSense:** add csmasterpro.lol, copy the `ads.txt` line into a file called
    `ads.txt` in this folder, keep Auto ads **off**, switch on the European consent
    message (Privacy & messaging), choose non-personalised adverts, and tell Google
@@ -22,8 +21,10 @@ papers, classes or the log-in.
 ## The day they go on
 
 - Put the two numbers into `UnderNotes.js`.
+- Add the advert to the pages under `/notes/` too (`scripts/build-notes.js`): those are
+  the ones people find with Google.
 - Allow Google's advert addresses in the security line (Content-Security-Policy) of
-  `index.html`, and test it.
+  `index.html` and `scripts/build-notes.js`, and test it.
 - Change every text that says there are no adverts: the notice at the bottom of
   `index.html`, "No ads" in `js/views/LandingView.js`, `privacy.html` (parts 2, 4, 5
   and 6) and `cookies.html` (part 3).

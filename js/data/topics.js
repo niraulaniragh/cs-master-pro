@@ -117,7 +117,7 @@ const TOPICS = [
         name: 'Databases',
         icon: '🗄️',
         color: '#ef4444',
-        paper: 'Paper 1 & 2',
+        paper: 'Extra',
         description: 'Database concepts, tables, keys, SQL queries, validation',
         subtopics: [
             'Database Concepts',
@@ -194,3 +194,19 @@ const getTopicColor = (id) => getTopicById(id)?.color || '#6b7280';
 
 // Helper function to get all subtopics for a topic
 const getSubtopics = (topicId) => getTopicById(topicId)?.subtopics || [];
+
+// ---------- every section of the notes also has a page of its own ----------
+// scripts/build-notes.js makes them from the same notes, so Google can find them and
+// anybody can read them: /notes/<topic>/<section>/. A new name means a new address.
+const TOPIC_PAGE = { data: 'data-representation', computers: 'computer-systems' };      // the other topics use their id
+const pageName = (text) => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const notePage = (topicId, section) => `/notes/${TOPIC_PAGE[topicId] || topicId}/${section ? `${pageName(section)}/` : ''}`;
+
+// The other way round: #learn/data-representation/images is the topic "data", section "Images"
+const findNote = (topicPage, sectionPage) => {
+    const topic = TOPICS.find(t => notePage(t.id) === `/notes/${topicPage}/`);
+    if (!topic) return null;
+    const sections = Object.keys((typeof NOTES !== 'undefined' && NOTES[topic.id]) || {});
+    return { topic: topic.id, subtopic: sections.find(s => pageName(s) === sectionPage) };
+};

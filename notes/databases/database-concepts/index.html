@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Database Concepts | International GCSE Computer Science Notes</title>
+<meta name="description" content="Database: An organized collection of structured data, stored electronically.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/databases/database-concepts/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Database Concepts | International GCSE Computer Science Notes">
+<meta property="og:description" content="Database: An organized collection of structured data, stored electronically.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/databases/database-concepts/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Databases","item":"https://csmasterpro.lol/notes/databases/"},{"@type":"ListItem","position":3,"name":"Database Concepts","item":"https://csmasterpro.lol/notes/databases/database-concepts/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Database Concepts","description":"Database: An organized collection of structured data, stored electronically. Databases allow efficient storage, retrieval, and management of large amounts of data.","url":"https://csmasterpro.lol/notes/databases/database-concepts/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Databases"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/databases/">Databases</a></nav>
+<h1>Database Concepts</h1>
+<p class="for">Extra topic, not part of the Edexcel 4CP0 exam</p>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#why-use-databases">Why Use Databases?</a></li><li><a href="#database-vs-spreadsheet">Database vs Spreadsheet</a></li><li><a href="#key-database-terms">Key Database Terms</a></li><li><a href="#example-database-structure">Example Database Structure</a></li></ul></nav>
+<div class="text"><div class="extra-note"><strong>Extra topic:</strong> this is useful computing knowledge, but it is not part of the Edexcel 4CP0 exam.</div>
+<h2 id="database-concepts">Database Concepts</h2>
+<div class="definition-box">
+    <strong>Database:</strong> An organized collection of structured data, stored electronically. Databases allow efficient storage, retrieval, and management of large amounts of data.
+</div>
+
+<h3 id="why-use-databases">Why Use Databases?</h3>
+<ul>
+    <li>Store large amounts of data efficiently</li>
+    <li>Multiple users can access simultaneously</li>
+    <li>Easy to search and filter data</li>
+    <li>Reduce data redundancy (duplication)</li>
+    <li>Maintain data integrity and consistency</li>
+</ul>
+
+<h3 id="database-vs-spreadsheet">Database vs Spreadsheet</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Feature</th><th>Database</th><th>Spreadsheet</th></tr>
+    <tr><td><strong>Data volume</strong></td><td>Millions of records</td><td>Thousands of rows</td></tr>
+    <tr><td><strong>Multiple users</strong></td><td>Yes, simultaneously</td><td>Limited</td></tr>
+    <tr><td><strong>Data relationships</strong></td><td>Links between tables</td><td>Limited</td></tr>
+    <tr><td><strong>Data integrity</strong></td><td>Strong validation</td><td>Basic</td></tr>
+    <tr><td><strong>Complexity</strong></td><td>Requires training</td><td>Easy to use</td></tr>
+</table></div>
+
+<h3 id="key-database-terms">Key Database Terms</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Term</th><th>Definition</th><th>Example</th></tr>
+    <tr><td><strong>Table</strong></td><td>Collection of related data in rows/columns</td><td>Students table</td></tr>
+    <tr><td><strong>Record (Row)</strong></td><td>Single entry in a table</td><td>One student's data</td></tr>
+    <tr><td><strong>Field (Column)</strong></td><td>Single piece of data</td><td>StudentName, Age</td></tr>
+    <tr><td><strong>Primary Key</strong></td><td>Unique identifier for each record</td><td>StudentID</td></tr>
+    <tr><td><strong>Foreign Key</strong></td><td>Links to primary key in another table</td><td>ClassID in Students</td></tr>
+</table></div>
+
+<h3 id="example-database-structure">Example Database Structure</h3>
+<div class="example-box">
+    <h4>Students Table</h4>
+<pre><code>| StudentID | FirstName | LastName | ClassID | Age |
+|-----------|-----------|----------|---------|-----|
+| S001      | John      | Smith    | C1      | 15  |
+| S002      | Emma      | Jones    | C2      | 16  |
+| S003      | Ali       | Khan     | C1      | 15  |
+
+Primary Key: StudentID (unique for each student)
+Foreign Key: ClassID (links to Classes table)</code></pre>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tip:</strong> Primary keys must be UNIQUE and NOT NULL. They identify each record distinctly.
+</div></div>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Database Concepts. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/databases/database-concepts">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/networks/finding-and-fixing-weaknesses/"><small>Previous</small>Finding &amp; Fixing Weaknesses</a><a class="on" href="/notes/databases/primary-and-foreign-keys/"><small>Next</small>Primary &amp; Foreign Keys</a></nav>
+</main>
+<nav class="side" aria-label="Databases"><h2>Databases</h2><ol><li><a href="/notes/databases/database-concepts/" aria-current="page">Database Concepts</a></li><li><a href="/notes/databases/primary-and-foreign-keys/">Primary &amp; Foreign Keys</a></li><li><a href="/notes/databases/sql-queries/">SQL Queries</a></li><li><a href="/notes/databases/data-validation-in-databases/">Data Validation in Databases</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

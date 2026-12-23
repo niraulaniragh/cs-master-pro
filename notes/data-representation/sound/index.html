@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Sound | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Sound is an analogue wave, so the computer samples it: it measures the height (amplitude) of the wave at regular intervals and stores each measurement as a…">
+<link rel="canonical" href="https://csmasterpro.lol/notes/data-representation/sound/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Sound | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Sound is an analogue wave, so the computer samples it: it measures the height (amplitude) of the wave at regular intervals and stores each measurement as a…">
+<meta property="og:url" content="https://csmasterpro.lol/notes/data-representation/sound/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Data Representation","item":"https://csmasterpro.lol/notes/data-representation/"},{"@type":"ListItem","position":3,"name":"Sound","item":"https://csmasterpro.lol/notes/data-representation/sound/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Sound","description":"Sound is an analogue wave, so the computer samples it: it measures the height (amplitude) of the wave at regular intervals and stores each measurement as a binary number. The sample rate is the number of samples per second (Hz). The bit depth (sample resolution) is the number of bits per sample.","url":"https://csmasterpro.lol/notes/data-representation/sound/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Data Representation"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/data-representation/">Data Representation</a></nav>
+<h1>Sound</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1</p>
+<section class="simple"><h2>In simple words</h2><p>Sound is an analogue wave, so the computer <b>samples</b> it: it measures the height (amplitude) of the wave at regular intervals and stores each measurement as a binary number. The <b>sample rate</b> is the number of samples per second (Hz). The <b>bit depth</b> (sample resolution) is the number of bits per sample. Higher values give a closer copy of the real wave, so better quality, but a bigger file. Size in bits = sample rate × bit depth × seconds × channels.</p><p class="picture"><b>Picture it:</b> A flip-book of the wave: more pages per second (sample rate) and finer height marks (bit depth) make the animation smoother.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#analog-vs-digital-sound">Analog vs Digital Sound</a></li><li><a href="#how-sound-is-digitized-adc-analog-to-digital-conversion">How Sound is Digitized (ADC - Analog to Digital Conversion)</a></li><li><a href="#key-terms-memorize-these">Key Terms - MEMORIZE THESE!</a></li><li><a href="#sample-rate-sampling-frequency">Sample Rate (Sampling Frequency)</a></li><li><a href="#bit-depth-sample-resolution">Bit Depth (Sample Resolution)</a></li><li><a href="#sound-file-size-calculations-exam-essential">SOUND FILE SIZE CALCULATIONS - EXAM ESSENTIAL!</a></li><li><a href="#worked-example-1-cd-quality-audio">Worked Example 1 - CD Quality Audio</a></li><li><a href="#worked-example-2-phone-call-quality">Worked Example 2 - Phone Call Quality</a></li><li><a href="#worked-example-3-professional-audio">Worked Example 3 - Professional Audio</a></li><li><a href="#quality-vs-file-size-trade-off">Quality vs File Size Trade-off</a></li><li><a href="#practice-questions">Practice Questions</a></li></ul></nav>
+<div class="text"><h2 id="sound-representation">Sound Representation</h2>
+<div class="definition-box">
+    <strong>Digital Sound:</strong> Analog sound waves converted to digital data through sampling - measuring the wave's amplitude at regular intervals and storing each measurement as a binary number.
+</div>
+
+<h3 id="analog-vs-digital-sound">Analog vs Digital Sound</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Analog Sound</th><th>Digital Sound</th></tr>
+    <tr><td>Continuous wave</td><td>Discrete samples (snapshots)</td></tr>
+    <tr><td>Natural sound</td><td>Approximation of original</td></tr>
+    <tr><td>Degrades when copied</td><td>Perfect copies possible</td></tr>
+    <tr><td>Vinyl records, cassettes</td><td>CDs, MP3s, streaming</td></tr>
+</table></div>
+
+<h3 id="how-sound-is-digitized-adc-analog-to-digital-conversion">How Sound is Digitized (ADC - Analog to Digital Conversion)</h3>
+<ol>
+    <li><strong>Sound wave</strong> enters a microphone (analog signal)</li>
+    <li>Wave is <strong>sampled</strong> at regular intervals (e.g., 44,100 times per second)</li>
+    <li>Each sample's <strong>amplitude is measured</strong> (height of wave)</li>
+    <li>Amplitude is <strong>quantized</strong> (rounded to nearest level based on bit depth)</li>
+    <li>Each value is converted to a <strong>binary number</strong></li>
+    <li>Binary values are <strong>stored</strong> in sequence</li>
+</ol>
+
+<h3 id="key-terms-memorize-these">Key Terms - MEMORIZE THESE!</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Term</th><th>Definition</th><th>Unit</th><th>Typical Values</th></tr>
+    <tr><td><strong>Sample Rate</strong></td><td>Number of samples taken per second</td><td>Hz (Hertz)</td><td>CD: 44,100 Hz</td></tr>
+    <tr><td><strong>Bit Depth</strong></td><td>Number of bits used for each sample</td><td>bits</td><td>CD: 16-bit</td></tr>
+    <tr><td><strong>Bit Rate</strong></td><td>Amount of data processed per second</td><td>kbps</td><td>MP3: 128-320 kbps</td></tr>
+    <tr><td><strong>Channels</strong></td><td>Number of separate audio tracks</td><td>-</td><td>1=Mono, 2=Stereo</td></tr>
+</table></div>
+
+<h3 id="sample-rate-sampling-frequency">Sample Rate (Sampling Frequency)</h3>
+<p>How often we take a "snapshot" of the sound wave. Higher = better quality.</p>
+
+<div class="example-box">
+    <h4>Common Sample Rates</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Sample Rate</th><th>Quality</th><th>Use</th></tr>
+        <tr><td>8,000 Hz (8 kHz)</td><td>Very low</td><td>Telephone, voice calls</td></tr>
+        <tr><td>22,050 Hz (22 kHz)</td><td>Low-Medium</td><td>AM Radio quality</td></tr>
+        <tr><td>44,100 Hz (44.1 kHz)</td><td>High (CD quality)</td><td>Music CDs, standard audio</td></tr>
+        <tr><td>48,000 Hz (48 kHz)</td><td>High</td><td>DVD, professional video</td></tr>
+        <tr><td>96,000 Hz (96 kHz)</td><td>Very High</td><td>High-resolution audio, studios</td></tr>
+    </table></div>
+</div>
+
+<div class="tip-box">
+    <strong>Nyquist Theorem:</strong> Sample rate must be at least TWICE the highest frequency you want to capture.<br>
+    Human hearing: up to ~20,000 Hz (20 kHz)<br>
+    Therefore: 44,100 Hz captures everything humans can hear (44,100 > 2 × 20,000)
+</div>
+
+<h3 id="bit-depth-sample-resolution">Bit Depth (Sample Resolution)</h3>
+<p>How precisely each sample measures the amplitude. More bits = more accurate.</p>
+
+<div class="example-box">
+    <h4>Bit Depth Comparison</h4>
+    <div class="wide"><table class="notes-table">
+        <tr><th>Bit Depth</th><th>Amplitude Levels</th><th>Quality</th><th>Use</th></tr>
+        <tr><td>8-bit</td><td>256 (2⁸)</td><td>Lo-fi, noisy</td><td>Retro games, voice</td></tr>
+        <tr><td>16-bit</td><td>65,536 (2¹⁶)</td><td>CD quality</td><td>Standard music</td></tr>
+        <tr><td>24-bit</td><td>16,777,216 (2²⁴)</td><td>Professional</td><td>Studio recording</td></tr>
+        <tr><td>32-bit</td><td>4+ billion (2³²)</td><td>Ultra-high</td><td>Professional mixing</td></tr>
+    </table></div>
+</div>
+
+<h2 id="sound-file-size-calculations-exam-essential">SOUND FILE SIZE CALCULATIONS - EXAM ESSENTIAL!</h2>
+
+<div class="definition-box">
+    <strong>Formula:</strong><br>
+    <strong>File Size (bits) = Sample Rate × Bit Depth × Channels × Duration (seconds)</strong><br><br>
+    <strong>File Size (bytes) = (Sample Rate × Bit Depth × Channels × Duration) ÷ 8</strong>
+</div>
+
+<h3 id="worked-example-1-cd-quality-audio">Worked Example 1 - CD Quality Audio</h3>
+<div class="example-box">
+    <h4>Calculate file size for 30 seconds of CD-quality stereo audio</h4>
+<pre><code>Given information:
+• Sample rate = 44,100 Hz (CD quality)
+• Bit depth = 16 bits (CD quality)
+• Channels = 2 (stereo)
+• Duration = 30 seconds
+
+<strong>Step 1: Apply the formula</strong>
+File size (bits) = Sample Rate × Bit Depth × Channels × Duration
+                 = 44,100 × 16 × 2 × 30
+                 = 42,336,000 bits
+
+<strong>Step 2: Convert bits to bytes</strong>
+File size (bytes) = 42,336,000 ÷ 8
+                  = 5,292,000 bytes
+
+<strong>Step 3: Convert bytes to KB</strong>
+File size (KB) = 5,292,000 ÷ 1024
+               = 5,167.97 KB
+
+<strong>Step 4: Convert KB to MB</strong>
+File size (MB) = 5,167.97 ÷ 1024
+               = 5.05 MB
+
+<strong>Answer: Approximately 5.05 MB (uncompressed)</strong></code></pre>
+</div>
+
+<h3 id="worked-example-2-phone-call-quality">Worked Example 2 - Phone Call Quality</h3>
+<div class="example-box">
+    <h4>Calculate file size for 60 seconds of telephone quality mono audio</h4>
+<pre><code>Given:
+• Sample rate = 8,000 Hz
+• Bit depth = 8 bits
+• Channels = 1 (mono)
+• Duration = 60 seconds
+
+File size (bits) = 8,000 × 8 × 1 × 60
+                 = 3,840,000 bits
+
+File size (bytes) = 3,840,000 ÷ 8 = 480,000 bytes
+
+File size (KB) = 480,000 ÷ 1024 = 468.75 KB
+
+<strong>Answer: Approximately 469 KB</strong>
+
+Compare: Same 60 seconds in CD quality stereo would be:
+44,100 × 16 × 2 × 60 = 84,672,000 bits = 10.1 MB
+That's over 20 times larger!</code></pre>
+</div>
+
+<h3 id="worked-example-3-professional-audio">Worked Example 3 - Professional Audio</h3>
+<div class="example-box">
+    <h4>Calculate file size for a 3-minute song at 48 kHz, 24-bit, stereo</h4>
+<pre><code>Given:
+• Sample rate = 48,000 Hz
+• Bit depth = 24 bits
+• Channels = 2 (stereo)
+• Duration = 3 minutes = 180 seconds
+
+File size (bits) = 48,000 × 24 × 2 × 180
+                 = 414,720,000 bits
+
+File size (bytes) = 414,720,000 ÷ 8 = 51,840,000 bytes
+
+File size (KB) = 51,840,000 ÷ 1024 = 50,625 KB
+
+File size (MB) = 50,625 ÷ 1024 = 49.44 MB
+
+<strong>Answer: Approximately 49.44 MB (uncompressed)</strong>
+
+Note: This is why MP3 compression exists!
+An MP3 of this song would be around 3-5 MB.</code></pre>
+</div>
+
+<h3 id="quality-vs-file-size-trade-off">Quality vs File Size Trade-off</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Change</th><th>Effect on Quality</th><th>Effect on File Size</th></tr>
+    <tr><td>↑ Sample Rate</td><td>Better - captures higher frequencies</td><td>LARGER file</td></tr>
+    <tr><td>↓ Sample Rate</td><td>Worse - sounds muffled</td><td>Smaller file</td></tr>
+    <tr><td>↑ Bit Depth</td><td>Better - more accurate amplitude</td><td>LARGER file</td></tr>
+    <tr><td>↓ Bit Depth</td><td>Worse - more noise, less dynamic range</td><td>Smaller file</td></tr>
+    <tr><td>Stereo → Mono</td><td>Worse - no spatial sound</td><td>HALF the size</td></tr>
+</table></div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <p><strong>Calculate the file sizes:</strong></p>
+    <ol>
+        <li>20 seconds of audio at 22,050 Hz, 8-bit, mono</li>
+        <li>45 seconds of audio at 44,100 Hz, 16-bit, stereo</li>
+        <li>2 minutes of audio at 48,000 Hz, 16-bit, mono</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+        <ol>
+            <li>22,050 × 8 × 1 × 20 = 3,528,000 bits = 441,000 bytes = 430.66 KB</li>
+            <li>44,100 × 16 × 2 × 45 = 63,504,000 bits = 7,938,000 bytes = 7,752.93 KB = 7.57 MB</li>
+            <li>48,000 × 16 × 1 × 120 = 92,160,000 bits = 11,520,000 bytes = 11,250 KB = 10.99 MB</li>
+        </ol>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>ALWAYS show full working - even partial working can get marks</li>
+        <li>Remember: stereo = 2 channels, mono = 1 channel</li>
+        <li>CD quality = 44,100 Hz, 16-bit, stereo (memorize this!)</li>
+        <li>Convert minutes to seconds before calculating</li>
+        <li>These calculations give UNCOMPRESSED sizes - actual MP3s are much smaller</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Common Mistakes:</strong>
+    <ul>
+        <li>Forgetting to multiply by number of channels (stereo = ×2)</li>
+        <li>Forgetting to convert minutes to seconds</li>
+        <li>Dividing by 1000 instead of 1024 for KB/MB</li>
+        <li>Confusing sample rate (Hz) with bit rate (kbps)</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Mixing up sample rate (how often) and bit depth (how precisely each sample is stored).</li><li>Forgetting to multiply by 2 for stereo.</li><li>Forgetting to turn minutes into seconds.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> What is the sample rate?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">The number of channels</button><button type="button">The length of the recording</button><button type="button">Bits per sample</button><button type="button" data-right>Samples taken per second</button></div><p class="why" role="status" hidden>The sample rate (in Hz) is how many times per second the amplitude is measured.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Why does a higher bit depth improve sound quality?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">It removes background noise</button><button type="button" data-right>Each sample is stored more precisely</button><button type="button">More samples are taken</button><button type="button">The recording is longer</button></div><p class="why" role="status" hidden>More bits per sample means more possible values, so each measurement is closer to the real amplitude.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask">A 30-second mono recording has a sample rate of 44,100 Hz and a bit depth of 16 bits. <strong class="cmd">Calculate</strong> the file size in kilobytes (kB).</p><p class="hint"><b>Calculate</b> means: work out a number. Show your working and include the unit.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>44,100 × 16 × 30 = 21,168,000 bits</li><li>÷ 8 = 2,646,000 bytes</li><li>÷ 1,000 = 2,646 kB</li></ul><h3>Model answer</h3><p>44,100 × 16 × 30 = 21,168,000 bits. ÷ 8 = 2,646,000 bytes. ÷ 1,000 = 2,646 kB.</p><p class="tip"><b>Examiner tip:</b> kB (kilobyte) = 1,000 bytes, but KiB (kibibyte) = 1,024 bytes. Read the unit in the question carefully.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Sound. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/data-representation/sound">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/data-representation/images/"><small>Previous</small>Images</a><a class="on" href="/notes/data-representation/units-and-file-sizes/"><small>Next</small>Units &amp; File Sizes</a></nav>
+</main>
+<nav class="side" aria-label="Data Representation"><h2>Data Representation</h2><ol><li><a href="/notes/data-representation/binary-numbers/">Binary Numbers</a></li><li><a href="/notes/data-representation/signed-numbers/">Signed Numbers</a></li><li><a href="/notes/data-representation/hexadecimal/">Hexadecimal</a></li><li><a href="/notes/data-representation/binary-addition/">Binary Addition</a></li><li><a href="/notes/data-representation/binary-shifts/">Binary Shifts</a></li><li><a href="/notes/data-representation/encryption/">Encryption</a></li><li><a href="/notes/data-representation/vigenere-rail-fence-and-pigpen/">Vigenère, Rail Fence &amp; Pigpen</a></li><li><a href="/notes/data-representation/images/">Images</a></li><li><a href="/notes/data-representation/sound/" aria-current="page">Sound</a></li><li><a href="/notes/data-representation/units-and-file-sizes/">Units &amp; File Sizes</a></li><li><a href="/notes/data-representation/compression/">Compression</a></li><li><a href="/notes/data-representation/character-encoding/">Character Encoding</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

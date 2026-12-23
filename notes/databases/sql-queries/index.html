@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>SQL Queries | International GCSE Computer Science Notes</title>
+<meta name="description" content="SQL (Structured Query Language): The standard language for interacting with relational databases.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/databases/sql-queries/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="SQL Queries | International GCSE Computer Science Notes">
+<meta property="og:description" content="SQL (Structured Query Language): The standard language for interacting with relational databases.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/databases/sql-queries/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Databases","item":"https://csmasterpro.lol/notes/databases/"},{"@type":"ListItem","position":3,"name":"SQL Queries","item":"https://csmasterpro.lol/notes/databases/sql-queries/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"SQL Queries","description":"SQL (Structured Query Language): The standard language for interacting with relational databases. Used to create, read, update, and delete data (CRUD operations).","url":"https://csmasterpro.lol/notes/databases/sql-queries/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Databases"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/databases/">Databases</a></nav>
+<h1>SQL Queries</h1>
+<p class="for">Extra topic, not part of the Edexcel 4CP0 exam</p>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#sql-queries">SQL Queries</a></li><li><a href="#select-retrieving-data">SELECT - Retrieving Data</a></li><li><a href="#insert-adding-new-records">INSERT - Adding New Records</a></li><li><a href="#update-modifying-existing-records">UPDATE - Modifying Existing Records</a></li><li><a href="#delete-removing-records">DELETE - Removing Records</a></li><li><a href="#putting-it-all-together-example-queries">Putting It All Together - Example Queries</a></li></ul></nav>
+<div class="text"><div class="extra-note"><strong>Extra topic:</strong> this is useful computing knowledge, but it is not part of the Edexcel 4CP0 exam.</div>
+<h2 id="sql-queries">SQL Queries</h2>
+<div class="definition-box">
+    <strong>SQL (Structured Query Language):</strong> The standard language for interacting with relational databases. Used to create, read, update, and delete data (CRUD operations).
+</div>
+
+<h3 id="the-four-main-sql-commands-crud">The Four Main SQL Commands (CRUD)</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Operation</th><th>SQL Command</th><th>Purpose</th></tr>
+    <tr><td><strong>Create</strong></td><td>INSERT</td><td>Add new records</td></tr>
+    <tr><td><strong>Read</strong></td><td>SELECT</td><td>Retrieve data</td></tr>
+    <tr><td><strong>Update</strong></td><td>UPDATE</td><td>Modify existing records</td></tr>
+    <tr><td><strong>Delete</strong></td><td>DELETE</td><td>Remove records</td></tr>
+</table></div>
+
+<h2 id="select-retrieving-data">SELECT - Retrieving Data</h2>
+<p>The most common SQL command - gets data from tables.</p>
+
+<h3 id="basic-select-syntax">Basic SELECT Syntax</h3>
+<pre><code><i class="k">SELECT</i> column1, column2, ...
+<i class="k">FROM</i> TableName
+<i class="k">WHERE</i> condition
+<i class="k">ORDER</i> <i class="k">BY</i> column <i class="k">ASC</i>/<i class="k">DESC</i>;</code></pre>
+
+<h3 id="select-examples">SELECT Examples</h3>
+<div class="example-box">
+<pre><code><i class="c">-- Get ALL columns from ALL students</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students
+
+<i class="c">-- Get specific columns only</i>
+<i class="k">SELECT</i> FirstName, LastName, Age <i class="k">FROM</i> Students
+
+<i class="c">-- Get students with a condition</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">WHERE</i> Age &gt; <i class="n">16</i>
+
+<i class="c">-- Get students in a specific class</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">WHERE</i> Class = <i class="s">&quot;10A&quot;</i>
+
+<i class="c">-- Get students sorted by name (A-Z)</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">ORDER</i> <i class="k">BY</i> LastName <i class="k">ASC</i>
+
+<i class="c">-- Get students sorted by age (highest first)</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">ORDER</i> <i class="k">BY</i> Age <i class="k">DESC</i>
+
+<i class="c">-- Combine conditions with AND</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students 
+<i class="k">WHERE</i> Age &gt;= <i class="n">16</i> <i class="k">AND</i> Class = <i class="s">&quot;10A&quot;</i>
+
+<i class="c">-- Combine conditions with OR</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students 
+<i class="k">WHERE</i> Class = <i class="s">&quot;10A&quot;</i> <i class="k">OR</i> Class = <i class="s">&quot;10B&quot;</i></code></pre>
+</div>
+
+<h3 id="sql-keywords-for-select">SQL Keywords for SELECT</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Keyword</th><th>Purpose</th><th>Example</th></tr>
+    <tr><td><strong>SELECT</strong></td><td>Choose which columns to display</td><td>SELECT Name, Age</td></tr>
+    <tr><td><strong>FROM</strong></td><td>Choose which table</td><td>FROM Students</td></tr>
+    <tr><td><strong>WHERE</strong></td><td>Filter rows (condition)</td><td>WHERE Age > 16</td></tr>
+    <tr><td><strong>AND</strong></td><td>Both conditions must be true</td><td>WHERE Age > 16 AND Class = "10A"</td></tr>
+    <tr><td><strong>OR</strong></td><td>Either condition can be true</td><td>WHERE Class = "10A" OR Class = "10B"</td></tr>
+    <tr><td><strong>ORDER BY</strong></td><td>Sort results</td><td>ORDER BY Name ASC</td></tr>
+    <tr><td><strong>ASC</strong></td><td>Ascending order (A-Z, 0-9)</td><td>ORDER BY Age ASC</td></tr>
+    <tr><td><strong>DESC</strong></td><td>Descending order (Z-A, 9-0)</td><td>ORDER BY Age DESC</td></tr>
+    <tr><td><strong>*</strong></td><td>All columns</td><td>SELECT * FROM Students</td></tr>
+</table></div>
+
+<h3 id="comparison-operators">Comparison Operators</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+    <tr><td>=</td><td>Equal to</td><td>WHERE Class = "10A"</td></tr>
+    <tr><td><> or !=</td><td>Not equal to</td><td>WHERE Status <> "Absent"</td></tr>
+    <tr><td>></td><td>Greater than</td><td>WHERE Age > 15</td></tr>
+    <tr><td><</td><td>Less than</td><td>WHERE Score < 50</td></tr>
+    <tr><td>>=</td><td>Greater than or equal</td><td>WHERE Age >= 18</td></tr>
+    <tr><td><=</td><td>Less than or equal</td><td>WHERE Price <= 100</td></tr>
+    <tr><td>LIKE</td><td>Pattern matching</td><td>WHERE Name LIKE "J%"</td></tr>
+    <tr><td>BETWEEN</td><td>Within a range</td><td>WHERE Age BETWEEN 16 AND 18</td></tr>
+    <tr><td>IN</td><td>Matches any value in list</td><td>WHERE Class IN ("10A", "10B", "10C")</td></tr>
+</table></div>
+
+<h3 id="wildcards-with-like">Wildcards with LIKE</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Wildcard</th><th>Meaning</th><th>Example</th><th>Matches</th></tr>
+    <tr><td>%</td><td>Any number of characters</td><td>LIKE "J%"</td><td>John, Jane, James</td></tr>
+    <tr><td>%</td><td>Any number of characters</td><td>LIKE "%son"</td><td>Johnson, Wilson</td></tr>
+    <tr><td>%</td><td>Any number of characters</td><td>LIKE "%an%"</td><td>Daniel, Fran, Andrew</td></tr>
+    <tr><td>_</td><td>Exactly one character</td><td>LIKE "J___"</td><td>John, Jane (4 letters)</td></tr>
+</table></div>
+
+<h2 id="insert-adding-new-records">INSERT - Adding New Records</h2>
+<p>Adds new rows to a table.</p>
+
+<h3 id="insert-syntax">INSERT Syntax</h3>
+<pre><code><i class="k">INSERT</i> <i class="k">INTO</i> TableName (column1, column2, ...)
+<i class="k">VALUES</i> (value1, value2, ...);</code></pre>
+
+<h3 id="insert-examples">INSERT Examples</h3>
+<div class="example-box">
+<pre><code><i class="c">-- Insert a new student (specifying columns)</i>
+<i class="k">INSERT</i> <i class="k">INTO</i> Students (StudentID, FirstName, LastName, Age, Class)
+<i class="k">VALUES</i> (<i class="s">&quot;S100&quot;</i>, <i class="s">&quot;Emma&quot;</i>, <i class="s">&quot;Watson&quot;</i>, <i class="n">16</i>, <i class="s">&quot;10B&quot;</i>);
+
+<i class="c">-- Insert when adding all columns in order</i>
+<i class="k">INSERT</i> <i class="k">INTO</i> Students
+<i class="k">VALUES</i> (<i class="s">&quot;S101&quot;</i>, <i class="s">&quot;Tom&quot;</i>, <i class="s">&quot;Holland&quot;</i>, <i class="n">17</i>, <i class="s">&quot;11A&quot;</i>);
+
+<i class="c">-- Insert multiple records</i>
+<i class="k">INSERT</i> <i class="k">INTO</i> Students (StudentID, FirstName, LastName, Age, Class)
+<i class="k">VALUES</i> 
+    (<i class="s">&quot;S102&quot;</i>, <i class="s">&quot;Chris&quot;</i>, <i class="s">&quot;Evans&quot;</i>, <i class="n">16</i>, <i class="s">&quot;10A&quot;</i>),
+    (<i class="s">&quot;S103&quot;</i>, <i class="s">&quot;Robert&quot;</i>, <i class="s">&quot;Downey&quot;</i>, <i class="n">17</i>, <i class="s">&quot;11B&quot;</i>);</code></pre>
+</div>
+
+<h2 id="update-modifying-existing-records">UPDATE - Modifying Existing Records</h2>
+<p>Changes data in existing rows.</p>
+
+<h3 id="update-syntax">UPDATE Syntax</h3>
+<pre><code><i class="k">UPDATE</i> TableName
+<i class="k">SET</i> column1 = value1, column2 = value2, ...
+<i class="k">WHERE</i> condition;</code></pre>
+
+<div class="warning">
+    <strong>⚠️ WARNING:</strong> Always use WHERE with UPDATE! Without it, ALL records will be updated!
+</div>
+
+<h3 id="update-examples">UPDATE Examples</h3>
+<div class="example-box">
+<pre><code><i class="c">-- Update a specific student's age</i>
+<i class="k">UPDATE</i> Students
+<i class="k">SET</i> Age = <i class="n">17</i>
+<i class="k">WHERE</i> StudentID = <i class="s">&quot;S100&quot;</i>;
+
+<i class="c">-- Update multiple fields</i>
+<i class="k">UPDATE</i> Students
+<i class="k">SET</i> Age = <i class="n">18</i>, Class = <i class="s">&quot;12A&quot;</i>
+<i class="k">WHERE</i> StudentID = <i class="s">&quot;S100&quot;</i>;
+
+<i class="c">-- Update all students in a class</i>
+<i class="k">UPDATE</i> Students
+<i class="k">SET</i> Class = <i class="s">&quot;11A&quot;</i>
+<i class="k">WHERE</i> Class = <i class="s">&quot;10A&quot;</i>;
+
+<i class="c">-- Increase all prices by 10%</i>
+<i class="k">UPDATE</i> Products
+<i class="k">SET</i> Price = Price * <i class="n">1.10</i>;
+
+<i class="c">-- DANGEROUS - updates ALL records!</i>
+<i class="k">UPDATE</i> Students
+<i class="k">SET</i> Class = <i class="s">&quot;10A&quot;</i>;    <i class="c">-- Missing WHERE!</i></code></pre>
+</div>
+
+<h2 id="delete-removing-records">DELETE - Removing Records</h2>
+<p>Removes rows from a table.</p>
+
+<h3 id="delete-syntax">DELETE Syntax</h3>
+<pre><code><i class="k">DELETE</i> <i class="k">FROM</i> TableName
+<i class="k">WHERE</i> condition;</code></pre>
+
+<div class="warning">
+    <strong>⚠️ WARNING:</strong> Always use WHERE with DELETE! Without it, ALL records will be deleted!
+</div>
+
+<h3 id="delete-examples">DELETE Examples</h3>
+<div class="example-box">
+<pre><code><i class="c">-- Delete a specific student</i>
+<i class="k">DELETE</i> <i class="k">FROM</i> Students
+<i class="k">WHERE</i> StudentID = <i class="s">&quot;S100&quot;</i>;
+
+<i class="c">-- Delete all students in a class</i>
+<i class="k">DELETE</i> <i class="k">FROM</i> Students
+<i class="k">WHERE</i> Class = <i class="s">&quot;10A&quot;</i>;
+
+<i class="c">-- Delete students over 18</i>
+<i class="k">DELETE</i> <i class="k">FROM</i> Students
+<i class="k">WHERE</i> Age &gt; <i class="n">18</i>;
+
+<i class="c">-- DANGEROUS - deletes ALL records!</i>
+<i class="k">DELETE</i> <i class="k">FROM</i> Students;    <i class="c">-- Missing WHERE!</i></code></pre>
+</div>
+
+<h2 id="putting-it-all-together-example-queries">Putting It All Together - Example Queries</h2>
+
+<div class="example-box">
+    <h4>Given this Students table:</h4>
+<pre><code>| StudentID | FirstName | LastName | Age | Class | Score |
+|-----------|-----------|----------|-----|-------|-------|
+| S001      | John      | Smith    | 15  | 10A   | 78    |
+| S002      | Emma      | Jones    | 16  | 10B   | 92    |
+| S003      | Ali       | Khan     | 15  | 10A   | 65    |
+| S004      | Sarah     | Wilson   | 17  | 11A   | 88    |
+| S005      | James     | Brown    | 16  | 10B   | 71    |</code></pre>
+
+    <h4>Query Examples:</h4>
+<pre><code><i class="c">-- 1. Find all students in class 10A</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">WHERE</i> Class = <i class="s">&quot;10A&quot;</i>;
+<i class="c">-- Returns: John Smith, Ali Khan</i>
+
+<i class="c">-- 2. Find students aged 16 or over, sorted by score</i>
+<i class="k">SELECT</i> FirstName, LastName, Score <i class="k">FROM</i> Students
+<i class="k">WHERE</i> Age &gt;= <i class="n">16</i>
+<i class="k">ORDER</i> <i class="k">BY</i> Score <i class="k">DESC</i>;
+<i class="c">-- Returns: Emma (92), Sarah (88), James (71)</i>
+
+<i class="c">-- 3. Find students whose name starts with 'J'</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">WHERE</i> FirstName <i class="k">LIKE</i> <i class="s">&quot;J%&quot;</i>;
+<i class="c">-- Returns: John Smith, James Brown</i>
+
+<i class="c">-- 4. Add a new student</i>
+<i class="k">INSERT</i> <i class="k">INTO</i> Students (StudentID, FirstName, LastName, Age, Class, Score)
+<i class="k">VALUES</i> (<i class="s">&quot;S006&quot;</i>, <i class="s">&quot;Mia&quot;</i>, <i class="s">&quot;Taylor&quot;</i>, <i class="n">15</i>, <i class="s">&quot;10A&quot;</i>, <i class="n">85</i>);
+
+<i class="c">-- 5. Update Ali's score to 70</i>
+<i class="k">UPDATE</i> Students <i class="k">SET</i> Score = <i class="n">70</i> <i class="k">WHERE</i> StudentID = <i class="s">&quot;S003&quot;</i>;
+
+<i class="c">-- 6. Delete students with score below 70</i>
+<i class="k">DELETE</i> <i class="k">FROM</i> Students <i class="k">WHERE</i> Score &lt; <i class="n">70</i>;</code></pre>
+</div>
+
+<h3 id="practice-questions">Practice Questions</h3>
+<div class="example-box">
+    <p>Using the Students table above, write SQL queries to:</p>
+    <ol>
+        <li>Find all students aged 15</li>
+        <li>Find students with scores between 70 and 90</li>
+        <li>Find all students sorted by LastName alphabetically</li>
+        <li>Update James Brown's class to "11A"</li>
+        <li>Delete the student with StudentID "S005"</li>
+    </ol>
+    <details>
+        <summary>Click for answers</summary>
+<pre><code><i class="c">-- 1</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">WHERE</i> Age = <i class="n">15</i>;
+
+<i class="c">-- 2</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">WHERE</i> Score &gt;= <i class="n">70</i> <i class="k">AND</i> Score &lt;= <i class="n">90</i>;
+<i class="c">-- OR: SELECT * FROM Students WHERE Score BETWEEN 70 AND 90;</i>
+
+<i class="c">-- 3</i>
+<i class="k">SELECT</i> * <i class="k">FROM</i> Students <i class="k">ORDER</i> <i class="k">BY</i> LastName <i class="k">ASC</i>;
+
+<i class="c">-- 4</i>
+<i class="k">UPDATE</i> Students <i class="k">SET</i> Class = <i class="s">&quot;11A&quot;</i> <i class="k">WHERE</i> FirstName = <i class="s">&quot;James&quot;</i> <i class="k">AND</i> LastName = <i class="s">&quot;Brown&quot;</i>;
+<i class="c">-- OR: UPDATE Students SET Class = &quot;11A&quot; WHERE StudentID = &quot;S005&quot;;</i>
+
+<i class="c">-- 5</i>
+<i class="k">DELETE</i> <i class="k">FROM</i> Students <i class="k">WHERE</i> StudentID = <i class="s">&quot;S005&quot;</i>;</code></pre>
+    </details>
+</div>
+
+<div class="tip-box">
+    <strong>Exam Tips:</strong>
+    <ul>
+        <li>SQL keywords are usually written in UPPERCASE (but not required)</li>
+        <li>Text values need quotes: "John" or 'John'</li>
+        <li>Numbers don't need quotes: 16</li>
+        <li>* means "all columns"</li>
+        <li>Always use WHERE with UPDATE and DELETE to avoid changing all records!</li>
+        <li>End statements with semicolon ; (good practice)</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Common Mistakes:</strong>
+    <ul>
+        <li>Forgetting WHERE in UPDATE/DELETE (changes ALL records!)</li>
+        <li>Using = instead of LIKE for pattern matching</li>
+        <li>Forgetting quotes around text values</li>
+        <li>Wrong order of keywords (SELECT...FROM...WHERE...ORDER BY)</li>
+    </ul>
+</div></div>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on SQL Queries. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/databases/sql-queries">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/databases/primary-and-foreign-keys/"><small>Previous</small>Primary &amp; Foreign Keys</a><a class="on" href="/notes/databases/data-validation-in-databases/"><small>Next</small>Data Validation in Databases</a></nav>
+</main>
+<nav class="side" aria-label="Databases"><h2>Databases</h2><ol><li><a href="/notes/databases/database-concepts/">Database Concepts</a></li><li><a href="/notes/databases/primary-and-foreign-keys/">Primary &amp; Foreign Keys</a></li><li><a href="/notes/databases/sql-queries/" aria-current="page">SQL Queries</a></li><li><a href="/notes/databases/data-validation-in-databases/">Data Validation in Databases</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

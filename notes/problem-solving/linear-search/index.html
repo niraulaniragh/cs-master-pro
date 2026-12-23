@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Linear Search | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="A linear search checks each item in a list one by one, from the start, until it finds the target or reaches the end.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/problem-solving/linear-search/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Linear Search | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="A linear search checks each item in a list one by one, from the start, until it finds the target or reaches the end.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/problem-solving/linear-search/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Problem Solving","item":"https://csmasterpro.lol/notes/problem-solving/"},{"@type":"ListItem","position":3,"name":"Linear Search","item":"https://csmasterpro.lol/notes/problem-solving/linear-search/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Linear Search","description":"A linear search checks each item in a list one by one, from the start, until it finds the target or reaches the end. It is simple and works on any list, sorted or not, but it can be slow on a long list because it might have to check every item.","url":"https://csmasterpro.lol/notes/problem-solving/linear-search/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Problem Solving"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/problem-solving/">Problem Solving</a></nav>
+<h1>Linear Search</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1 & 2</p>
+<section class="simple"><h2>In simple words</h2><p>A <b>linear search</b> checks each item in a list one by one, from the start, until it finds the target or reaches the end. It is simple and works on <b>any</b> list, sorted or not, but it can be slow on a long list because it might have to check every item.</p><p class="picture"><b>Picture it:</b> Looking for a friend in a queue by walking past every person from the front.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#how-linear-search-works">How Linear Search Works</a></li><li><a href="#visual-example">Visual Example</a></li><li><a href="#pseudocode-implementation">Pseudocode Implementation</a></li><li><a href="#efficiency-analysis">Efficiency Analysis</a></li><li><a href="#advantages-of-linear-search">Advantages of Linear Search</a></li><li><a href="#disadvantages-of-linear-search">Disadvantages of Linear Search</a></li></ul></nav>
+<div class="text"><h2 id="linear-search-algorithm">Linear Search Algorithm</h2>
+<div class="definition-box">
+    <strong>Linear Search:</strong> A simple searching algorithm that checks each item in a list one by one, from the beginning to the end, until it finds the target value or reaches the end of the list. Also called "sequential search".
+</div>
+
+<h3 id="how-linear-search-works">How Linear Search Works</h3>
+<p>Imagine looking for a specific book on a shelf by checking each book from left to right. That's linear search!</p>
+
+<ol>
+    <li>Start at the <strong>first item</strong> (index 0)</li>
+    <li><strong>Compare</strong> the current item with the target value</li>
+    <li>If they <strong>match</strong> → Success! Return the position</li>
+    <li>If they <strong>don't match</strong> → Move to the next item</li>
+    <li>Repeat steps 2-4 until:
+        <ul>
+            <li>The item is found, OR</li>
+            <li>You reach the end of the list (item not found)</li>
+        </ul>
+    </li>
+</ol>
+
+<h3 id="visual-example">Visual Example</h3>
+<div class="example-box">
+    <h4>Finding the value 7 in [3, 8, 2, 7, 1, 9]</h4>
+    <pre><code>Step 1: Check index 0 → 3 ≠ 7 → Keep looking
+Step 2: Check index 1 → 8 ≠ 7 → Keep looking
+Step 3: Check index 2 → 2 ≠ 7 → Keep looking
+Step 4: Check index 3 → 7 = 7 → FOUND at index 3! ✓</code></pre>
+    <p>Result: Found at position 3 (4 comparisons needed)</p>
+</div>
+
+<h3 id="pseudocode-implementation">Pseudocode Implementation</h3>
+<pre><code>FUNCTION linearSearch (list, target)
+BEGIN FUNCTION
+    FOR i FROM 0 TO LENGTH(list) - 1 DO
+        IF list[i] = target THEN
+            RETURN i              # found: send back the index
+        END IF
+    END FOR
+    RETURN -1                     # not found
+END FUNCTION
+
+# Using it
+SET position TO linearSearch ([3, 8, 2, 7, 1, 9], 7)
+IF position = -1 THEN
+    SEND 'Value not found' TO DISPLAY
+ELSE
+    SEND 'Found at index ' &amp; position TO DISPLAY
+END IF</code></pre>
+
+<h3 id="efficiency-analysis">Efficiency Analysis</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Scenario</th><th>Comparisons Needed</th><th>Example</th></tr>
+    <tr><td><strong>Best Case</strong></td><td>1</td><td>Target is the first item</td></tr>
+    <tr><td><strong>Worst Case</strong></td><td>n (all items)</td><td>Target is last item or not in list</td></tr>
+    <tr><td><strong>Average Case</strong></td><td>n/2</td><td>Target is somewhere in the middle</td></tr>
+</table></div>
+
+<p>Where <strong>n</strong> is the number of items in the list.</p>
+
+<h3 id="advantages-of-linear-search">Advantages of Linear Search</h3>
+<ul>
+    <li><strong>Simple:</strong> Very easy to understand and implement</li>
+    <li><strong>No sorting required:</strong> Works on unsorted data</li>
+    <li><strong>Works on any data:</strong> Can search lists, arrays, linked lists</li>
+    <li><strong>Good for small lists:</strong> Efficient enough for short lists</li>
+</ul>
+
+<h3 id="disadvantages-of-linear-search">Disadvantages of Linear Search</h3>
+<ul>
+    <li><strong>Slow for large lists:</strong> Must check every item in worst case</li>
+    <li><strong>Inefficient:</strong> Doesn't use any information about the data</li>
+    <li><strong>Time grows linearly:</strong> Double the data = double the search time</li>
+</ul>
+
+<div class="tip-box">
+    <strong>When to Use Linear Search:</strong>
+    <ul>
+        <li>Small datasets (under ~100 items)</li>
+        <li>Data is unsorted and sorting isn't worth the effort</li>
+        <li>You only need to search once or rarely</li>
+        <li>Simplicity is more important than speed</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Saying a linear search needs a sorted list. It doesn't: that is binary search.</li><li>Carrying on after the item is found, wasting comparisons.</li><li>Not saying what happens when the item is not in the list.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> A list has 50 items. What is the largest number of comparisons a linear search could need?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button" data-right>50</button><button type="button">6</button><button type="button">1</button><button type="button">25</button></div><p class="why" role="status" hidden>In the worst case the item is last (or missing), so all 50 items are checked.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which is an advantage of a linear search over a binary search?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">It is always faster</button><button type="button" data-right>It works on unsorted data</button><button type="button">It halves the list each time</button><button type="button">It needs no loop</button></div><p class="why" role="status" hidden>Binary search only works on sorted data. Linear search works on a list in any order.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>3 marks</span></h2><p class="ask"><strong class="cmd">Describe</strong> how a linear search would find the name &quot;Kofi&quot; in a list of names.</p><p class="hint"><b>Describe</b> means: give an account in developed, linked statements. You don't need to justify them.</p>
+        <details><summary>Show the mark scheme</summary><p>Any 3 of these points score, up to 3 marks.</p><ul><li>Start at the first name in the list</li><li>Compare the current name with &quot;Kofi&quot;; if it matches, stop (found)</li><li>If not, move to the next name and repeat</li><li>If the end of the list is reached, &quot;Kofi&quot; is not in the list</li></ul><h3>Model answer</h3><p>Start at the first name and compare it with &quot;Kofi&quot;. If it matches, the search stops because the name has been found. If not, move on to the next name and compare again, repeating until &quot;Kofi&quot; is found or the end of the list is reached, which means the name is not in the list.</p><p class="tip"><b>Examiner tip:</b> &quot;Describe&quot; wants linked steps in order. Use the value from the question (&quot;Kofi&quot;) rather than &quot;the item&quot;.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Linear Search. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/problem-solving/linear-search">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/problem-solving/pseudocode/"><small>Previous</small>Pseudocode</a><a class="on" href="/notes/problem-solving/binary-search/"><small>Next</small>Binary Search</a></nav>
+</main>
+<nav class="side" aria-label="Problem Solving"><h2>Problem Solving</h2><ol><li><a href="/notes/problem-solving/algorithms-and-flowcharts/">Algorithms &amp; Flowcharts</a></li><li><a href="/notes/problem-solving/pseudocode/">Pseudocode</a></li><li><a href="/notes/problem-solving/linear-search/" aria-current="page">Linear Search</a></li><li><a href="/notes/problem-solving/binary-search/">Binary Search</a></li><li><a href="/notes/problem-solving/bubble-sort/">Bubble Sort</a></li><li><a href="/notes/problem-solving/merge-sort/">Merge Sort</a></li><li><a href="/notes/problem-solving/comparing-algorithms/">Comparing Algorithms</a></li><li><a href="/notes/problem-solving/trace-tables/">Trace Tables</a></li><li><a href="/notes/problem-solving/flowchart-examples/">Flowchart Examples</a></li><li><a href="/notes/problem-solving/pseudocode-examples/">Pseudocode Examples</a></li><li><a href="/notes/problem-solving/decomposition/">Decomposition</a></li><li><a href="/notes/problem-solving/abstraction/">Abstraction</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>

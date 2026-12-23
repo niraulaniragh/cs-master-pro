@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Pseudocode Examples | International GCSE Computer Science Notes (4CP0)</title>
+<meta name="description" content="Most algorithm questions use the same few patterns: a running total, a count, finding the largest or smallest, and validating input with a loop.">
+<link rel="canonical" href="https://csmasterpro.lol/notes/problem-solving/pseudocode-examples/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CS Master Pro">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Pseudocode Examples | International GCSE Computer Science Notes (4CP0)">
+<meta property="og:description" content="Most algorithm questions use the same few patterns: a running total, a count, finding the largest or smallest, and validating input with a loop.">
+<meta property="og:url" content="https://csmasterpro.lol/notes/problem-solving/pseudocode-examples/">
+<meta property="og:image" content="https://csmasterpro.lol/icons/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#060913">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='50%25' stop-color='%2306b6d4'/%3E%3Cstop offset='100%25' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5' fill='%230d1117' stroke='url(%23g)' stroke-width='3'/%3E%3Crect x='35' y='38' width='30' height='24' rx='3' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='50' y='56' text-anchor='middle' font-family='monospace' font-size='16' font-weight='bold' fill='url(%23g)'%3E_%3C/text%3E%3Ccircle cx='50' cy='20' r='4' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='80' r='4' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
+<link rel="stylesheet" href="/styles/note-pages.css?v=53496648b5">
+<script src="/js/note-pages.js?v=0d70dd26a1" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Notes","item":"https://csmasterpro.lol/notes/"},{"@type":"ListItem","position":2,"name":"Problem Solving","item":"https://csmasterpro.lol/notes/problem-solving/"},{"@type":"ListItem","position":3,"name":"Pseudocode Examples","item":"https://csmasterpro.lol/notes/problem-solving/pseudocode-examples/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Pseudocode Examples","description":"Most algorithm questions use the same few patterns: a running total, a count, finding the largest or smallest, and validating input with a loop. Learn these patterns and most questions become \"which patterns do I need, and in what order?\".","url":"https://csmasterpro.lol/notes/problem-solving/pseudocode-examples/","learningResourceType":"Revision notes","educationalLevel":"International GCSE","about":["Computer Science","Problem Solving"],"inLanguage":"en-GB","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"CS Master Pro","url":"https://csmasterpro.lol/"}}</script>
+</head>
+<body>
+<a class="skip" href="#note">Skip to the text</a>
+<header class="top"><div class="in"><a class="brand" href="/" aria-label="CS Master Pro, home page"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#10b981"/><stop offset="50%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="#0d1117" stroke="url(#logoGrad)" stroke-width="1.5"/><path d="M12,16 L18,16 M26,16 L32,16 M12,28 L18,28 M26,28 L32,28" stroke="url(#logoGrad)" stroke-width="1" opacity="0.5"/><rect x="17" y="18" width="10" height="8" rx="1" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" filter="url(#glow)"/><text x="22" y="24.5" text-anchor="middle" font-family="monospace" font-size="6" font-weight="bold" fill="url(#logoGrad)">_</text><circle cx="22" cy="10" r="1.5" fill="url(#logoGrad)"/><circle cx="22" cy="34" r="1.5" fill="url(#logoGrad)"/></svg><span>CS Master</span><b>PRO</b></a><nav aria-label="Main"><a href="/notes/">All notes</a><a class="btn" href="/">Quizzes and games</a></nav></div></header>
+<div class="in page two">
+<main id="note">
+<nav class="crumbs" aria-label="You are here"><a href="/notes/">Notes</a><a href="/notes/problem-solving/">Problem Solving</a></nav>
+<h1>Pseudocode Examples</h1>
+<p class="for">Edexcel International GCSE Computer Science (4CP0), Paper 1 & 2</p>
+<section class="simple"><h2>In simple words</h2><p>Most algorithm questions use the same few patterns: a running <b>total</b>, a <b>count</b>, finding the <b>largest or smallest</b>, and <b>validating</b> input with a loop. Learn these patterns and most questions become "which patterns do I need, and in what order?".</p><p class="picture"><b>Picture it:</b> Like building with bricks: a few standard pieces build almost anything.</p></section>
+<nav class="contents" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#standard-pseudocode-structures">Standard Pseudocode Structures</a></li><li><a href="#example-1-calculate-factorial">Example 1: Calculate Factorial</a></li><li><a href="#example-2-validate-email-basic">Example 2: Validate Email (Basic)</a></li><li><a href="#example-3-menu-driven-program">Example 3: Menu-Driven Program</a></li><li><a href="#example-4-bubble-sort-with-optimization">Example 4: Bubble Sort with Optimization</a></li><li><a href="#example-5-binary-search">Example 5: Binary Search</a></li><li><a href="#example-6-count-word-occurrences">Example 6: Count Word Occurrences</a></li></ul></nav>
+<div class="text"><h2 id="extended-pseudocode-examples">Extended Pseudocode Examples</h2>
+
+<h3 id="standard-pseudocode-structures">Standard Pseudocode Structures</h3>
+<div class="wide"><table class="notes-table">
+    <tr><th>Structure</th><th>Syntax</th></tr>
+    <tr><td><strong>Assignment</strong></td><td>SET variable TO value</td></tr>
+    <tr><td><strong>Input</strong></td><td>RECEIVE variable FROM (TYPE) KEYBOARD</td></tr>
+    <tr><td><strong>Output</strong></td><td>SEND expression TO DISPLAY</td></tr>
+    <tr><td><strong>IF-THEN-ELSE</strong></td><td>IF condition THEN ... ELSE ... END IF</td></tr>
+    <tr><td><strong>FOR loop</strong></td><td>FOR i FROM start TO end DO ... END FOR</td></tr>
+    <tr><td><strong>WHILE loop</strong></td><td>WHILE condition DO ... END WHILE</td></tr>
+    <tr><td><strong>REPEAT loop</strong></td><td>REPEAT ... UNTIL condition</td></tr>
+    <tr><td><strong>Function</strong></td><td>FUNCTION name (params) BEGIN FUNCTION ... RETURN value END FUNCTION</td></tr>
+    <tr><td><strong>Procedure</strong></td><td>PROCEDURE name (params) BEGIN PROCEDURE ... END PROCEDURE</td></tr>
+</table></div>
+
+<h3 id="example-1-calculate-factorial">Example 1: Calculate Factorial</h3>
+<div class="example-box">
+<pre><code># Calculate the factorial of n (n!)
+# e.g. 5! = 5 × 4 × 3 × 2 × 1 = 120
+FUNCTION factorial (n)
+BEGIN FUNCTION
+    SET result TO 1
+    FOR i FROM 2 TO n DO
+        SET result TO result * i
+    END FOR
+    RETURN result
+END FUNCTION
+
+# Using it
+SEND 'Enter a number: ' TO DISPLAY
+RECEIVE num FROM (INTEGER) KEYBOARD
+SEND num &amp; '! = ' &amp; factorial (num) TO DISPLAY</code></pre>
+</div>
+
+<h3 id="example-2-validate-email-basic">Example 2: Validate Email (Basic)</h3>
+<div class="example-box">
+<pre><code># Check that an email has an @, and a dot somewhere after it
+FUNCTION isValidEmail (email)
+BEGIN FUNCTION
+    SET atPosition TO -1
+    SET hasDot TO FALSE
+
+    FOR i FROM 0 TO LENGTH(email) - 1 DO
+        IF email[i] = '@' THEN
+            SET atPosition TO i
+        END IF
+        IF email[i] = '.' AND atPosition &gt; 0 THEN
+            SET hasDot TO TRUE
+        END IF
+    END FOR
+
+    IF atPosition &gt; 0 AND hasDot = TRUE THEN
+        RETURN TRUE
+    ELSE
+        RETURN FALSE
+    END IF
+END FUNCTION
+
+# Using it
+REPEAT
+    SEND 'Enter email: ' TO DISPLAY
+    RECEIVE userEmail FROM (STRING) KEYBOARD
+    SET valid TO isValidEmail (userEmail)
+    IF valid = FALSE THEN
+        SEND 'Invalid email format. Try again.' TO DISPLAY
+    END IF
+UNTIL valid = TRUE
+SEND 'Email accepted!' TO DISPLAY</code></pre>
+</div>
+
+<h3 id="example-3-menu-driven-program">Example 3: Menu-Driven Program</h3>
+<div class="example-box">
+<pre><code># A calculator with a menu
+PROCEDURE displayMenu ()
+BEGIN PROCEDURE
+    SEND '===== CALCULATOR =====' TO DISPLAY
+    SEND '1. Add' TO DISPLAY
+    SEND '2. Subtract' TO DISPLAY
+    SEND '3. Multiply' TO DISPLAY
+    SEND '4. Divide' TO DISPLAY
+    SEND '5. Exit' TO DISPLAY
+END PROCEDURE
+
+# Main program
+REPEAT
+    displayMenu ()
+    SEND 'Enter choice (1-5): ' TO DISPLAY
+    RECEIVE choice FROM (INTEGER) KEYBOARD
+
+    IF choice &gt;= 1 AND choice &lt;= 4 THEN
+        SEND 'Enter first number: ' TO DISPLAY
+        RECEIVE num1 FROM (REAL) KEYBOARD
+        SEND 'Enter second number: ' TO DISPLAY
+        RECEIVE num2 FROM (REAL) KEYBOARD
+    END IF
+
+    IF choice = 1 THEN
+        SEND 'Result: ' &amp; (num1 + num2) TO DISPLAY
+    END IF
+    IF choice = 2 THEN
+        SEND 'Result: ' &amp; (num1 - num2) TO DISPLAY
+    END IF
+    IF choice = 3 THEN
+        SEND 'Result: ' &amp; (num1 * num2) TO DISPLAY
+    END IF
+    IF choice = 4 THEN
+        IF num2 = 0 THEN
+            SEND 'Error: cannot divide by zero' TO DISPLAY
+        ELSE
+            SEND 'Result: ' &amp; (num1 / num2) TO DISPLAY
+        END IF
+    END IF
+    IF choice &lt; 1 OR choice &gt; 5 THEN
+        SEND 'Invalid choice!' TO DISPLAY
+    END IF
+UNTIL choice = 5
+SEND 'Goodbye!' TO DISPLAY</code></pre>
+</div>
+
+<h3 id="example-4-bubble-sort-with-optimization">Example 4: Bubble Sort with Optimization</h3>
+<div class="example-box">
+<pre><code># Bubble sort that stops early once the array is sorted
+PROCEDURE bubbleSort (arr)
+BEGIN PROCEDURE
+    SET last TO LENGTH(arr) - 1
+
+    REPEAT
+        SET swapped TO FALSE
+
+        FOR j FROM 0 TO last - 1 DO
+            IF arr[j] &gt; arr[j + 1] THEN
+                # Swap the two items
+                SET temp TO arr[j]
+                SET arr[j] TO arr[j + 1]
+                SET arr[j + 1] TO temp
+                SET swapped TO TRUE
+            END IF
+        END FOR
+
+        SET last TO last - 1
+    UNTIL swapped = FALSE        # no swaps: the array is sorted
+END PROCEDURE
+
+# Using it
+SET numbers TO [64, 34, 25, 12, 22, 11, 90]
+bubbleSort (numbers)
+FOR EACH number FROM numbers DO
+    SEND number TO DISPLAY
+END FOREACH</code></pre>
+</div>
+
+<h3 id="example-5-binary-search">Example 5: Binary Search</h3>
+<div class="example-box">
+<pre><code># Binary search: the array MUST be sorted
+FUNCTION binarySearch (arr, target)
+BEGIN FUNCTION
+    SET low TO 0
+    SET high TO LENGTH(arr) - 1
+
+    WHILE low &lt;= high DO
+        SET mid TO (low + high) DIV 2
+
+        IF arr[mid] = target THEN
+            RETURN mid                 # found at index mid
+        ELSE
+            IF arr[mid] &lt; target THEN
+                SET low TO mid + 1     # search the right half
+            ELSE
+                SET high TO mid - 1    # search the left half
+            END IF
+        END IF
+    END WHILE
+
+    RETURN -1                          # not found
+END FUNCTION
+
+# Using it
+SET sortedList TO [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+SEND 'Enter number to find: ' TO DISPLAY
+RECEIVE searchFor FROM (INTEGER) KEYBOARD
+
+SET position TO binarySearch (sortedList, searchFor)
+IF position = -1 THEN
+    SEND searchFor &amp; ' was not found' TO DISPLAY
+ELSE
+    SEND searchFor &amp; ' found at index ' &amp; position TO DISPLAY
+END IF</code></pre>
+</div>
+
+<h3 id="example-6-count-word-occurrences">Example 6: Count Word Occurrences</h3>
+<div class="example-box">
+<pre><code># Count how many times a word appears in a sentence
+FUNCTION countWord (sentence, word)
+BEGIN FUNCTION
+    SET count TO 0
+
+    FOR i FROM 0 TO LENGTH(sentence) - LENGTH(word) DO
+        SET match TO TRUE
+
+        # Compare the word with the letters starting at position i
+        FOR j FROM 0 TO LENGTH(word) - 1 DO
+            IF sentence[i + j] &lt;&gt; word[j] THEN
+                SET match TO FALSE
+            END IF
+        END FOR
+
+        IF match = TRUE THEN
+            SET count TO count + 1
+        END IF
+    END FOR
+
+    RETURN count
+END FUNCTION
+
+# Using it (capital and small letters count as different)
+SET text TO 'the cat sat on the mat. the cat was happy.'
+SEND 'Times found: ' &amp; countWord (text, 'the') TO DISPLAY      # 3</code></pre>
+</div>
+
+<div class="tip-box">
+    <strong>Pseudocode Best Practices:</strong>
+    <ul>
+        <li>Use meaningful variable names (totalScore not ts)</li>
+        <li>Indent code inside loops and IF statements</li>
+        <li>Add comments to explain complex logic</li>
+        <li>Use UPPERCASE for keywords</li>
+        <li>Use SET … TO to store a value (= is only for comparing)</li>
+        <li>Always close structures (END IF, END WHILE, END FOR)</li>
+        <li>Keep lines reasonably short</li>
+    </ul>
+</div></div>
+<section class="mistakes"><h2>Common mistakes</h2><ul><li>Setting a total or counter to 0 inside the loop, so it resets every time.</li><li>Starting "largest so far" at 0. That fails if every value is negative: start with the first value instead.</li><li>Displaying inside the loop when the question wants one result at the end.</li></ul></section>
+<section class="check"><h2>Quick check</h2>
+        <div class="q"><p id="q1"><b>1.</b> Where should SET total TO 0 go in an algorithm that adds up 10 numbers?</p><div class="opts" role="group" aria-labelledby="q1"><button type="button">It isn't needed</button><button type="button">Inside the loop, before adding</button><button type="button" data-right>Before the loop starts</button><button type="button">After the loop ends</button></div><p class="why" role="status" hidden>The total must start at 0 once, before the loop. Inside the loop it would be reset each time.</p></div>
+        <div class="q"><p id="q2"><b>2.</b> Which is best for &quot;keep asking until the user types a number from 1 to 10&quot;?</p><div class="opts" role="group" aria-labelledby="q2"><button type="button">No loop is needed</button><button type="button" data-right>REPEAT … UNTIL the number is valid</button><button type="button">A single IF … THEN … ELSE</button><button type="button">FOR i FROM 1 TO 10</button></div><p class="why" role="status" hidden>You don't know how many attempts it will take, so use a condition-controlled loop. REPEAT … UNTIL always asks at least once.</p></div>
+    </section>
+<section class="exam"><h2>Exam practice <span>5 marks</span></h2><p class="ask"><strong class="cmd">Write</strong> an algorithm that inputs 10 numbers and then outputs their total and their average.</p><p class="hint"><b>Write</b> means: produce code, pseudocode or a logic statement in a correct notation.</p>
+        <details><summary>Show the mark scheme</summary><p>One mark for each point.</p><ul><li>Sets the total to 0 before the loop</li><li>Uses a loop that repeats 10 times</li><li>Inputs a number inside the loop</li><li>Adds each number to the total inside the loop</li><li>After the loop, calculates the average (total / 10) and outputs the total and the average</li></ul><h3>Model answer</h3><p>Initialise, loop, input, update, then output after the loop:</p><pre><code>SET total TO 0
+FOR i FROM 1 TO 10 DO
+    RECEIVE num FROM (REAL) KEYBOARD
+    SET total TO total + num
+END FOR
+SET average TO total / 10
+SEND total TO DISPLAY
+SEND average TO DISPLAY</code></pre><p class="tip"><b>Examiner tip:</b> Mark schemes reward each building block separately. If you're stuck on one part, still write the others.</p></details></section>
+<section class="more"><div><h2>Now practise it</h2><p>Quizzes, flashcards and games on Pseudocode Examples. Free, on your phone or laptop.</p></div><a class="btn" href="/#learn/problem-solving/pseudocode-examples">Practise it in CS Master Pro</a></section>
+<nav class="steps" aria-label="Other sections"><a class="back" href="/notes/problem-solving/flowchart-examples/"><small>Previous</small>Flowchart Examples</a><a class="on" href="/notes/problem-solving/decomposition/"><small>Next</small>Decomposition</a></nav>
+</main>
+<nav class="side" aria-label="Problem Solving"><h2>Problem Solving</h2><ol><li><a href="/notes/problem-solving/algorithms-and-flowcharts/">Algorithms &amp; Flowcharts</a></li><li><a href="/notes/problem-solving/pseudocode/">Pseudocode</a></li><li><a href="/notes/problem-solving/linear-search/">Linear Search</a></li><li><a href="/notes/problem-solving/binary-search/">Binary Search</a></li><li><a href="/notes/problem-solving/bubble-sort/">Bubble Sort</a></li><li><a href="/notes/problem-solving/merge-sort/">Merge Sort</a></li><li><a href="/notes/problem-solving/comparing-algorithms/">Comparing Algorithms</a></li><li><a href="/notes/problem-solving/trace-tables/">Trace Tables</a></li><li><a href="/notes/problem-solving/flowchart-examples/">Flowchart Examples</a></li><li><a href="/notes/problem-solving/pseudocode-examples/" aria-current="page">Pseudocode Examples</a></li><li><a href="/notes/problem-solving/decomposition/">Decomposition</a></li><li><a href="/notes/problem-solving/abstraction/">Abstraction</a></li></ol><a class="every" href="/notes/">All topics</a></nav>
+</div>
+<footer class="foot"><div class="in"><p><b>CS Master Pro</b> · Free revision for Edexcel International GCSE Computer Science (4CP0). An independent site, not affiliated with Pearson Edexcel.</p><nav aria-label="Legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a><a href="/cookies.html">Cookie policy</a></nav></div></footer>
+</body>
+</html>
