@@ -1,5 +1,5 @@
 /**
- * notes.js - Comprehensive Revision Notes for Edexcel IGCSE 4CP0
+ * notes.js - Comprehensive Revision Notes for Edexcel International GCSE 4CP0
  */
 
 const NOTES = {
@@ -64,7 +64,7 @@ const NOTES = {
         'Key Terminology': {
             content: `
 <h2>Essential Computer Science Terms</h2>
-<p>Before diving deeper, you need to understand these fundamental terms that appear throughout the IGCSE course.</p>
+<p>Before diving deeper, you need to understand these fundamental terms that appear throughout the International GCSE course.</p>
 
 <h3>Basic Terms</h3>
 <table class="notes-table">
@@ -591,22 +591,23 @@ Step 4: Check index 3 → 7 = 7 → FOUND at index 3! ✓</code></pre>
 </div>
 
 <h3>Pseudocode Implementation</h3>
-<pre><code class="language-plaintext">FUNCTION linearSearch(list, target)
-    FOR i ← 0 TO LENGTH(list) - 1
+<pre><code class="language-plaintext">FUNCTION linearSearch (list, target)
+BEGIN FUNCTION
+    FOR i FROM 0 TO LENGTH(list) - 1 DO
         IF list[i] = target THEN
-            RETURN i                    // Found! Return position
-        ENDIF
-    NEXT i
-    RETURN -1                           // Not found (convention: return -1)
-ENDFUNCTION
+            RETURN i              # found: send back the index
+        END IF
+    END FOR
+    RETURN -1                     # not found
+END FUNCTION
 
-// Usage:
-position ← linearSearch([3, 8, 2, 7, 1, 9], 7)
+# Using it
+SET position TO linearSearch ([3, 8, 2, 7, 1, 9], 7)
 IF position = -1 THEN
-    OUTPUT "Value not found"
+    SEND 'Value not found' TO DISPLAY
 ELSE
-    OUTPUT "Found at index ", position
-ENDIF</code></pre>
+    SEND 'Found at index ' &amp; position TO DISPLAY
+END IF</code></pre>
 
 <h3>Efficiency Analysis</h3>
 <table class="notes-table">
@@ -686,24 +687,27 @@ Step 3: low=5, high=6, mid=5
 </div>
 
 <h3>Pseudocode Implementation</h3>
-<pre><code class="language-plaintext">FUNCTION binarySearch(list, target)
-    low ← 0
-    high ← LENGTH(list) - 1
-    
-    WHILE low <= high
-        mid ← (low + high) DIV 2        // Integer division
-        
+<pre><code class="language-plaintext">FUNCTION binarySearch (list, target)
+BEGIN FUNCTION
+    SET low TO 0
+    SET high TO LENGTH(list) - 1
+
+    WHILE low &lt;= high DO
+        SET mid TO (low + high) DIV 2     # whole-number division
+
         IF list[mid] = target THEN
-            RETURN mid                   // Found!
-        ELSE IF list[mid] < target THEN
-            low ← mid + 1               // Search right half
+            RETURN mid                    # found
         ELSE
-            high ← mid - 1              // Search left half
-        ENDIF
-    ENDWHILE
-    
-    RETURN -1                           // Not found
-ENDFUNCTION</code></pre>
+            IF list[mid] &lt; target THEN
+                SET low TO mid + 1        # search the right half
+            ELSE
+                SET high TO mid - 1       # search the left half
+            END IF
+        END IF
+    END WHILE
+
+    RETURN -1                             # not found
+END FUNCTION</code></pre>
 
 <h3>Efficiency Analysis</h3>
 <table class="notes-table">
@@ -792,28 +796,26 @@ Final sorted array: [1, 2, 3, 5, 8]</code></pre>
 </div>
 
 <h3>Pseudocode Implementation</h3>
-<pre><code class="language-plaintext">PROCEDURE bubbleSort(list)
-    n ← LENGTH(list)
-    
-    FOR i ← 0 TO n - 2                      // Outer loop: number of passes
-        swapped ← FALSE
-        
-        FOR j ← 0 TO n - 2 - i              // Inner loop: comparisons
-            IF list[j] > list[j + 1] THEN
-                // Swap the elements
-                temp ← list[j]
-                list[j] ← list[j + 1]
-                list[j + 1] ← temp
-                swapped ← TRUE
-            ENDIF
-        NEXT j
-        
-        // Optimization: if no swaps, list is sorted
-        IF swapped = FALSE THEN
-            RETURN                          // Exit early!
-        ENDIF
-    NEXT i
-ENDPROCEDURE</code></pre>
+<pre><code class="language-plaintext">PROCEDURE bubbleSort (list)
+BEGIN PROCEDURE
+    SET last TO LENGTH(list) - 1
+
+    REPEAT                                # each repeat is one pass
+        SET swapped TO FALSE
+
+        FOR j FROM 0 TO last - 1 DO       # compare each pair of neighbours
+            IF list[j] &gt; list[j + 1] THEN
+                # Swap the two items
+                SET temp TO list[j]
+                SET list[j] TO list[j + 1]
+                SET list[j + 1] TO temp
+                SET swapped TO TRUE
+            END IF
+        END FOR
+
+        SET last TO last - 1              # the biggest item is now in place
+    UNTIL swapped = FALSE                 # a pass with no swaps means it's sorted
+END PROCEDURE</code></pre>
 
 <h3>Efficiency Analysis</h3>
 <table class="notes-table">
@@ -910,44 +912,59 @@ Step 4: Left is empty, take remaining from Right
 </div>
 
 <h3>Pseudocode Implementation</h3>
-<pre><code class="language-plaintext">FUNCTION mergeSort(list)
-    // Base case: single element is already sorted
-    IF LENGTH(list) <= 1 THEN
+<pre><code class="language-plaintext">FUNCTION mergeSort (list)
+BEGIN FUNCTION
+    # One item is already sorted
+    IF LENGTH(list) &lt;= 1 THEN
         RETURN list
-    ENDIF
-    
-    // DIVIDE: Split into two halves
-    mid ← LENGTH(list) DIV 2
-    left ← list[0 TO mid - 1]
-    right ← list[mid TO end]
-    
-    // Recursively sort both halves
-    left ← mergeSort(left)
-    right ← mergeSort(right)
-    
-    // MERGE: Combine sorted halves
-    RETURN merge(left, right)
-ENDFUNCTION
+    END IF
 
-FUNCTION merge(left, right)
-    result ← []
-    
-    WHILE LENGTH(left) > 0 AND LENGTH(right) > 0
-        IF left[0] <= right[0] THEN
-            APPEND left[0] TO result
-            REMOVE first element from left
+    # DIVIDE: copy each half into its own array
+    SET mid TO LENGTH(list) DIV 2
+    SET left TO []
+    SET right TO []
+    FOR i FROM 0 TO mid - 1 DO
+        SET left[i] TO list[i]
+    END FOR
+    FOR i FROM mid TO LENGTH(list) - 1 DO
+        SET right[i - mid] TO list[i]
+    END FOR
+
+    # Sort each half in the same way, then MERGE them
+    SET left TO mergeSort (left)
+    SET right TO mergeSort (right)
+    RETURN merge (left, right)
+END FUNCTION
+
+FUNCTION merge (left, right)
+BEGIN FUNCTION
+    SET result TO []
+    SET l TO 0                            # next item to take from left
+    SET r TO 0                            # next item to take from right
+
+    # Keep taking the smaller of the two front items
+    WHILE l &lt; LENGTH(left) AND r &lt; LENGTH(right) DO
+        IF left[l] &lt;= right[r] THEN
+            SET result[l + r] TO left[l]
+            SET l TO l + 1
         ELSE
-            APPEND right[0] TO result
-            REMOVE first element from right
-        ENDIF
-    ENDWHILE
-    
-    // Add any remaining elements
-    APPEND all of left TO result
-    APPEND all of right TO result
-    
+            SET result[l + r] TO right[r]
+            SET r TO r + 1
+        END IF
+    END WHILE
+
+    # Copy whatever is left over
+    WHILE l &lt; LENGTH(left) DO
+        SET result[l + r] TO left[l]
+        SET l TO l + 1
+    END WHILE
+    WHILE r &lt; LENGTH(right) DO
+        SET result[l + r] TO right[r]
+        SET r TO r + 1
+    END WHILE
+
     RETURN result
-ENDFUNCTION</code></pre>
+END FUNCTION</code></pre>
 
 <h3>Efficiency Analysis</h3>
 <table class="notes-table">
@@ -1005,11 +1022,11 @@ ENDFUNCTION</code></pre>
 <h3>Example 1: Simple Loop</h3>
 <div class="example-box">
     <h4>Code:</h4>
-<pre><code>total ← 0
-FOR i ← 1 TO 4
-    total ← total + i
-NEXT i
-OUTPUT total</code></pre>
+<pre><code class="language-plaintext">SET total TO 0
+FOR i FROM 1 TO 4 DO
+    SET total TO total + i
+END FOR
+SEND total TO DISPLAY</code></pre>
 
     <h4>Trace Table:</h4>
     <table class="notes-table">
@@ -1027,13 +1044,13 @@ OUTPUT total</code></pre>
 <h3>Example 2: While Loop with Condition</h3>
 <div class="example-box">
     <h4>Code:</h4>
-<pre><code>x ← 20
-count ← 0
-WHILE x > 1
-    x ← x DIV 2
-    count ← count + 1
-ENDWHILE
-OUTPUT count</code></pre>
+<pre><code class="language-plaintext">SET x TO 20
+SET count TO 0
+WHILE x &gt; 1 DO
+    SET x TO x DIV 2
+    SET count TO count + 1
+END WHILE
+SEND count TO DISPLAY</code></pre>
 
     <h4>Trace Table:</h4>
     <table class="notes-table">
@@ -1051,14 +1068,14 @@ OUTPUT count</code></pre>
 <h3>Example 3: Array Processing</h3>
 <div class="example-box">
     <h4>Code:</h4>
-<pre><code>nums ← [5, 2, 8, 1]
-max ← nums[0]
-FOR i ← 1 TO 3
-    IF nums[i] > max THEN
-        max ← nums[i]
-    ENDIF
-NEXT i
-OUTPUT max</code></pre>
+<pre><code class="language-plaintext">SET nums TO [5, 2, 8, 1]
+SET max TO nums[0]
+FOR i FROM 1 TO 3 DO
+    IF nums[i] &gt; max THEN
+        SET max TO nums[i]
+    END IF
+END FOR
+SEND max TO DISPLAY</code></pre>
 
     <h4>Trace Table:</h4>
     <table class="notes-table">
@@ -1074,18 +1091,18 @@ OUTPUT max</code></pre>
 <h3>Example 4: Nested Conditions</h3>
 <div class="example-box">
     <h4>Code:</h4>
-<pre><code>age ← 17
-hasLicense ← TRUE
-IF age >= 18 THEN
-    IF hasLicense THEN
-        result ← "Can drive"
+<pre><code class="language-plaintext">SET age TO 17
+SET hasLicense TO TRUE
+IF age &gt;= 18 THEN
+    IF hasLicense = TRUE THEN
+        SET result TO 'Can drive'
     ELSE
-        result ← "Get license"
-    ENDIF
+        SET result TO 'Get license'
+    END IF
 ELSE
-    result ← "Too young"
-ENDIF
-OUTPUT result</code></pre>
+    SET result TO 'Too young'
+END IF
+SEND result TO DISPLAY</code></pre>
 
     <h4>Trace Table:</h4>
     <table class="notes-table">
@@ -1182,7 +1199,7 @@ YES           NO    YES           NO
    YES               NO
     ↓                 ↓
 ┌─────────────┐  ┌─────────────┐
-│ max ← num1  │  │ max ← num2  │
+│ max = num1  │  │ max = num2  │
 └──────┬──────┘  └──────┬──────┘
        └────────┬───────┘
                 ↓
@@ -1202,7 +1219,7 @@ YES           NO    YES           NO
        └────┬────┘
             ↓
     ┌───────────────┐
-    │  count ← 5    │
+    │  count = 5    │
     └───────┬───────┘
             ↓
       ◇ count > 0? ◇ ←────────┐
@@ -1215,7 +1232,7 @@ YES           NO    YES           NO
 └────┬─────┘                  │
      ↓                        │
 ┌──────────────────┐          │
-│ count ← count - 1│──────────┘
+│ count = count - 1│──────────┘
 └──────────────────┘</code></pre>
 </div>
 
@@ -1226,7 +1243,7 @@ YES           NO    YES           NO
             └────┬────┘
                  ↓
         ┌─────────────────┐
-        │ attempts ← 0    │
+        │ attempts = 0    │
         └────────┬────────┘
                  ↓
     ┌──→ ◇ attempts < 3? ◇
@@ -1243,7 +1260,7 @@ YES           NO    YES           NO
     │YES        NO       └─────────┘
     │ ↓          ↓
     │┌────────┐ ┌──────────────────┐
-    ││OUTPUT  │ │attempts ← attempts│
+    ││OUTPUT  │ │attempts = attempts│
     ││"Access"│ │    + 1           │
     │└───┬────┘ └────────┬─────────┘
     │    ↓               │
@@ -1264,8 +1281,8 @@ YES           NO    YES           NO
           └──────┬───────┘
                  ↓
           ┌──────────────┐
-          │found ← FALSE │
-          │i ← 0         │
+          │found = FALSE │
+          │i = 0         │
           └──────┬───────┘
                  ↓
     ┌──→ ◇ i < length AND   ◇
@@ -1278,7 +1295,7 @@ YES           NO    YES           NO
     │YES         NO      YES           NO
     │ ↓           ↓       ↓             ↓
     │┌──────────┐┌────┐ ┌─────────┐ ┌──────────┐
-    ││found ←   ││i←  │ │OUTPUT   │ │OUTPUT    │
+    ││found =   ││i=  │ │OUTPUT   │ │OUTPUT    │
     ││TRUE      ││i+1 │ │"Found   │ │"Not      │
     │└────┬─────┘└─┬──┘ │at ",i   │ │found"    │
     │     └────────┤    └────┬────┘ └────┬─────┘
@@ -1309,234 +1326,219 @@ YES           NO    YES           NO
 <h3>Standard Pseudocode Structures</h3>
 <table class="notes-table">
     <tr><th>Structure</th><th>Syntax</th></tr>
-    <tr><td><strong>Assignment</strong></td><td>variable ← value</td></tr>
-    <tr><td><strong>Input</strong></td><td>INPUT variable</td></tr>
-    <tr><td><strong>Output</strong></td><td>OUTPUT expression</td></tr>
-    <tr><td><strong>IF-THEN-ELSE</strong></td><td>IF condition THEN ... ELSE ... ENDIF</td></tr>
-    <tr><td><strong>FOR loop</strong></td><td>FOR i ← start TO end ... NEXT i</td></tr>
-    <tr><td><strong>WHILE loop</strong></td><td>WHILE condition ... ENDWHILE</td></tr>
+    <tr><td><strong>Assignment</strong></td><td>SET variable TO value</td></tr>
+    <tr><td><strong>Input</strong></td><td>RECEIVE variable FROM (TYPE) KEYBOARD</td></tr>
+    <tr><td><strong>Output</strong></td><td>SEND expression TO DISPLAY</td></tr>
+    <tr><td><strong>IF-THEN-ELSE</strong></td><td>IF condition THEN ... ELSE ... END IF</td></tr>
+    <tr><td><strong>FOR loop</strong></td><td>FOR i FROM start TO end DO ... END FOR</td></tr>
+    <tr><td><strong>WHILE loop</strong></td><td>WHILE condition DO ... END WHILE</td></tr>
     <tr><td><strong>REPEAT loop</strong></td><td>REPEAT ... UNTIL condition</td></tr>
-    <tr><td><strong>Function</strong></td><td>FUNCTION name(params) ... RETURN value ENDFUNCTION</td></tr>
-    <tr><td><strong>Procedure</strong></td><td>PROCEDURE name(params) ... ENDPROCEDURE</td></tr>
+    <tr><td><strong>Function</strong></td><td>FUNCTION name (params) BEGIN FUNCTION ... RETURN value END FUNCTION</td></tr>
+    <tr><td><strong>Procedure</strong></td><td>PROCEDURE name (params) BEGIN PROCEDURE ... END PROCEDURE</td></tr>
 </table>
 
 <h3>Example 1: Calculate Factorial</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Calculate factorial of n (n!)
-// e.g., 5! = 5 × 4 × 3 × 2 × 1 = 120
+<pre><code class="language-plaintext"># Calculate the factorial of n (n!)
+# e.g. 5! = 5 × 4 × 3 × 2 × 1 = 120
+FUNCTION factorial (n)
+BEGIN FUNCTION
+    SET result TO 1
+    FOR i FROM 2 TO n DO
+        SET result TO result * i
+    END FOR
+    RETURN result
+END FUNCTION
 
-FUNCTION factorial(n)
-    IF n <= 1 THEN
-        RETURN 1
-    ELSE
-        result ← 1
-        FOR i ← 2 TO n
-            result ← result * i
-        NEXT i
-        RETURN result
-    ENDIF
-ENDFUNCTION
-
-// Usage
-OUTPUT "Enter a number: "
-INPUT num
-answer ← factorial(num)
-OUTPUT num, "! = ", answer</code></pre>
+# Using it
+SEND 'Enter a number: ' TO DISPLAY
+RECEIVE num FROM (INTEGER) KEYBOARD
+SEND num &amp; '! = ' &amp; factorial (num) TO DISPLAY</code></pre>
 </div>
 
 <h3>Example 2: Validate Email (Basic)</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Check if email contains @ and . in correct positions
+<pre><code class="language-plaintext"># Check that an email has an @, and a dot somewhere after it
+FUNCTION isValidEmail (email)
+BEGIN FUNCTION
+    SET atPosition TO -1
+    SET hasDot TO FALSE
 
-FUNCTION isValidEmail(email)
-    hasAt ← FALSE
-    hasDot ← FALSE
-    atPosition ← -1
-    
-    FOR i ← 0 TO LENGTH(email) - 1
-        IF email[i] = "@" THEN
-            hasAt ← TRUE
-            atPosition ← i
-        ENDIF
-        IF email[i] = "." AND i > atPosition AND atPosition > 0 THEN
-            hasDot ← TRUE
-        ENDIF
-    NEXT i
-    
-    IF hasAt AND hasDot AND atPosition > 0 THEN
+    FOR i FROM 0 TO LENGTH(email) - 1 DO
+        IF email[i] = '@' THEN
+            SET atPosition TO i
+        END IF
+        IF email[i] = '.' AND atPosition &gt; 0 THEN
+            SET hasDot TO TRUE
+        END IF
+    END FOR
+
+    IF atPosition &gt; 0 AND hasDot = TRUE THEN
         RETURN TRUE
     ELSE
         RETURN FALSE
-    ENDIF
-ENDFUNCTION
+    END IF
+END FUNCTION
 
-// Usage
+# Using it
 REPEAT
-    OUTPUT "Enter email: "
-    INPUT userEmail
-    IF NOT isValidEmail(userEmail) THEN
-        OUTPUT "Invalid email format. Try again."
-    ENDIF
-UNTIL isValidEmail(userEmail)
-OUTPUT "Email accepted!"</code></pre>
+    SEND 'Enter email: ' TO DISPLAY
+    RECEIVE userEmail FROM (STRING) KEYBOARD
+    SET valid TO isValidEmail (userEmail)
+    IF valid = FALSE THEN
+        SEND 'Invalid email format. Try again.' TO DISPLAY
+    END IF
+UNTIL valid = TRUE
+SEND 'Email accepted!' TO DISPLAY</code></pre>
 </div>
 
 <h3>Example 3: Menu-Driven Program</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Simple calculator menu
+<pre><code class="language-plaintext"># A calculator with a menu
+PROCEDURE displayMenu ()
+BEGIN PROCEDURE
+    SEND '===== CALCULATOR =====' TO DISPLAY
+    SEND '1. Add' TO DISPLAY
+    SEND '2. Subtract' TO DISPLAY
+    SEND '3. Multiply' TO DISPLAY
+    SEND '4. Divide' TO DISPLAY
+    SEND '5. Exit' TO DISPLAY
+END PROCEDURE
 
-PROCEDURE displayMenu()
-    OUTPUT "===== CALCULATOR ====="
-    OUTPUT "1. Add"
-    OUTPUT "2. Subtract"
-    OUTPUT "3. Multiply"
-    OUTPUT "4. Divide"
-    OUTPUT "5. Exit"
-    OUTPUT "======================"
-ENDPROCEDURE
-
-PROCEDURE getNumbers()
-    OUTPUT "Enter first number: "
-    INPUT num1
-    OUTPUT "Enter second number: "
-    INPUT num2
-ENDPROCEDURE
-
-// Main program
-choice ← 0
+# Main program
 REPEAT
-    CALL displayMenu()
-    OUTPUT "Enter choice (1-5): "
-    INPUT choice
-    
-    IF choice >= 1 AND choice <= 4 THEN
-        CALL getNumbers()
-    ENDIF
-    
-    CASE choice OF
-        1: OUTPUT "Result: ", num1 + num2
-        2: OUTPUT "Result: ", num1 - num2
-        3: OUTPUT "Result: ", num1 * num2
-        4: IF num2 = 0 THEN
-               OUTPUT "Error: Cannot divide by zero"
-           ELSE
-               OUTPUT "Result: ", num1 / num2
-           ENDIF
-        5: OUTPUT "Goodbye!"
-        DEFAULT: OUTPUT "Invalid choice!"
-    ENDCASE
-    
-    OUTPUT ""  // Blank line
-UNTIL choice = 5</code></pre>
+    displayMenu ()
+    SEND 'Enter choice (1-5): ' TO DISPLAY
+    RECEIVE choice FROM (INTEGER) KEYBOARD
+
+    IF choice &gt;= 1 AND choice &lt;= 4 THEN
+        SEND 'Enter first number: ' TO DISPLAY
+        RECEIVE num1 FROM (REAL) KEYBOARD
+        SEND 'Enter second number: ' TO DISPLAY
+        RECEIVE num2 FROM (REAL) KEYBOARD
+    END IF
+
+    IF choice = 1 THEN
+        SEND 'Result: ' &amp; (num1 + num2) TO DISPLAY
+    END IF
+    IF choice = 2 THEN
+        SEND 'Result: ' &amp; (num1 - num2) TO DISPLAY
+    END IF
+    IF choice = 3 THEN
+        SEND 'Result: ' &amp; (num1 * num2) TO DISPLAY
+    END IF
+    IF choice = 4 THEN
+        IF num2 = 0 THEN
+            SEND 'Error: cannot divide by zero' TO DISPLAY
+        ELSE
+            SEND 'Result: ' &amp; (num1 / num2) TO DISPLAY
+        END IF
+    END IF
+    IF choice &lt; 1 OR choice &gt; 5 THEN
+        SEND 'Invalid choice!' TO DISPLAY
+    END IF
+UNTIL choice = 5
+SEND 'Goodbye!' TO DISPLAY</code></pre>
 </div>
 
 <h3>Example 4: Bubble Sort with Optimization</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Bubble sort with early exit optimization
+<pre><code class="language-plaintext"># Bubble sort that stops early once the array is sorted
+PROCEDURE bubbleSort (arr)
+BEGIN PROCEDURE
+    SET last TO LENGTH(arr) - 1
 
-PROCEDURE bubbleSort(arr)
-    n ← LENGTH(arr)
-    
-    FOR i ← 0 TO n - 2
-        swapped ← FALSE
-        
-        FOR j ← 0 TO n - 2 - i
-            IF arr[j] > arr[j + 1] THEN
-                // Swap elements
-                temp ← arr[j]
-                arr[j] ← arr[j + 1]
-                arr[j + 1] ← temp
-                swapped ← TRUE
-            ENDIF
-        NEXT j
-        
-        // If no swaps occurred, array is sorted
-        IF swapped = FALSE THEN
-            RETURN
-        ENDIF
-    NEXT i
-ENDPROCEDURE
+    REPEAT
+        SET swapped TO FALSE
 
-// Usage
-numbers ← [64, 34, 25, 12, 22, 11, 90]
-OUTPUT "Before: ", numbers
-CALL bubbleSort(numbers)
-OUTPUT "After: ", numbers</code></pre>
+        FOR j FROM 0 TO last - 1 DO
+            IF arr[j] &gt; arr[j + 1] THEN
+                # Swap the two items
+                SET temp TO arr[j]
+                SET arr[j] TO arr[j + 1]
+                SET arr[j + 1] TO temp
+                SET swapped TO TRUE
+            END IF
+        END FOR
+
+        SET last TO last - 1
+    UNTIL swapped = FALSE        # no swaps: the array is sorted
+END PROCEDURE
+
+# Using it
+SET numbers TO [64, 34, 25, 12, 22, 11, 90]
+bubbleSort (numbers)
+FOR EACH number FROM numbers DO
+    SEND number TO DISPLAY
+END FOREACH</code></pre>
 </div>
 
 <h3>Example 5: Binary Search</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Binary search - array MUST be sorted!
+<pre><code class="language-plaintext"># Binary search: the array MUST be sorted
+FUNCTION binarySearch (arr, target)
+BEGIN FUNCTION
+    SET low TO 0
+    SET high TO LENGTH(arr) - 1
 
-FUNCTION binarySearch(arr, target)
-    low ← 0
-    high ← LENGTH(arr) - 1
-    
-    WHILE low <= high
-        mid ← (low + high) DIV 2
-        
+    WHILE low &lt;= high DO
+        SET mid TO (low + high) DIV 2
+
         IF arr[mid] = target THEN
-            RETURN mid          // Found at index mid
-        ELSE IF arr[mid] < target THEN
-            low ← mid + 1       // Search right half
+            RETURN mid                 # found at index mid
         ELSE
-            high ← mid - 1      // Search left half
-        ENDIF
-    ENDWHILE
-    
-    RETURN -1                   // Not found
-ENDFUNCTION
+            IF arr[mid] &lt; target THEN
+                SET low TO mid + 1     # search the right half
+            ELSE
+                SET high TO mid - 1    # search the left half
+            END IF
+        END IF
+    END WHILE
 
-// Usage
-sortedList ← [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
-OUTPUT "Enter number to find: "
-INPUT searchFor
+    RETURN -1                          # not found
+END FUNCTION
 
-position ← binarySearch(sortedList, searchFor)
+# Using it
+SET sortedList TO [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+SEND 'Enter number to find: ' TO DISPLAY
+RECEIVE searchFor FROM (INTEGER) KEYBOARD
 
+SET position TO binarySearch (sortedList, searchFor)
 IF position = -1 THEN
-    OUTPUT searchFor, " was not found"
+    SEND searchFor &amp; ' was not found' TO DISPLAY
 ELSE
-    OUTPUT searchFor, " found at index ", position
-ENDIF</code></pre>
+    SEND searchFor &amp; ' found at index ' &amp; position TO DISPLAY
+END IF</code></pre>
 </div>
 
 <h3>Example 6: Count Word Occurrences</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Count how many times a word appears in a sentence
+<pre><code class="language-plaintext"># Count how many times a word appears in a sentence
+FUNCTION countWord (sentence, word)
+BEGIN FUNCTION
+    SET count TO 0
 
-FUNCTION countWord(sentence, word)
-    count ← 0
-    wordLength ← LENGTH(word)
-    sentenceLength ← LENGTH(sentence)
-    
-    // Convert both to uppercase for case-insensitive search
-    sentence ← UPPER(sentence)
-    word ← UPPER(word)
-    
-    FOR i ← 0 TO sentenceLength - wordLength
-        match ← TRUE
-        
-        // Check if word matches at position i
-        FOR j ← 0 TO wordLength - 1
-            IF sentence[i + j] ≠ word[j] THEN
-                match ← FALSE
-            ENDIF
-        NEXT j
-        
+    FOR i FROM 0 TO LENGTH(sentence) - LENGTH(word) DO
+        SET match TO TRUE
+
+        # Compare the word with the letters starting at position i
+        FOR j FROM 0 TO LENGTH(word) - 1 DO
+            IF sentence[i + j] &lt;&gt; word[j] THEN
+                SET match TO FALSE
+            END IF
+        END FOR
+
         IF match = TRUE THEN
-            count ← count + 1
-        ENDIF
-    NEXT i
-    
-    RETURN count
-ENDFUNCTION
+            SET count TO count + 1
+        END IF
+    END FOR
 
-// Usage
-text ← "The cat sat on the mat. The cat was happy."
-searchWord ← "the"
-occurrences ← countWord(text, searchWord)
-OUTPUT "'", searchWord, "' appears ", occurrences, " times"</code></pre>
+    RETURN count
+END FUNCTION
+
+# Using it (capital and small letters count as different)
+SET text TO 'the cat sat on the mat. the cat was happy.'
+SEND 'Times found: ' &amp; countWord (text, 'the') TO DISPLAY      # 3</code></pre>
 </div>
 
 <div class="tip-box">
@@ -1546,8 +1548,8 @@ OUTPUT "'", searchWord, "' appears ", occurrences, " times"</code></pre>
         <li>Indent code inside loops and IF statements</li>
         <li>Add comments to explain complex logic</li>
         <li>Use UPPERCASE for keywords</li>
-        <li>Use ← for assignment (not =)</li>
-        <li>Always close structures (ENDIF, ENDWHILE, NEXT)</li>
+        <li>Use SET … TO to store a value (= is only for comparing)</li>
+        <li>Always close structures (END IF, END WHILE, END FOR)</li>
         <li>Keep lines reasonably short</li>
     </ul>
 </div>
@@ -1766,7 +1768,7 @@ isGameOver = True</code></pre>
         <li>Use meaningful names - the examiner should understand what data is stored</li>
         <li>Constants are typically written in UPPERCASE_WITH_UNDERSCORES</li>
         <li>Variables typically use camelCase or snake_case</li>
-        <li>In pseudocode, use ← for assignment, not =</li>
+        <li>In exam pseudocode, use SET … TO to store a value. The = sign is only for comparing</li>
     </ul>
 </div>
             `
@@ -1866,19 +1868,17 @@ ENDCASE</code></pre>
 <h2>1. FOR Loop (Count-Controlled)</h2>
 <p>Use when you <strong>know exactly how many times</strong> to repeat.</p>
 
-<pre><code class="language-plaintext">FOR counter ← startValue TO endValue
-    // Code to repeat
-NEXT counter</code></pre>
+<pre><code class="language-plaintext">FOR counter FROM startValue TO endValue DO
+    # Code to repeat
+END FOR</code></pre>
 
 <div class="example-box">
     <h4>Example: Print numbers 1 to 5</h4>
-    <pre><code class="language-python"># Pseudocode
-FOR i ← 1 TO 5
-    OUTPUT i
-NEXT i
-
-# Python
-for i in range(1, 6):    # Note: range excludes the end value
+    <pre><code class="language-plaintext">FOR i FROM 1 TO 5 DO
+    SEND i TO DISPLAY
+END FOR</code></pre>
+<pre><code class="language-python"># Python
+for i in range(1, 6):    # range stops before the end value
     print(i)
 
 # Output: 1, 2, 3, 4, 5</code></pre>
@@ -1886,30 +1886,28 @@ for i in range(1, 6):    # Note: range excludes the end value
 
 <div class="example-box">
     <h4>Example: Countdown from 10</h4>
-    <pre><code class="language-plaintext">FOR i ← 10 TO 1 STEP -1
-    OUTPUT i
-NEXT i
-OUTPUT "Blast off!"</code></pre>
+    <pre><code class="language-plaintext">FOR i FROM 10 TO 1 STEP -1 DO
+    SEND i TO DISPLAY
+END FOR
+SEND 'Blast off!' TO DISPLAY</code></pre>
 </div>
 
 <h2>2. WHILE Loop (Pre-Condition)</h2>
 <p>Use when you <strong>don't know how many times</strong> to repeat. Checks condition <strong>BEFORE</strong> each iteration. May execute <strong>zero times</strong> if condition is false initially.</p>
 
-<pre><code class="language-plaintext">WHILE condition is TRUE
-    // Code to repeat
-ENDWHILE</code></pre>
+<pre><code class="language-plaintext">WHILE condition DO
+    # Code to repeat
+END WHILE</code></pre>
 
 <div class="example-box">
     <h4>Example: Password entry</h4>
-    <pre><code class="language-python"># Pseudocode
-password ← ""
-WHILE password ≠ "secret123"
-    OUTPUT "Enter password: "
-    INPUT password
-ENDWHILE
-OUTPUT "Access granted!"
-
-# Python
+    <pre><code class="language-plaintext">SET password TO ''
+WHILE password &lt;&gt; 'secret123' DO
+    SEND 'Enter password: ' TO DISPLAY
+    RECEIVE password FROM (STRING) KEYBOARD
+END WHILE
+SEND 'Access granted!' TO DISPLAY</code></pre>
+<pre><code class="language-python"># Python
 password = ""
 while password != "secret123":
     password = input("Enter password: ")
@@ -1920,18 +1918,18 @@ print("Access granted!")</code></pre>
 <p>Checks condition <strong>AFTER</strong> each iteration. Always executes <strong>at least once</strong>.</p>
 
 <pre><code class="language-plaintext">REPEAT
-    // Code to repeat
-UNTIL condition is TRUE</code></pre>
+    # Code to repeat
+UNTIL condition</code></pre>
 
 <div class="example-box">
     <h4>Example: Menu selection</h4>
     <pre><code class="language-plaintext">REPEAT
-    OUTPUT "1. Play Game"
-    OUTPUT "2. View Scores"
-    OUTPUT "3. Exit"
-    OUTPUT "Enter choice: "
-    INPUT choice
-UNTIL choice >= 1 AND choice <= 3</code></pre>
+    SEND '1. Play Game' TO DISPLAY
+    SEND '2. View Scores' TO DISPLAY
+    SEND '3. Exit' TO DISPLAY
+    SEND 'Enter choice: ' TO DISPLAY
+    RECEIVE choice FROM (INTEGER) KEYBOARD
+UNTIL choice &gt;= 1 AND choice &lt;= 3</code></pre>
     <p>This guarantees the menu is shown at least once!</p>
 </div>
 
@@ -1947,21 +1945,21 @@ UNTIL choice >= 1 AND choice <= 3</code></pre>
 <h3>Common Loop Patterns</h3>
 
 <h4>Running Total</h4>
-<pre><code class="language-python">total = 0
-FOR i ← 1 TO 5
-    INPUT number
-    total ← total + number
-NEXT i
-OUTPUT "Sum is: ", total</code></pre>
+<pre><code class="language-plaintext">SET total TO 0
+FOR i FROM 1 TO 5 DO
+    RECEIVE number FROM (INTEGER) KEYBOARD
+    SET total TO total + number
+END FOR
+SEND 'Sum is: ' &amp; total TO DISPLAY</code></pre>
 
 <h4>Counting Occurrences</h4>
-<pre><code class="language-python">count = 0
-FOR i ← 0 TO LENGTH(list) - 1
+<pre><code class="language-plaintext">SET count TO 0
+FOR i FROM 0 TO LENGTH(list) - 1 DO
     IF list[i] = searchValue THEN
-        count ← count + 1
-    ENDIF
-NEXT i
-OUTPUT "Found ", count, " occurrences"</code></pre>
+        SET count TO count + 1
+    END IF
+END FOR
+SEND 'Found ' &amp; count &amp; ' occurrences' TO DISPLAY</code></pre>
 
 <div class="tip-box">
     <strong>Avoiding Infinite Loops:</strong>
@@ -1973,8 +1971,8 @@ OUTPUT "Found ", count, " occurrences"</code></pre>
 </div>
 
 <p class="warning">⚠️ <strong>Infinite Loop Example (BAD!):</strong><br>
-<code>x ← 1</code><br>
-<code>WHILE x > 0</code> — x is always > 0, never changes!<br>
+<code>SET x TO 1</code><br>
+<code>WHILE x > 0 DO</code> — x is always > 0, never changes!<br>
 This will run forever and crash your program!</p>
             `
         },
@@ -2028,41 +2026,41 @@ scores[2] = 80            # Change 78 to 80
 size = len(scores)        # 5</code></pre>
 
 <h3>Looping Through Arrays</h3>
-<pre><code class="language-plaintext"># Method 1: Using index
-FOR i ← 0 TO LENGTH(scores) - 1
-    OUTPUT scores[i]
-NEXT i
+<pre><code class="language-plaintext"># Method 1: using the index
+FOR i FROM 0 TO LENGTH(scores) - 1 DO
+    SEND scores[i] TO DISPLAY
+END FOR
 
-# Method 2: For each element (some languages)
-FOR EACH score IN scores
-    OUTPUT score
-NEXT</code></pre>
+# Method 2: going through each item
+FOR EACH score FROM scores DO
+    SEND score TO DISPLAY
+END FOREACH</code></pre>
 
 <h3>Common Array Operations</h3>
 
 <h4>Find the total/sum</h4>
-<pre><code class="language-python">total = 0
-FOR i ← 0 TO LENGTH(scores) - 1
-    total ← total + scores[i]
-NEXT i
-OUTPUT "Total: ", total</code></pre>
+<pre><code class="language-plaintext">SET total TO 0
+FOR i FROM 0 TO LENGTH(scores) - 1 DO
+    SET total TO total + scores[i]
+END FOR
+SEND 'Total: ' &amp; total TO DISPLAY</code></pre>
 
 <h4>Find the average</h4>
-<pre><code class="language-python">total = 0
-FOR i ← 0 TO LENGTH(scores) - 1
-    total ← total + scores[i]
-NEXT i
-average ← total / LENGTH(scores)
-OUTPUT "Average: ", average</code></pre>
+<pre><code class="language-plaintext">SET total TO 0
+FOR i FROM 0 TO LENGTH(scores) - 1 DO
+    SET total TO total + scores[i]
+END FOR
+SET average TO total / LENGTH(scores)
+SEND 'Average: ' &amp; average TO DISPLAY</code></pre>
 
 <h4>Find the maximum</h4>
-<pre><code class="language-python">max ← scores[0]              # Assume first is largest
-FOR i ← 1 TO LENGTH(scores) - 1
-    IF scores[i] > max THEN
-        max ← scores[i]
-    ENDIF
-NEXT i
-OUTPUT "Maximum: ", max</code></pre>
+<pre><code class="language-plaintext">SET max TO scores[0]              # assume the first is the largest
+FOR i FROM 1 TO LENGTH(scores) - 1 DO
+    IF scores[i] &gt; max THEN
+        SET max TO scores[i]
+    END IF
+END FOR
+SEND 'Maximum: ' &amp; max TO DISPLAY</code></pre>
 
 <h3>2D Arrays (Tables/Grids)</h3>
 <p>Arrays can have multiple dimensions - like a table with rows and columns.</p>
@@ -2124,80 +2122,89 @@ Always use <code>LENGTH(array) - 1</code> as the maximum valid index.</p>
 </table>
 
 <h3>Procedure Example</h3>
-<pre><code class="language-plaintext">PROCEDURE displayWelcome(name)
-    OUTPUT "================================"
-    OUTPUT "  Welcome, ", name, "!"
-    OUTPUT "================================"
-ENDPROCEDURE
+<pre><code class="language-plaintext">PROCEDURE displayWelcome (name)
+BEGIN PROCEDURE
+    SEND '================================' TO DISPLAY
+    SEND '  Welcome, ' &amp; name &amp; '!' TO DISPLAY
+    SEND '================================' TO DISPLAY
+END PROCEDURE
 
-// Calling the procedure
-displayWelcome("Alice")
+# Calling the procedure
+displayWelcome ('Alice')
 
-// Output:
-// ================================
-//   Welcome, Alice!
-// ================================</code></pre>
+# Output:
+# ================================
+#   Welcome, Alice!
+# ================================</code></pre>
 
 <h3>Function Example</h3>
-<pre><code class="language-plaintext">FUNCTION calculateArea(length, width)
-    area ← length * width
+<pre><code class="language-plaintext">FUNCTION calculateArea (length, width)
+BEGIN FUNCTION
+    SET area TO length * width
     RETURN area
-ENDFUNCTION
+END FUNCTION
 
-// Calling the function and using the returned value
-roomArea ← calculateArea(5, 3)
-OUTPUT "The area is: ", roomArea    // Outputs: The area is: 15
+# Calling the function and using the value it returns
+SET roomArea TO calculateArea (5, 3)
+SEND 'The area is: ' &amp; roomArea TO DISPLAY        # The area is: 15
 
-// Can also use directly in expressions
-totalArea ← calculateArea(4, 6) + calculateArea(3, 3)
-OUTPUT totalArea    // Outputs: 33</code></pre>
+# You can also use it inside a calculation
+SET totalArea TO calculateArea (4, 6) + calculateArea (3, 3)
+SEND totalArea TO DISPLAY                         # 33</code></pre>
 
 <h3>Parameters vs Arguments</h3>
 <div class="example-box">
-    <pre><code class="language-plaintext">FUNCTION add(num1, num2)    ← num1 and num2 are PARAMETERS
-    RETURN num1 + num2         (placeholders in definition)
-ENDFUNCTION
+    <pre><code class="language-plaintext">FUNCTION add (num1, num2)       # num1 and num2 are PARAMETERS
+BEGIN FUNCTION                  # (placeholders in the definition)
+    RETURN num1 + num2
+END FUNCTION
 
-result ← add(5, 3)           ← 5 and 3 are ARGUMENTS
-                               (actual values passed in)</code></pre>
+SET result TO add (5, 3)        # 5 and 3 are ARGUMENTS
+                                # (the actual values passed in)</code></pre>
 </div>
 
 <h3>More Function Examples</h3>
 
 <h4>Check if number is even</h4>
-<pre><code class="language-plaintext">FUNCTION isEven(number)
+<pre><code class="language-plaintext">FUNCTION isEven (number)
+BEGIN FUNCTION
     IF number MOD 2 = 0 THEN
         RETURN TRUE
     ELSE
         RETURN FALSE
-    ENDIF
-ENDFUNCTION
+    END IF
+END FUNCTION
 
-// Usage
-IF isEven(7) THEN
-    OUTPUT "Even"
+# Using it
+IF isEven (7) = TRUE THEN
+    SEND 'Even' TO DISPLAY
 ELSE
-    OUTPUT "Odd"
-ENDIF</code></pre>
+    SEND 'Odd' TO DISPLAY
+END IF</code></pre>
 
 <h4>Calculate grade from score</h4>
-<pre><code class="language-plaintext">FUNCTION getGrade(score)
-    IF score >= 90 THEN
-        RETURN "A*"
-    ELSE IF score >= 80 THEN
-        RETURN "A"
-    ELSE IF score >= 70 THEN
-        RETURN "B"
-    ELSE IF score >= 60 THEN
-        RETURN "C"
-    ELSE
-        RETURN "F"
-    ENDIF
-ENDFUNCTION
+<pre><code class="language-plaintext">FUNCTION getGrade (score)
+BEGIN FUNCTION
+    # RETURN ends the function, so each check only
+    # happens if the ones above it were false
+    IF score &gt;= 90 THEN
+        RETURN 'A*'
+    END IF
+    IF score &gt;= 80 THEN
+        RETURN 'A'
+    END IF
+    IF score &gt;= 70 THEN
+        RETURN 'B'
+    END IF
+    IF score &gt;= 60 THEN
+        RETURN 'C'
+    END IF
+    RETURN 'F'
+END FUNCTION
 
-// Usage
-myGrade ← getGrade(85)
-OUTPUT "Your grade: ", myGrade    // Outputs: Your grade: A</code></pre>
+# Using it
+SET myGrade TO getGrade (85)
+SEND 'Your grade: ' &amp; myGrade TO DISPLAY       # Your grade: A</code></pre>
 
 <h3>Benefits of Using Subroutines</h3>
 <ul>
@@ -2240,306 +2247,286 @@ OUTPUT "Your grade: ", myGrade    // Outputs: Your grade: A</code></pre>
 
 <h4>1. Range Check with Retry Loop</h4>
 <div class="example-box">
-<pre><code class="language-plaintext">// Validate age between 0 and 120
-FUNCTION getValidAge()
-    valid ← FALSE
+<pre><code class="language-plaintext"># Keep asking until the age is between 0 and 120
+FUNCTION getValidAge ()
+BEGIN FUNCTION
     REPEAT
-        OUTPUT "Enter your age (0-120): "
-        INPUT age
-        
-        IF age < 0 THEN
-            OUTPUT "Error: Age cannot be negative"
-        ELSE IF age > 120 THEN
-            OUTPUT "Error: Age cannot exceed 120"
-        ELSE
-            valid ← TRUE
-        ENDIF
-    UNTIL valid = TRUE
-    
-    RETURN age
-ENDFUNCTION
+        SEND 'Enter your age (0-120): ' TO DISPLAY
+        RECEIVE age FROM (INTEGER) KEYBOARD
 
-// Usage
-userAge ← getValidAge()
-OUTPUT "Age accepted: ", userAge</code></pre>
+        IF age &lt; 0 THEN
+            SEND 'Error: age cannot be negative' TO DISPLAY
+        END IF
+        IF age &gt; 120 THEN
+            SEND 'Error: age cannot be more than 120' TO DISPLAY
+        END IF
+    UNTIL age &gt;= 0 AND age &lt;= 120
+
+    RETURN age
+END FUNCTION
+
+# Using it
+SET userAge TO getValidAge ()
+SEND 'Age accepted: ' &amp; userAge TO DISPLAY</code></pre>
 </div>
 
 <h4>2. Type Check</h4>
 <div class="example-box">
-<pre><code class="language-plaintext">// Check if input is a valid integer
-FUNCTION isInteger(value)
-    FOR i ← 0 TO LENGTH(value) - 1
-        char ← value[i]
-        // Check if character is a digit (0-9)
-        IF char < "0" OR char > "9" THEN
-            // Allow negative sign at start
-            IF NOT (i = 0 AND char = "-") THEN
+<pre><code class="language-plaintext"># Check that text is a whole number, such as 42 or -7
+FUNCTION isWholeNumber (text)
+BEGIN FUNCTION
+    IF text = '' OR text = '-' THEN
+        RETURN FALSE
+    END IF
+
+    FOR i FROM 0 TO LENGTH(text) - 1 DO
+        IF text[i] &lt; '0' OR text[i] &gt; '9' THEN
+            # A minus sign is only allowed at the start
+            IF NOT (i = 0 AND text[i] = '-') THEN
                 RETURN FALSE
-            ENDIF
-        ENDIF
-    NEXT i
+            END IF
+        END IF
+    END FOR
+
     RETURN TRUE
-ENDFUNCTION
+END FUNCTION
 
-// Validate quantity input
+# Using it
 REPEAT
-    OUTPUT "Enter quantity: "
-    INPUT quantityStr
-    
-    IF NOT isInteger(quantityStr) THEN
-        OUTPUT "Error: Please enter a whole number"
-    ENDIF
-UNTIL isInteger(quantityStr)
-
-quantity ← INTEGER(quantityStr)</code></pre>
+    SEND 'Enter quantity: ' TO DISPLAY
+    RECEIVE quantity FROM (STRING) KEYBOARD
+    SET valid TO isWholeNumber (quantity)
+    IF valid = FALSE THEN
+        SEND 'Error: please enter a whole number' TO DISPLAY
+    END IF
+UNTIL valid = TRUE</code></pre>
 </div>
 
 <h4>3. Length Check</h4>
 <div class="example-box">
-<pre><code class="language-plaintext">// Validate password length (8-20 characters)
-FUNCTION validatePasswordLength(password)
-    IF LENGTH(password) < 8 THEN
-        RETURN "Password must be at least 8 characters"
-    ELSE IF LENGTH(password) > 20 THEN
-        RETURN "Password cannot exceed 20 characters"
-    ELSE
-        RETURN "Valid"
-    ENDIF
-ENDFUNCTION
+<pre><code class="language-plaintext"># Check that a password has 8 to 20 characters
+FUNCTION checkPasswordLength (password)
+BEGIN FUNCTION
+    IF LENGTH(password) &lt; 8 THEN
+        RETURN 'Password must be at least 8 characters'
+    END IF
+    IF LENGTH(password) &gt; 20 THEN
+        RETURN 'Password cannot be more than 20 characters'
+    END IF
+    RETURN 'Valid'
+END FUNCTION
 
-// Validate UK postcode (6-8 characters)
-FUNCTION validatePostcodeLength(postcode)
-    length ← LENGTH(postcode)
-    IF length < 6 OR length > 8 THEN
+# Check that a UK postcode has 6 to 8 characters
+FUNCTION checkPostcodeLength (postcode)
+BEGIN FUNCTION
+    IF LENGTH(postcode) &lt; 6 OR LENGTH(postcode) &gt; 8 THEN
         RETURN FALSE
-    ENDIF
-    RETURN TRUE
-ENDFUNCTION</code></pre>
+    ELSE
+        RETURN TRUE
+    END IF
+END FUNCTION</code></pre>
 </div>
 
 <h4>4. Presence Check</h4>
 <div class="example-box">
-<pre><code class="language-plaintext">// Ensure required fields are not empty
-FUNCTION checkPresence(fieldName, value)
-    // Remove whitespace
-    trimmed ← TRIM(value)
-    
-    IF trimmed = "" THEN
-        OUTPUT fieldName, " is required and cannot be empty"
+<pre><code class="language-plaintext"># Check that a required field isn't empty
+FUNCTION checkPresence (fieldName, value)
+BEGIN FUNCTION
+    IF value = '' THEN
+        SEND fieldName &amp; ' is required and cannot be empty' TO DISPLAY
         RETURN FALSE
-    ENDIF
-    RETURN TRUE
-ENDFUNCTION
+    ELSE
+        RETURN TRUE
+    END IF
+END FUNCTION
 
-// Usage in a form
-valid ← TRUE
-IF NOT checkPresence("Name", userName) THEN
-    valid ← FALSE
-ENDIF
-IF NOT checkPresence("Email", userEmail) THEN
-    valid ← FALSE
-ENDIF
-IF NOT checkPresence("Address", userAddress) THEN
-    valid ← FALSE
-ENDIF
+# Using it in a form
+SET nameOk TO checkPresence ('Name', userName)
+SET emailOk TO checkPresence ('Email', userEmail)
+SET addressOk TO checkPresence ('Address', userAddress)
 
-IF valid THEN
-    OUTPUT "Form submitted successfully"
-ENDIF</code></pre>
+IF nameOk = TRUE AND emailOk = TRUE AND addressOk = TRUE THEN
+    SEND 'Form submitted successfully' TO DISPLAY
+END IF</code></pre>
 </div>
 
 <h4>5. Format Check (Pattern Matching)</h4>
 <div class="example-box">
-<pre><code class="language-plaintext">// Validate email format
-FUNCTION isValidEmail(email)
-    // Must contain @ and at least one . after @
-    atPosition ← -1
-    dotAfterAt ← FALSE
-    
-    FOR i ← 0 TO LENGTH(email) - 1
-        IF email[i] = "@" THEN
-            IF atPosition = -1 THEN
-                atPosition ← i
-            ELSE
-                RETURN FALSE  // Multiple @ not allowed
-            ENDIF
-        ENDIF
-        IF email[i] = "." AND atPosition > 0 AND i > atPosition THEN
-            dotAfterAt ← TRUE
-        ENDIF
-    NEXT i
-    
-    // Must have @ not at start/end, and . after @
-    IF atPosition > 0 AND atPosition < LENGTH(email) - 1 AND dotAfterAt THEN
+<pre><code class="language-plaintext"># Email: one @ (not at the start or end), and a dot after it
+FUNCTION isValidEmail (email)
+BEGIN FUNCTION
+    SET atPosition TO -1
+    SET dotAfterAt TO FALSE
+
+    FOR i FROM 0 TO LENGTH(email) - 1 DO
+        IF email[i] = '@' THEN
+            IF atPosition &lt;&gt; -1 THEN
+                RETURN FALSE                 # a second @ is not allowed
+            END IF
+            SET atPosition TO i
+        END IF
+        IF email[i] = '.' AND atPosition &gt; 0 THEN
+            SET dotAfterAt TO TRUE
+        END IF
+    END FOR
+
+    IF atPosition &gt; 0 AND atPosition &lt; LENGTH(email) - 1 AND dotAfterAt = TRUE THEN
         RETURN TRUE
-    ENDIF
-    RETURN FALSE
-ENDFUNCTION
+    ELSE
+        RETURN FALSE
+    END IF
+END FUNCTION
 
-// Validate UK phone number (starts with 0, 11 digits)
-FUNCTION isValidUKPhone(phone)
-    // Remove spaces
-    cleaned ← REPLACE(phone, " ", "")
-    
-    IF LENGTH(cleaned) ≠ 11 THEN
+# UK phone number: 11 digits, starting with 0, with no spaces
+FUNCTION isValidPhone (phone)
+BEGIN FUNCTION
+    IF LENGTH(phone) &lt;&gt; 11 THEN
         RETURN FALSE
-    ENDIF
-    IF cleaned[0] ≠ "0" THEN
+    END IF
+    IF phone[0] &lt;&gt; '0' THEN
         RETURN FALSE
-    ENDIF
-    // Check all characters are digits
-    FOR i ← 0 TO 10
-        IF cleaned[i] < "0" OR cleaned[i] > "9" THEN
+    END IF
+    FOR i FROM 0 TO 10 DO
+        IF phone[i] &lt; '0' OR phone[i] &gt; '9' THEN
             RETURN FALSE
-        ENDIF
-    NEXT i
+        END IF
+    END FOR
     RETURN TRUE
-ENDFUNCTION
+END FUNCTION
 
-// Validate date format DD/MM/YYYY
-FUNCTION isValidDateFormat(dateStr)
-    IF LENGTH(dateStr) ≠ 10 THEN
+# Date: DD/MM/YYYY (only checks the length and the slashes)
+FUNCTION isValidDateFormat (date)
+BEGIN FUNCTION
+    IF LENGTH(date) &lt;&gt; 10 THEN
         RETURN FALSE
-    ENDIF
-    IF dateStr[2] ≠ "/" OR dateStr[5] ≠ "/" THEN
+    END IF
+    IF date[2] &lt;&gt; '/' OR date[5] &lt;&gt; '/' THEN
         RETURN FALSE
-    ENDIF
-    // Additional: Check day/month/year are valid numbers
+    END IF
     RETURN TRUE
-ENDFUNCTION</code></pre>
+END FUNCTION</code></pre>
 </div>
 
 <h4>6. Lookup Check (Table/List Lookup)</h4>
 <div class="example-box">
-<pre><code class="language-plaintext">// Validate against a list of allowed values
-FUNCTION isValidCountry(country)
-    validCountries ← ["UK", "USA", "Canada", "Australia", "France", "Germany"]
-    
-    FOR i ← 0 TO LENGTH(validCountries) - 1
-        IF UPPER(country) = UPPER(validCountries[i]) THEN
+<pre><code class="language-plaintext"># Check that a value is in a list of allowed values
+FUNCTION isInList (value, allowed)
+BEGIN FUNCTION
+    FOR EACH item FROM allowed DO
+        IF item = value THEN
             RETURN TRUE
-        ENDIF
-    NEXT i
+        END IF
+    END FOREACH
     RETURN FALSE
-ENDFUNCTION
+END FUNCTION
 
-// Validate title
-FUNCTION isValidTitle(title)
-    validTitles ← ["Mr", "Mrs", "Ms", "Miss", "Dr", "Prof"]
-    RETURN title IN validTitles
-ENDFUNCTION
+# Using it
+SET countries TO ['UK', 'USA', 'Canada', 'Australia', 'France', 'Germany']
+SET titles TO ['Mr', 'Mrs', 'Ms', 'Miss', 'Dr', 'Prof']
+SET countryOk TO isInList (country, countries)
+SET titleOk TO isInList (title, titles)
 
-// Validate product code exists in database
-FUNCTION productExists(productCode)
-    OPEN "products.txt" FOR READ AS file
-    found ← FALSE
-    WHILE NOT EOF(file) AND found = FALSE
-        line ← READLINE(file)
-        parts ← SPLIT(line, ",")
-        IF parts[0] = productCode THEN
-            found ← TRUE
-        ENDIF
-    ENDWHILE
-    CLOSE file
+# Check that a product code is in a file of 50 records
+FUNCTION productExists (productCode)
+BEGIN FUNCTION
+    SET found TO FALSE
+    FOR count FROM 1 TO 50 DO
+        READ products.txt record          # record[0] is the product code
+        IF record[0] = productCode THEN
+            SET found TO TRUE
+        END IF
+    END FOR
     RETURN found
-ENDFUNCTION</code></pre>
+END FUNCTION</code></pre>
 </div>
 
 <h4>7. Check Digit</h4>
 <div class="example-box">
-<pre><code class="language-plaintext">// Simple check digit calculation (modulo 10)
-FUNCTION calculateCheckDigit(number)
-    total ← 0
-    FOR i ← 0 TO LENGTH(number) - 1
-        digit ← INTEGER(number[i])
-        total ← total + digit
-    NEXT i
-    checkDigit ← total MOD 10
-    RETURN STRING(checkDigit)
-ENDFUNCTION
+<pre><code class="language-plaintext"># A simple check digit: add the digits, then MOD 10
+FUNCTION calculateCheckDigit (digits)
+BEGIN FUNCTION
+    SET total TO 0
+    FOR EACH digit FROM digits DO
+        SET total TO total + digit
+    END FOREACH
+    RETURN total MOD 10
+END FUNCTION
 
-// Validate a code with check digit
-FUNCTION validateWithCheckDigit(fullCode)
-    // Last character is the check digit
-    codeWithoutCheck ← SUBSTRING(fullCode, 0, LENGTH(fullCode) - 1)
-    providedCheck ← fullCode[LENGTH(fullCode) - 1]
-    
-    calculatedCheck ← calculateCheckDigit(codeWithoutCheck)
-    
-    RETURN providedCheck = calculatedCheck
-ENDFUNCTION
+# Compare the check digit with the one that was entered
+FUNCTION isCodeValid (digits, enteredCheck)
+BEGIN FUNCTION
+    IF calculateCheckDigit (digits) = enteredCheck THEN
+        RETURN TRUE
+    ELSE
+        RETURN FALSE
+    END IF
+END FUNCTION
 
-// Example: Validate "12345" + check digit
-code ← "12345"
-checkDigit ← calculateCheckDigit(code)
-fullCode ← code + checkDigit  // "123455"
-OUTPUT "Full code with check digit: ", fullCode</code></pre>
+# Example: 1 + 2 + 3 + 4 + 5 = 15, and 15 MOD 10 = 5
+SET code TO [1, 2, 3, 4, 5]
+SEND 'Check digit: ' &amp; calculateCheckDigit (code) TO DISPLAY</code></pre>
 </div>
 
 <h3>Complete Validation System Example</h3>
 <div class="example-box">
     <h4>User Registration Validation</h4>
-<pre><code class="language-plaintext">FUNCTION validateRegistration(username, email, password, age)
-    errors ← []
-    
-    // Username: presence + length
-    IF username = "" THEN
-        APPEND "Username is required" TO errors
-    ELSE IF LENGTH(username) < 3 THEN
-        APPEND "Username must be at least 3 characters" TO errors
-    ELSE IF LENGTH(username) > 20 THEN
-        APPEND "Username cannot exceed 20 characters" TO errors
-    ENDIF
-    
-    // Email: presence + format
-    IF email = "" THEN
-        APPEND "Email is required" TO errors
-    ELSE IF NOT isValidEmail(email) THEN
-        APPEND "Invalid email format" TO errors
-    ENDIF
-    
-    // Password: presence + length + complexity
-    IF password = "" THEN
-        APPEND "Password is required" TO errors
+<pre><code class="language-plaintext"># Shows a message for each problem and returns how many there were
+FUNCTION countErrors (username, email, password, age)
+BEGIN FUNCTION
+    SET errors TO 0
+
+    # Username: presence, then length
+    IF username = '' THEN
+        SEND 'Username is required' TO DISPLAY
+        SET errors TO errors + 1
     ELSE
-        IF LENGTH(password) < 8 THEN
-            APPEND "Password must be at least 8 characters" TO errors
-        ENDIF
-        IF NOT containsDigit(password) THEN
-            APPEND "Password must contain at least one number" TO errors
-        ENDIF
-        IF NOT containsUpper(password) THEN
-            APPEND "Password must contain at least one uppercase letter" TO errors
-        ENDIF
-    ENDIF
-    
-    // Age: type + range
-    IF NOT isInteger(age) THEN
-        APPEND "Age must be a number" TO errors
-    ELSE
-        ageNum ← INTEGER(age)
-        IF ageNum < 13 THEN
-            APPEND "You must be at least 13 to register" TO errors
-        ELSE IF ageNum > 120 THEN
-            APPEND "Please enter a valid age" TO errors
-        ENDIF
-    ENDIF
-    
+        IF LENGTH(username) &lt; 3 OR LENGTH(username) &gt; 20 THEN
+            SEND 'Username must be 3 to 20 characters' TO DISPLAY
+            SET errors TO errors + 1
+        END IF
+    END IF
+
+    # Email: format (isValidEmail is in section 5)
+    IF isValidEmail (email) = FALSE THEN
+        SEND 'Invalid email format' TO DISPLAY
+        SET errors TO errors + 1
+    END IF
+
+    # Password: length, a number and a capital letter
+    SET hasNumber TO FALSE
+    SET hasCapital TO FALSE
+    FOR EACH character FROM password DO
+        IF character &gt;= '0' AND character &lt;= '9' THEN
+            SET hasNumber TO TRUE
+        END IF
+        IF character &gt;= 'A' AND character &lt;= 'Z' THEN
+            SET hasCapital TO TRUE
+        END IF
+    END FOREACH
+    IF LENGTH(password) &lt; 8 THEN
+        SEND 'Password must be at least 8 characters' TO DISPLAY
+        SET errors TO errors + 1
+    END IF
+    IF hasNumber = FALSE OR hasCapital = FALSE THEN
+        SEND 'Password needs a number and a capital letter' TO DISPLAY
+        SET errors TO errors + 1
+    END IF
+
+    # Age: range
+    IF age &lt; 13 OR age &gt; 120 THEN
+        SEND 'Age must be between 13 and 120' TO DISPLAY
+        SET errors TO errors + 1
+    END IF
+
     RETURN errors
-ENDFUNCTION
+END FUNCTION
 
-// Usage
-errors ← validateRegistration(username, email, password, age)
-
-IF LENGTH(errors) = 0 THEN
-    OUTPUT "Registration successful!"
-    // Save user to database
+# Using it
+IF countErrors (username, email, password, age) = 0 THEN
+    SEND 'Registration successful!' TO DISPLAY
 ELSE
-    OUTPUT "Please fix the following errors:"
-    FOR EACH error IN errors
-        OUTPUT "• ", error
-    NEXT
-ENDIF</code></pre>
+    SEND 'Please fix these problems and try again' TO DISPLAY
+END IF</code></pre>
 </div>
 
 <div class="tip-box">
@@ -2601,13 +2588,13 @@ ENDIF</code></pre>
     </ul>
     
     <h4>Pseudocode:</h4>
-<pre><code>REPEAT
-    OUTPUT "Enter your age (0-120): "
-    INPUT age
-    IF age < 0 OR age > 120 THEN
-        OUTPUT "Invalid! Age must be between 0 and 120"
-    ENDIF
-UNTIL age >= 0 AND age <= 120</code></pre>
+<pre><code class="language-plaintext">REPEAT
+    SEND 'Enter your age (0-120): ' TO DISPLAY
+    RECEIVE age FROM (INTEGER) KEYBOARD
+    IF age &lt; 0 OR age &gt; 120 THEN
+        SEND 'Invalid! Age must be between 0 and 120' TO DISPLAY
+    END IF
+UNTIL age &gt;= 0 AND age &lt;= 120</code></pre>
 </div>
 
 <h3>2. Type Check</h3>
@@ -2625,13 +2612,24 @@ UNTIL age >= 0 AND age <= 120</code></pre>
     </ul>
     
     <h4>Pseudocode:</h4>
-<pre><code>REPEAT
-    OUTPUT "Enter quantity: "
-    INPUT quantity
-    IF NOT isInteger(quantity) THEN
-        OUTPUT "Invalid! Please enter a whole number"
-    ENDIF
-UNTIL isInteger(quantity)</code></pre>
+<pre><code class="language-plaintext">REPEAT
+    SEND 'Enter quantity: ' TO DISPLAY
+    RECEIVE quantity FROM (STRING) KEYBOARD
+
+    SET valid TO TRUE
+    IF quantity = '' THEN
+        SET valid TO FALSE
+    END IF
+    FOR EACH character FROM quantity DO
+        IF character &lt; '0' OR character &gt; '9' THEN
+            SET valid TO FALSE
+        END IF
+    END FOREACH
+
+    IF valid = FALSE THEN
+        SEND 'Invalid! Please enter a whole number' TO DISPLAY
+    END IF
+UNTIL valid = TRUE</code></pre>
 </div>
 
 <h3>3. Length Check</h3>
@@ -2649,13 +2647,13 @@ UNTIL isInteger(quantity)</code></pre>
     </ul>
     
     <h4>Pseudocode:</h4>
-<pre><code>REPEAT
-    OUTPUT "Enter password (minimum 8 characters): "
-    INPUT password
-    IF LENGTH(password) < 8 THEN
-        OUTPUT "Password too short! Must be at least 8 characters"
-    ENDIF
-UNTIL LENGTH(password) >= 8</code></pre>
+<pre><code class="language-plaintext">REPEAT
+    SEND 'Enter password (minimum 8 characters): ' TO DISPLAY
+    RECEIVE password FROM (STRING) KEYBOARD
+    IF LENGTH(password) &lt; 8 THEN
+        SEND 'Password too short! Must be at least 8 characters' TO DISPLAY
+    END IF
+UNTIL LENGTH(password) &gt;= 8</code></pre>
 </div>
 
 <h3>4. Presence Check</h3>
@@ -2672,13 +2670,13 @@ UNTIL LENGTH(password) >= 8</code></pre>
     </ul>
     
     <h4>Pseudocode:</h4>
-<pre><code>REPEAT
-    OUTPUT "Enter your name: "
-    INPUT name
-    IF name = "" THEN
-        OUTPUT "Name cannot be empty! Please enter your name."
-    ENDIF
-UNTIL name ≠ ""</code></pre>
+<pre><code class="language-plaintext">REPEAT
+    SEND 'Enter your name: ' TO DISPLAY
+    RECEIVE name FROM (STRING) KEYBOARD
+    IF name = '' THEN
+        SEND 'Name cannot be empty! Please enter your name.' TO DISPLAY
+    END IF
+UNTIL name &lt;&gt; ''</code></pre>
 </div>
 
 <h3>5. Format Check (Pattern Check)</h3>
@@ -2697,13 +2695,25 @@ UNTIL name ≠ ""</code></pre>
     </ul>
     
     <h4>Pseudocode:</h4>
-<pre><code>REPEAT
-    OUTPUT "Enter email address: "
-    INPUT email
-    IF NOT contains(email, "@") OR NOT contains(email, ".") THEN
-        OUTPUT "Invalid email format! Must contain @ and a domain"
-    ENDIF
-UNTIL contains(email, "@") AND contains(email, ".")</code></pre>
+<pre><code class="language-plaintext">REPEAT
+    SEND 'Enter email address: ' TO DISPLAY
+    RECEIVE email FROM (STRING) KEYBOARD
+
+    SET hasAt TO FALSE
+    SET hasDot TO FALSE
+    FOR EACH character FROM email DO
+        IF character = '@' THEN
+            SET hasAt TO TRUE
+        END IF
+        IF character = '.' THEN
+            SET hasDot TO TRUE
+        END IF
+    END FOREACH
+
+    IF hasAt = FALSE OR hasDot = FALSE THEN
+        SEND 'Invalid email format! Must contain @ and a domain' TO DISPLAY
+    END IF
+UNTIL hasAt = TRUE AND hasDot = TRUE</code></pre>
 </div>
 
 <h3>6. Check Digit</h3>
@@ -2737,14 +2747,22 @@ UNTIL contains(email, "@") AND contains(email, ".")</code></pre>
     </ul>
     
     <h4>Pseudocode:</h4>
-<pre><code>validTitles = ["Mr", "Mrs", "Ms", "Miss", "Dr"]
+<pre><code class="language-plaintext">SET validTitles TO ['Mr', 'Mrs', 'Ms', 'Miss', 'Dr']
 REPEAT
-    OUTPUT "Enter title (Mr/Mrs/Ms/Miss/Dr): "
-    INPUT title
-    IF title NOT IN validTitles THEN
-        OUTPUT "Invalid title! Please choose from the list."
-    ENDIF
-UNTIL title IN validTitles</code></pre>
+    SEND 'Enter title (Mr/Mrs/Ms/Miss/Dr): ' TO DISPLAY
+    RECEIVE title FROM (STRING) KEYBOARD
+
+    SET found TO FALSE
+    FOR EACH validTitle FROM validTitles DO
+        IF title = validTitle THEN
+            SET found TO TRUE
+        END IF
+    END FOREACH
+
+    IF found = FALSE THEN
+        SEND 'Invalid title! Please choose from the list.' TO DISPLAY
+    END IF
+UNTIL found = TRUE</code></pre>
 </div>
 
 <h3>Summary Table</h3>
@@ -2762,29 +2780,34 @@ UNTIL title IN validTitles</code></pre>
 <h3>Combining Validation Checks</h3>
 <div class="example-box">
     <h4>Complete validation for a password</h4>
-<pre><code>FUNCTION validatePassword(password)
-    // Presence check
-    IF password = "" THEN
-        RETURN "Password cannot be empty"
-    ENDIF
-    
-    // Length check (minimum)
-    IF LENGTH(password) < 8 THEN
-        RETURN "Password must be at least 8 characters"
-    ENDIF
-    
-    // Length check (maximum)
-    IF LENGTH(password) > 20 THEN
-        RETURN "Password cannot exceed 20 characters"
-    ENDIF
-    
-    // Format check (must contain a number)
-    IF NOT containsDigit(password) THEN
-        RETURN "Password must contain at least one number"
-    ENDIF
-    
-    RETURN "Valid"
-ENDFUNCTION</code></pre>
+<pre><code class="language-plaintext">FUNCTION validatePassword (password)
+BEGIN FUNCTION
+    # Presence check
+    IF password = '' THEN
+        RETURN 'Password cannot be empty'
+    END IF
+
+    # Length check
+    IF LENGTH(password) &lt; 8 THEN
+        RETURN 'Password must be at least 8 characters'
+    END IF
+    IF LENGTH(password) &gt; 20 THEN
+        RETURN 'Password cannot be more than 20 characters'
+    END IF
+
+    # Format check (must contain a number)
+    SET hasNumber TO FALSE
+    FOR EACH character FROM password DO
+        IF character &gt;= '0' AND character &lt;= '9' THEN
+            SET hasNumber TO TRUE
+        END IF
+    END FOREACH
+    IF hasNumber = FALSE THEN
+        RETURN 'Password must contain at least one number'
+    END IF
+
+    RETURN 'Valid'
+END FUNCTION</code></pre>
 </div>
 
 <h3>Practice Questions</h3>
@@ -2829,15 +2852,16 @@ ENDFUNCTION</code></pre>
 
 <h3>Key String Operations</h3>
 <table class="notes-table">
-    <tr><th>Operation</th><th>Description</th><th>Example</th><th>Result</th></tr>
-    <tr><td><strong>LENGTH</strong></td><td>Number of characters</td><td>LENGTH("Hello")</td><td>5</td></tr>
-    <tr><td><strong>SUBSTRING</strong></td><td>Extract part of string</td><td>SUBSTRING("Hello", 0, 2)</td><td>"He"</td></tr>
-    <tr><td><strong>UPPER</strong></td><td>Convert to uppercase</td><td>UPPER("Hello")</td><td>"HELLO"</td></tr>
-    <tr><td><strong>LOWER</strong></td><td>Convert to lowercase</td><td>LOWER("Hello")</td><td>"hello"</td></tr>
+    <tr><th>Operation</th><th>Description</th><th>In Python</th><th>Result</th></tr>
+    <tr><td><strong>LENGTH</strong></td><td>Number of characters</td><td>len("Hello")</td><td>5</td></tr>
+    <tr><td><strong>SUBSTRING</strong></td><td>Extract part of string</td><td>"Hello"[0:2]</td><td>"He"</td></tr>
+    <tr><td><strong>UPPER</strong></td><td>Convert to uppercase</td><td>"Hello".upper()</td><td>"HELLO"</td></tr>
+    <tr><td><strong>LOWER</strong></td><td>Convert to lowercase</td><td>"Hello".lower()</td><td>"hello"</td></tr>
     <tr><td><strong>CONCATENATE</strong></td><td>Join strings together</td><td>"Hello" + " World"</td><td>"Hello World"</td></tr>
-    <tr><td><strong>ASC</strong></td><td>Get ASCII code</td><td>ASC("A")</td><td>65</td></tr>
-    <tr><td><strong>CHR</strong></td><td>Get character from code</td><td>CHR(65)</td><td>"A"</td></tr>
+    <tr><td><strong>ASC</strong></td><td>Get ASCII code</td><td>ord("A")</td><td>65</td></tr>
+    <tr><td><strong>CHR</strong></td><td>Get character from code</td><td>chr(65)</td><td>"A"</td></tr>
 </table>
+<p>Exam pseudocode has <code>LENGTH()</code>, joins strings with <code>&amp;</code> and gets one character with an index, such as <code>word[0]</code>. For the rest, use a loop, or Python.</p>
 
 <h3>Accessing Individual Characters</h3>
 <p>Strings are like arrays - each character has an index (starting from 0):</p>
@@ -2853,45 +2877,44 @@ text[-1]   # "o" (last character - Python)
 <h3>Common String Tasks</h3>
 
 <h4>1. Count occurrences of a character</h4>
-<pre><code class="language-python">text = "Hello World"
-count = 0
-FOR i = 0 TO LENGTH(text) - 1
-    IF text[i] = "l" THEN
-        count = count + 1
-    ENDIF
-NEXT i
-OUTPUT count    // Outputs: 3</code></pre>
+<pre><code class="language-plaintext">SET text TO 'Hello World'
+SET count TO 0
+FOR i FROM 0 TO LENGTH(text) - 1 DO
+    IF text[i] = 'l' THEN
+        SET count TO count + 1
+    END IF
+END FOR
+SEND count TO DISPLAY          # 3</code></pre>
 
 <h4>2. Reverse a string</h4>
-<pre><code class="language-python">text = "Hello"
-reversed = ""
-FOR i = LENGTH(text) - 1 TO 0 STEP -1
-    reversed = reversed + text[i]
-NEXT i
-OUTPUT reversed    // Outputs: "olleH"</code></pre>
+<pre><code class="language-plaintext">SET text TO 'Hello'
+SET reversed TO ''
+FOR i FROM LENGTH(text) - 1 TO 0 STEP -1 DO
+    SET reversed TO reversed &amp; text[i]
+END FOR
+SEND reversed TO DISPLAY       # olleH</code></pre>
 
 <h4>3. Check if palindrome</h4>
-<pre><code class="language-python">text = "radar"
-reversed = ""
-FOR i = LENGTH(text) - 1 TO 0 STEP -1
-    reversed = reversed + text[i]
-NEXT i
+<pre><code class="language-plaintext">SET text TO 'radar'
+SET reversed TO ''
+FOR i FROM LENGTH(text) - 1 TO 0 STEP -1 DO
+    SET reversed TO reversed &amp; text[i]
+END FOR
 IF text = reversed THEN
-    OUTPUT "Palindrome!"
+    SEND 'Palindrome!' TO DISPLAY
 ELSE
-    OUTPUT "Not a palindrome"
-ENDIF</code></pre>
+    SEND 'Not a palindrome' TO DISPLAY
+END IF</code></pre>
 
 <h4>4. Extract first name from full name</h4>
-<pre><code class="language-python">fullName = "John Smith"
-firstName = ""
-FOR i = 0 TO LENGTH(fullName) - 1
-    IF fullName[i] = " " THEN
-        BREAK    // Stop at space
-    ENDIF
-    firstName = firstName + fullName[i]
-NEXT i
-OUTPUT firstName    // Outputs: "John"</code></pre>
+<pre><code class="language-plaintext">SET fullName TO 'John Smith'
+SET firstName TO ''
+SET i TO 0
+WHILE i &lt; LENGTH(fullName) AND fullName[i] &lt;&gt; ' ' DO      # stop at the space
+    SET firstName TO firstName &amp; fullName[i]
+    SET i TO i + 1
+END WHILE
+SEND firstName TO DISPLAY      # John</code></pre>
 
 <div class="tip-box">
     <strong>Paper 2 Tips:</strong>
@@ -2925,181 +2948,169 @@ OUTPUT firstName    // Outputs: "John"</code></pre>
 <h3>1. Arrays</h3>
 <div class="example-box">
     <h4>Basic Array Operations</h4>
-<pre><code class="language-plaintext">// Declare and initialize
-scores ← [85, 92, 78, 95, 88]
+<pre><code class="language-plaintext"># Create an array
+SET scores TO [85, 92, 78, 95, 88]
 
-// Access by index (0-based)
-first ← scores[0]        // 85
-last ← scores[4]         // 88
+# Get an item by its index (the first index is 0)
+SET first TO scores[0]         # 85
+SET lastScore TO scores[4]     # 88
 
-// Modify element
-scores[2] ← 80           // Change 78 to 80
+# Change an item
+SET scores[2] TO 80            # change 78 to 80
 
-// Get length
-size ← LENGTH(scores)    // 5
+# Get the number of items
+SET size TO LENGTH(scores)     # 5
 
-// Iterate through array
-FOR i ← 0 TO LENGTH(scores) - 1
-    OUTPUT scores[i]
-NEXT i</code></pre>
+# Go through the array
+FOR i FROM 0 TO LENGTH(scores) - 1 DO
+    SEND scores[i] TO DISPLAY
+END FOR</code></pre>
 </div>
 
 <h3>2. 2D Arrays (Tables/Grids)</h3>
 <div class="example-box">
     <h4>Working with 2D Arrays</h4>
-<pre><code class="language-plaintext">// Create a 3x3 grid
-grid ← [[1, 2, 3],
-        [4, 5, 6],
-        [7, 8, 9]]
+<pre><code class="language-plaintext"># Create a grid with 3 rows and 3 columns
+SET grid TO [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 
-// Access element at row 1, column 2
-value ← grid[1][2]       // 6
+# Get the item at row 1, column 2
+SET value TO grid[1, 2]        # 6
 
-// Iterate through 2D array
-FOR row ← 0 TO 2
-    FOR col ← 0 TO 2
-        OUTPUT grid[row][col], " "
-    NEXT col
-    OUTPUT ""            // New line
-NEXT row
+# Display the grid, one row on each line
+FOR row FROM 0 TO 2 DO
+    SET line TO ''
+    FOR col FROM 0 TO 2 DO
+        SET line TO line &amp; grid[row, col] &amp; ' '
+    END FOR
+    SEND line TO DISPLAY
+END FOR
 
-// Example: Tic-Tac-Toe board
-board ← [["X", "O", "X"],
-         [" ", "X", "O"],
-         ["O", " ", "X"]]</code></pre>
+# Example: a noughts and crosses board
+SET board TO [['X', 'O', 'X'], [' ', 'X', 'O'], ['O', ' ', 'X']]</code></pre>
 </div>
 
 <h3>3. Stacks (LIFO)</h3>
 <div class="example-box">
     <h4>Stack Operations</h4>
-<pre><code class="language-plaintext">// Initialize empty stack
-stack ← []
-top ← -1
+<pre><code class="language-plaintext"># Start with an empty stack
+SET stack TO []
+SET top TO -1
 
-// PUSH - Add to top
-PROCEDURE push(item)
-    top ← top + 1
-    stack[top] ← item
-ENDPROCEDURE
+# PUSH: add to the top
+PROCEDURE push (item)
+BEGIN PROCEDURE
+    SET top TO top + 1
+    SET stack[top] TO item
+END PROCEDURE
 
-// POP - Remove from top
-FUNCTION pop()
-    IF top < 0 THEN
-        RETURN "Stack empty"
-    ENDIF
-    item ← stack[top]
-    top ← top - 1
+# POP: remove from the top
+FUNCTION pop ()
+BEGIN FUNCTION
+    IF top &lt; 0 THEN
+        RETURN 'Stack empty'
+    END IF
+    SET item TO stack[top]
+    SET top TO top - 1
     RETURN item
-ENDFUNCTION
+END FUNCTION
 
-// PEEK - View top without removing
-FUNCTION peek()
-    IF top < 0 THEN
-        RETURN "Stack empty"
-    ENDIF
+# PEEK: look at the top without removing it
+FUNCTION peek ()
+BEGIN FUNCTION
+    IF top &lt; 0 THEN
+        RETURN 'Stack empty'
+    END IF
     RETURN stack[top]
-ENDFUNCTION
+END FUNCTION
 
-// Example: Undo feature
-CALL push("Action 1")
-CALL push("Action 2")
-CALL push("Action 3")
-lastAction ← pop()       // Returns "Action 3"
-OUTPUT "Undoing: ", lastAction</code></pre>
+# Example: an undo feature
+push ('Action 1')
+push ('Action 2')
+push ('Action 3')
+SET lastAction TO pop ()       # Action 3
+SEND 'Undoing: ' &amp; lastAction TO DISPLAY</code></pre>
 </div>
 
 <h3>4. Queues (FIFO)</h3>
 <div class="example-box">
     <h4>Queue Operations</h4>
-<pre><code class="language-plaintext">// Initialize queue
-queue ← []
-front ← 0
-rear ← -1
+<pre><code class="language-plaintext"># Start with an empty queue
+SET queue TO []
+SET front TO 0
+SET rear TO -1
 
-// ENQUEUE - Add to back
-PROCEDURE enqueue(item)
-    rear ← rear + 1
-    queue[rear] ← item
-ENDPROCEDURE
+# ENQUEUE: add to the back
+PROCEDURE enqueue (item)
+BEGIN PROCEDURE
+    SET rear TO rear + 1
+    SET queue[rear] TO item
+END PROCEDURE
 
-// DEQUEUE - Remove from front
-FUNCTION dequeue()
-    IF front > rear THEN
-        RETURN "Queue empty"
-    ENDIF
-    item ← queue[front]
-    front ← front + 1
+# DEQUEUE: remove from the front
+FUNCTION dequeue ()
+BEGIN FUNCTION
+    IF front &gt; rear THEN
+        RETURN 'Queue empty'
+    END IF
+    SET item TO queue[front]
+    SET front TO front + 1
     RETURN item
-ENDFUNCTION
+END FUNCTION
 
-// Example: Print queue
-CALL enqueue("Document1.pdf")
-CALL enqueue("Document2.pdf")
-CALL enqueue("Document3.pdf")
+# Example: a print queue
+enqueue ('Document1.pdf')
+enqueue ('Document2.pdf')
+enqueue ('Document3.pdf')
 
-WHILE front <= rear
-    nextDoc ← dequeue()
-    OUTPUT "Printing: ", nextDoc
-ENDWHILE</code></pre>
+WHILE front &lt;= rear DO
+    SET nextDoc TO dequeue ()
+    SEND 'Printing: ' &amp; nextDoc TO DISPLAY
+END WHILE</code></pre>
 </div>
 
 <h3>5. Records (Structures)</h3>
 <div class="example-box">
     <h4>Using Records</h4>
-<pre><code class="language-plaintext">// Define a record structure
-TYPE Student
-    studentID : STRING
-    firstName : STRING
-    lastName : STRING
-    age : INTEGER
-    grades : ARRAY OF INTEGER
-ENDTYPE
+<pre><code class="language-plaintext"># One record as an array: ID, first name, last name, age
+SET student1 TO ['S001', 'John', 'Smith', 16]
+SEND student1[1] &amp; ' ' &amp; student1[2] TO DISPLAY      # John Smith
+SEND 'Age: ' &amp; student1[3] TO DISPLAY
 
-// Create a record
-student1 : Student
-student1.studentID ← "S001"
-student1.firstName ← "John"
-student1.lastName ← "Smith"
-student1.age ← 16
-student1.grades ← [85, 92, 78]
-
-// Access record fields
-OUTPUT student1.firstName, " ", student1.lastName
-OUTPUT "Age: ", student1.age
-
-// Array of records
-students : ARRAY[0..29] OF Student
-students[0] ← student1</code></pre>
+# Many records as a 2D array, with one row for each student
+SET students TO [['S001', 'John', 'Smith', 16], ['S002', 'Emma', 'Jones', 15]]
+SEND students[1, 1] TO DISPLAY                       # Emma</code></pre>
+<pre><code class="language-python"># Python: a dictionary lets you give each field a name
+student1 = {"studentID": "S001", "firstName": "John", "lastName": "Smith", "age": 16}
+print(student1["firstName"], student1["lastName"])
+print("Age:", student1["age"])</code></pre>
 </div>
 
 <h3>6. Dictionaries (Key-Value Pairs)</h3>
 <div class="example-box">
     <h4>Dictionary Operations</h4>
-<pre><code class="language-plaintext">// Create dictionary
-phoneBook ← {}
-phoneBook["Alice"] ← "07123456789"
-phoneBook["Bob"] ← "07987654321"
-phoneBook["Charlie"] ← "07555123456"
+<pre><code class="language-python"># Python (exam pseudocode has no dictionary commands)
+phone_book = {
+    "Alice": "07123456789",
+    "Bob": "07987654321",
+    "Charlie": "07555123456"
+}
 
-// Access by key
-alicePhone ← phoneBook["Alice"]
-OUTPUT "Alice's number: ", alicePhone
+# Look up a value by its key
+print("Alice's number:", phone_book["Alice"])
 
-// Check if key exists
-IF "Bob" IN phoneBook THEN
-    OUTPUT "Bob's number: ", phoneBook["Bob"]
-ENDIF
+# Check whether a key exists
+if "Bob" in phone_book:
+    print("Bob's number:", phone_book["Bob"])
 
-// Update value
-phoneBook["Alice"] ← "07111222333"
+# Change a value
+phone_book["Alice"] = "07111222333"
 
-// Delete entry
-DELETE phoneBook["Charlie"]
+# Delete an entry
+del phone_book["Charlie"]
 
-// Iterate through dictionary
-FOR EACH name IN phoneBook.keys()
-    OUTPUT name, ": ", phoneBook[name]
-NEXT</code></pre>
+# Go through every entry
+for name in phone_book:
+    print(name, phone_book[name])</code></pre>
 </div>
 
 <h3>Choosing the Right Data Structure</h3>
@@ -3150,6 +3161,8 @@ NEXT</code></pre>
     <tr><td><strong>EOF</strong></td><td>Check for End Of File</td></tr>
 </table>
 
+<p>Exam pseudocode only has <code>READ</code> and <code>WRITE</code>, and each one handles a single record. In Python you also open and close the file yourself, and choose a mode.</p>
+
 <h3>File Modes</h3>
 <table class="notes-table">
     <tr><th>Mode</th><th>Description</th><th>Behavior</th></tr>
@@ -3161,13 +3174,11 @@ NEXT</code></pre>
 <h3>Reading from a File</h3>
 <div class="example-box">
     <h4>Read entire file line by line</h4>
-<pre><code class="language-plaintext">// Pseudocode
-OPEN "data.txt" FOR READ AS file
-WHILE NOT EOF(file)
-    line ← READLINE(file)
-    OUTPUT line
-ENDWHILE
-CLOSE file</code></pre>
+<pre><code class="language-plaintext"># Read and display the first 5 records
+FOR count FROM 1 TO 5 DO
+    READ data.txt record
+    SEND record TO DISPLAY
+END FOR</code></pre>
 
 <pre><code class="language-python"># Python
 file = open("data.txt", "r")
@@ -3184,12 +3195,10 @@ with open("data.txt", "r") as file:
 <h3>Writing to a File</h3>
 <div class="example-box">
     <h4>Write new content (overwrites existing)</h4>
-<pre><code class="language-plaintext">// Pseudocode
-OPEN "output.txt" FOR WRITE AS file
-WRITELINE(file, "Hello World")
-WRITELINE(file, "This is line 2")
-WRITELINE(file, "This is line 3")
-CLOSE file</code></pre>
+<pre><code class="language-plaintext"># Each WRITE saves one record
+WRITE output.txt 'Hello World'
+WRITE output.txt 'This is line 2'
+WRITE output.txt 'This is line 3'</code></pre>
 
 <pre><code class="language-python"># Python
 file = open("output.txt", "w")
@@ -3202,150 +3211,123 @@ file.close()</code></pre>
 <h3>Appending to a File</h3>
 <div class="example-box">
     <h4>Add to existing file</h4>
-<pre><code class="language-plaintext">// Pseudocode - adds to end without deleting
-OPEN "log.txt" FOR APPEND AS file
-WRITELINE(file, "New entry: " + timestamp)
-CLOSE file</code></pre>
+<pre><code class="language-python"># Python: "a" adds to the end without deleting
+file = open("log.txt", "a")
+file.write("New entry\\n")
+file.close()</code></pre>
 </div>
 
 <h3>Practical Example 1: High Score System</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Save a new score
-PROCEDURE saveScore(playerName, score)
-    OPEN "highscores.txt" FOR APPEND AS file
-    WRITELINE(file, playerName + "," + STRING(score))
-    CLOSE file
-ENDPROCEDURE
+<pre><code class="language-plaintext"># Save 5 high scores, with one record for each player
+PROCEDURE saveScores (names, scores)
+BEGIN PROCEDURE
+    FOR i FROM 0 TO 4 DO
+        WRITE highscores.txt names[i], scores[i]
+    END FOR
+END PROCEDURE
 
-// Load and display all scores
-PROCEDURE displayScores()
-    OUTPUT "=== HIGH SCORES ==="
-    OPEN "highscores.txt" FOR READ AS file
-    WHILE NOT EOF(file)
-        line ← READLINE(file)
-        // Split by comma
-        parts ← SPLIT(line, ",")
-        name ← parts[0]
-        score ← parts[1]
-        OUTPUT name, ": ", score
-    ENDWHILE
-    CLOSE file
-ENDPROCEDURE
-
-// Usage
-CALL saveScore("Alice", 1500)
-CALL saveScore("Bob", 2300)
-CALL displayScores()</code></pre>
+# Load and display them
+PROCEDURE displayScores ()
+BEGIN PROCEDURE
+    SEND '=== HIGH SCORES ===' TO DISPLAY
+    FOR i FROM 0 TO 4 DO
+        READ highscores.txt record       # record[0] is the name, record[1] the score
+        SEND record[0] &amp; ': ' &amp; record[1] TO DISPLAY
+    END FOR
+END PROCEDURE</code></pre>
 </div>
 
 <h3>Practical Example 2: Process CSV Data</h3>
 <div class="example-box">
     <h4>Read student grades from CSV file</h4>
-<pre><code class="language-plaintext">// students.csv contains:
-// Name,Maths,English,Science
-// Alice,85,92,78
-// Bob,76,88,91
+<pre><code class="language-plaintext"># students.txt has 30 records: name, maths, English, science
+SET totalMaths TO 0
 
-OPEN "students.csv" FOR READ AS file
+FOR count FROM 1 TO 30 DO
+    READ students.txt record
+    SET average TO (record[1] + record[2] + record[3]) / 3
+    SEND record[0] &amp; ' average: ' &amp; average TO DISPLAY
+    SET totalMaths TO totalMaths + record[1]
+END FOR
 
-// Skip header line
-header ← READLINE(file)
+SEND 'Class maths average: ' &amp; (totalMaths / 30) TO DISPLAY</code></pre>
+<pre><code class="language-python"># Python: reading a real CSV file, where every line is text
+# Name,Maths,English,Science
+# Alice,85,92,78
+# Bob,76,88,91
+file = open("students.csv", "r")
+file.readline()                          # skip the header line
 
-totalMaths ← 0
-count ← 0
+total_maths = 0
+count = 0
+for line in file:
+    parts = line.strip().split(",")      # split the line at each comma
+    name = parts[0]
+    maths = int(parts[1])                # turn text into numbers
+    english = int(parts[2])
+    science = int(parts[3])
+    print(name, "average:", (maths + english + science) / 3)
+    total_maths = total_maths + maths
+    count = count + 1
+file.close()
 
-WHILE NOT EOF(file)
-    line ← READLINE(file)
-    parts ← SPLIT(line, ",")
-    
-    name ← parts[0]
-    maths ← INTEGER(parts[1])
-    english ← INTEGER(parts[2])
-    science ← INTEGER(parts[3])
-    
-    average ← (maths + english + science) / 3
-    OUTPUT name, " average: ", average
-    
-    totalMaths ← totalMaths + maths
-    count ← count + 1
-ENDWHILE
-
-CLOSE file
-
-OUTPUT "Class maths average: ", totalMaths / count</code></pre>
+print("Class maths average:", total_maths / count)</code></pre>
 </div>
 
 <h3>Practical Example 3: Search and Update File</h3>
 <div class="example-box">
     <h4>Find and update a record</h4>
-<pre><code class="language-plaintext">// Update a student's score
-PROCEDURE updateScore(targetName, newScore)
-    lines ← []
-    found ← FALSE
-    
-    // Read all lines
-    OPEN "scores.txt" FOR READ AS file
-    WHILE NOT EOF(file)
-        line ← READLINE(file)
-        parts ← SPLIT(line, ",")
-        
-        IF parts[0] = targetName THEN
-            // Update this line
-            line ← targetName + "," + STRING(newScore)
-            found ← TRUE
-        ENDIF
-        
-        APPEND line TO lines
-    ENDWHILE
-    CLOSE file
-    
-    // Write all lines back
-    IF found THEN
-        OPEN "scores.txt" FOR WRITE AS file
-        FOR EACH line IN lines
-            WRITELINE(file, line)
-        NEXT
-        CLOSE file
-        OUTPUT "Updated successfully"
+<pre><code class="language-plaintext"># scores.txt has 30 records: name, score
+PROCEDURE updateScore (targetName, newScore)
+BEGIN PROCEDURE
+    SET records TO []
+    SET found TO FALSE
+
+    # Read every record into an array, changing the right one
+    FOR i FROM 0 TO 29 DO
+        READ scores.txt record
+        IF record[0] = targetName THEN
+            SET record[1] TO newScore
+            SET found TO TRUE
+        END IF
+        SET records[i] TO record
+    END FOR
+
+    # Write all the records back
+    IF found = TRUE THEN
+        FOR i FROM 0 TO 29 DO
+            WRITE scores.txt records[i, 0], records[i, 1]
+        END FOR
+        SEND 'Updated successfully' TO DISPLAY
     ELSE
-        OUTPUT "Student not found"
-    ENDIF
-ENDPROCEDURE</code></pre>
+        SEND 'Student not found' TO DISPLAY
+    END IF
+END PROCEDURE</code></pre>
 </div>
 
 <h3>Error Handling</h3>
 <div class="example-box">
-<pre><code class="language-plaintext">// Check if file exists before reading
-FUNCTION fileExists(filename)
-    TRY
-        OPEN filename FOR READ AS file
-        CLOSE file
-        RETURN TRUE
-    CATCH
-        RETURN FALSE
-    ENDTRY
-ENDFUNCTION
-
-// Safe file reading
-IF fileExists("data.txt") THEN
-    OPEN "data.txt" FOR READ AS file
-    // ... read file
-    CLOSE file
-ELSE
-    OUTPUT "Error: File not found"
-ENDIF</code></pre>
+<pre><code class="language-python"># Python: deal with a missing file instead of crashing
+try:
+    file = open("data.txt", "r")
+    for line in file:
+        print(line.strip())
+    file.close()
+except FileNotFoundError:
+    print("Error: File not found")</code></pre>
 </div>
 
 <div class="tip-box">
     <strong>Paper 2 Tips:</strong>
     <ul>
-        <li>Always CLOSE files when finished</li>
+        <li>In Python, always close files when finished</li>
         <li>Use READ mode for input, WRITE for output</li>
         <li>APPEND adds to end, WRITE overwrites everything</li>
-        <li>Check for EOF (End Of File) when reading</li>
-        <li>Each WRITELINE creates a new line in the file</li>
-        <li>Use SPLIT() to parse CSV data</li>
-        <li>Convert strings to integers when needed</li>
+        <li>In Python, <code>for line in file</code> stops at the end of the file for you</li>
+        <li>Each WRITE saves one record. In Python, add \\n to start a new line</li>
+        <li>Use split(",") to separate CSV data in Python</li>
+        <li>Convert text to numbers with int() when needed</li>
     </ul>
 </div>
 
@@ -3355,7 +3337,7 @@ ENDIF</code></pre>
         <li>Forgetting to close the file</li>
         <li>Using WRITE when you meant APPEND (data lost!)</li>
         <li>Not handling missing files</li>
-        <li>Forgetting EOF check in while loop (infinite loop)</li>
+        <li>Trying to read more records than the file has</li>
     </ul>
 </div>
             `
@@ -4095,28 +4077,31 @@ For 'X' (ASCII 88) with shift 3:
 </div>
 
 <h3>Caesar Cipher Algorithm</h3>
-<pre><code class="language-python">FUNCTION caesarEncrypt(text, shift)
-    result ← ""
-    FOR EACH character IN text
-        IF character is uppercase letter THEN
-            // Get position (0-25), add shift, wrap around, convert back
-            newChar ← ((ASC(character) - 65 + shift) MOD 26) + 65
-            result ← result + CHR(newChar)
-        ELSE IF character is lowercase letter THEN
-            newChar ← ((ASC(character) - 97 + shift) MOD 26) + 97
-            result ← result + CHR(newChar)
-        ELSE
-            result ← result + character  // Keep spaces, numbers unchanged
-        ENDIF
-    NEXT
-    RETURN result
-ENDFUNCTION
+<pre><code class="language-plaintext"># Works on capital letters. Spaces and numbers stay the same.
+FUNCTION caesarEncrypt (text, shift)
+BEGIN FUNCTION
+    SET alphabet TO 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    SET result TO ''
 
-FUNCTION caesarDecrypt(text, shift)
-    // Decrypting is encrypting with negative shift
-    RETURN caesarEncrypt(text, 26 - shift)
-    // OR: RETURN caesarEncrypt(text, -shift)
-ENDFUNCTION</code></pre>
+    FOR EACH character FROM text DO
+        SET newCharacter TO character
+        FOR i FROM 0 TO 25 DO
+            IF alphabet[i] = character THEN
+                # MOD 26 wraps round from Z back to A
+                SET newCharacter TO alphabet[(i + shift) MOD 26]
+            END IF
+        END FOR
+        SET result TO result &amp; newCharacter
+    END FOREACH
+
+    RETURN result
+END FUNCTION
+
+# Decrypting is shifting on by the rest of the alphabet
+FUNCTION caesarDecrypt (text, shift)
+BEGIN FUNCTION
+    RETURN caesarEncrypt (text, 26 - shift)
+END FUNCTION</code></pre>
 
 <h3>Why Caesar Cipher is Weak</h3>
 <ul>
@@ -7476,29 +7461,29 @@ Final answer: NOT A</code></pre>
 </div>
 
 <h3>Boolean in Programming</h3>
-<pre><code class="language-python">age = 18
-hasLicense = True
-hasCar = False
+<pre><code class="language-plaintext">SET age TO 18
+SET hasLicense TO TRUE
+SET hasCar TO FALSE
 
-# Using AND - both must be true
-IF age >= 17 AND hasLicense THEN
-    OUTPUT "Can drive"
-ENDIF
+# AND: both must be true
+IF age &gt;= 17 AND hasLicense = TRUE THEN
+    SEND 'Can drive' TO DISPLAY
+END IF
 
-# Using OR - at least one must be true
-IF hasCar OR hasLicense THEN
-    OUTPUT "Has some driving qualification"
-ENDIF
+# OR: at least one must be true
+IF hasCar = TRUE OR hasLicense = TRUE THEN
+    SEND 'Has a car or a license' TO DISPLAY
+END IF
 
-# Using NOT - inverts the condition
-IF NOT hasCar THEN
-    OUTPUT "Needs to get a car"
-ENDIF
+# NOT: reverses the condition
+IF NOT (hasCar = TRUE) THEN
+    SEND 'Needs to get a car' TO DISPLAY
+END IF
 
-# Complex condition
-IF (age >= 17 AND hasLicense) OR (age >= 21) THEN
-    OUTPUT "Can rent a car"
-ENDIF</code></pre>
+# Combining them
+IF (age &gt;= 17 AND hasLicense = TRUE) OR age &gt;= 21 THEN
+    SEND 'Can rent a car' TO DISPLAY
+END IF</code></pre>
 
 <div class="tip-box">
     <strong>Exam Tips:</strong>
@@ -7971,7 +7956,7 @@ SEND highest TO DISPLAY</code></pre>
         'Common Mistakes': {
             content: `
 <h2>⚠️ Common Mistakes to Avoid</h2>
-<p>Learn from the most common errors students make in IGCSE Computer Science exams.</p>
+<p>Learn from the most common errors students make in International GCSE Computer Science exams.</p>
 
 <h3>Theory Mistakes</h3>
 

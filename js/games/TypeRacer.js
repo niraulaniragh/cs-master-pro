@@ -1,5 +1,5 @@
 /**
- * TypeRacer.js - Typing Speed Challenge
+ * TypeRacer.js - "Code Typer", a typing speed challenge
  * Type out definitions, code snippets, and CS terms
  * Features: WPM tracking, accuracy, difficulty levels, racing visuals
  */
@@ -436,7 +436,7 @@ const TypeRacer = {
                 
                 <div class="game-header">
                     <div class="game-icon">⌨️</div>
-                    <h2>Type Racer</h2>
+                    <h2>Code Typer</h2>
                     <p>Type CS definitions and code as fast as you can!</p>
                 </div>
                 

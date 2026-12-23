@@ -37,7 +37,7 @@ const ProfileView = {
         speed_demon: { id: 'speed_demon', name: 'Speed Demon', desc: 'Win SpeedRun under 60 seconds', icon: '⚡', xp: 100, category: 'games' },
         battle_victor: { id: 'battle_victor', name: 'Battle Victor', desc: 'Win 10 Battle Mode games', icon: '⚔️', xp: 100, category: 'games' },
         boss_slayer: { id: 'boss_slayer', name: 'Boss Slayer', desc: 'Defeat all bosses', icon: '🐉', xp: 250, category: 'games' },
-        millionaire: { id: 'millionaire', name: 'Millionaire', desc: 'Win Who Wants to Be a Millionaire', icon: '💰', xp: 200, category: 'games' },
+        millionaire: { id: 'millionaire', name: 'Million XP Club', desc: 'Win the Million XP Challenge', icon: '💰', xp: 200, category: 'games' },
         game_master: { id: 'game_master', name: 'Game Master', desc: 'Play all game modes', icon: '🎮', xp: 150, category: 'games' },
         
         // Special Achievements
@@ -424,7 +424,7 @@ const ProfileView = {
         const gameList = listed.length
             ? listed.map(g => ({ id: g.id, name: g.name, icon: g.icon }))
             : Object.keys(legacyIds).map(id => ({ id, name: id.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), icon: '🎮' }));
-        [['carrace', 'Car Race', '🚗'], ['cryptohack', 'Crypto Hack', '🔐']].forEach(([id, name, icon]) => {
+        [['carrace', 'Car Race', '🚗'], ['cryptohack', 'Vault Breaker', '🔐']].forEach(([id, name, icon]) => {
             if (games[id] && games[id].played > 0) gameList.push({ id, name, icon, legacyOnly: true });
         });
         const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');

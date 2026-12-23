@@ -1,5 +1,5 @@
 /**
- * questions.js - Quiz Questions for Edexcel IGCSE 4CP0
+ * questions.js - Quiz Questions for Edexcel International GCSE 4CP0
  * 150+ questions covering all topics
  */
 
@@ -28,7 +28,7 @@ const QUESTIONS = [
     { id: 21, topic: 'problem-solving', question: 'In bubble sort, how do you know when sorting is complete?', options: ['After n passes', 'When no swaps occur in a pass', 'After 100 comparisons', 'When first element is largest'], answer: 1, explanation: 'Sorting is complete when a full pass occurs with no swaps needed.' },
     { id: 22, topic: 'problem-solving', question: 'What does DIV do in pseudocode?', options: ['Decimal division', 'Integer division (whole number)', 'Multiplication', 'Modulus'], answer: 1, explanation: 'DIV performs integer division, returning only the whole number part.' },
     { id: 23, topic: 'problem-solving', question: 'Which best describes a trace table?', options: ['A database table', 'A table tracking variable values through execution', 'A multiplication table', 'An HTML table'], answer: 1, explanation: 'A trace table tracks how variable values change as a program executes.' },
-    { id: 24, topic: 'problem-solving', question: 'What is the purpose of the ← symbol in pseudocode?', options: ['Less than', 'Assignment', 'Comparison', 'Arrow direction'], answer: 1, explanation: 'The ← symbol means assignment (storing a value in a variable).' },
+    { id: 24, topic: 'problem-solving', question: 'What does SET score TO 10 do in pseudocode?', options: ['Checks if score is 10', 'Stores 10 in score', 'Displays 10 on the screen', 'Adds 10 to score'], answer: 1, explanation: 'SET … TO is assignment: it stores a value in a variable.' },
     { id: 25, topic: 'problem-solving', question: 'Merge sort requires extra memory because:', options: ['It\'s inefficient', 'It creates new sublists during merging', 'It stores passwords', 'It doesn\'t need extra memory'], answer: 1, explanation: 'Merge sort needs additional memory to store the sublists during the merge phase.' },
 
     // ==================== PROGRAMMING (30 questions) ====================
@@ -213,7 +213,7 @@ const FLASHCARDS = [
     { id: 10035, topic: 'bigger-picture', front: 'Open source vs Proprietary?', back: 'Open source: code freely available to view/modify. Proprietary: code is closed, company controls it, usually paid.' }
 ];
 
-// Past Paper Style Questions (Extended Response)
+// Exam-Style Questions (Extended Response). Not official past paper questions.
 const PAST_PAPER_QUESTIONS = [
     {
         id: 2001,
@@ -416,13 +416,13 @@ const getFlashcardsByTopic = (topicId) => {
     return FLASHCARDS.filter(f => f.topic === topicId);
 };
 
-// Helper function to get past paper questions by topic
+// Helper function to get exam-style questions by topic
 const getPastPaperQuestionsByTopic = (topicId) => {
     if (topicId === 'all') return PAST_PAPER_QUESTIONS;
     return PAST_PAPER_QUESTIONS.filter(q => q.topic === topicId);
 };
 
-// Get random past paper questions
+// Get random exam-style questions
 const getRandomPastPaperQuestions = (count, topicId = 'all') => {
     const pool = getPastPaperQuestionsByTopic(topicId);
     return Helpers.shuffle(pool).slice(0, count);
@@ -433,12 +433,12 @@ const getRandomPastPaperQuestions = (count, topicId = 'all') => {
 // Add new questions to the QUESTIONS array
 const NEW_QUESTIONS = [
     // ==================== PROBLEM SOLVING (15 more) ====================
-    { id: 156, topic: 'problem-solving', question: 'In a trace table, what value would x have after: x ← 5; x ← x + 3; x ← x * 2?', options: ['8', '13', '16', '11'], answer: 2, explanation: 'Trace: x=5, then x=5+3=8, then x=8*2=16. Always work through each line sequentially.' },
+    { id: 156, topic: 'problem-solving', question: 'In a trace table, what value would x have after: SET x TO 5, SET x TO x + 3, SET x TO x * 2?', options: ['8', '13', '16', '11'], answer: 2, explanation: 'Trace: x=5, then x=5+3=8, then x=8*2=16. Always work through each line sequentially.' },
     { id: 157, topic: 'problem-solving', question: 'What is the Big O notation for an algorithm that takes the same time regardless of input size?', options: ['O(n)', 'O(n²)', 'O(log n)', 'O(1)'], answer: 3, explanation: 'O(1) is constant time - the algorithm takes the same time no matter how large the input.' },
     { id: 158, topic: 'problem-solving', question: 'Complete the flowchart sequence: Start → Input num → [?] → Output "Even" / Output "Odd" → End. What goes in [?]?', options: ['num = 0?', 'num > 0?', 'num MOD 2 = 0?', 'num DIV 2 = 0?'], answer: 2, explanation: 'To check if a number is even, we test if the remainder when divided by 2 equals 0 (num MOD 2 = 0).' },
     { id: 159, topic: 'problem-solving', question: 'What is the time complexity when an algorithm\'s time doubles for each additional input element?', options: ['O(n)', 'O(n²)', 'O(2ⁿ)', 'O(log n)'], answer: 2, explanation: 'O(2ⁿ) is exponential time - extremely slow growth where time doubles with each additional element.' },
     { id: 160, topic: 'problem-solving', question: 'After 3 passes of bubble sort on [5, 2, 8, 1, 9], which element is definitely in its final position?', options: ['5', '2', '1', '9, 8, and 5'], answer: 3, explanation: 'After each pass, the largest unsorted element bubbles to its correct position. After 3 passes, the 3 largest are correctly placed.' },
-    { id: 161, topic: 'problem-solving', question: 'In a trace table for a FOR loop "FOR i ← 1 TO 3", how many rows will show different values of i?', options: ['2', '3', '4', '1'], answer: 1, explanation: 'The loop runs for i=1, i=2, i=3, so the trace table shows 3 different values of i.' },
+    { id: 161, topic: 'problem-solving', question: 'In a trace table for a FOR loop "FOR i FROM 1 TO 3 DO", how many rows will show different values of i?', options: ['2', '3', '4', '1'], answer: 1, explanation: 'The loop runs for i=1, i=2, i=3, so the trace table shows 3 different values of i.' },
     { id: 162, topic: 'problem-solving', question: 'Which algorithm has O(n log n) time complexity in ALL cases (best, average, and worst)?', options: ['Bubble sort', 'Quick sort', 'Merge sort', 'Linear search'], answer: 2, explanation: 'Merge sort always has O(n log n) complexity. Quick sort can degrade to O(n²) in worst case.' },
     { id: 163, topic: 'problem-solving', question: 'What flowchart symbol would you use to represent "Add 1 to counter"?', options: ['Diamond', 'Rectangle', 'Parallelogram', 'Oval'], answer: 1, explanation: 'A rectangle represents a process or action, such as a calculation or assignment.' },
     { id: 164, topic: 'problem-solving', question: 'If an O(n²) algorithm takes 4 seconds for 100 items, approximately how long for 200 items?', options: ['8 seconds', '16 seconds', '4 seconds', '2 seconds'], answer: 1, explanation: 'O(n²) means doubling input quadruples time. 200/100 = 2, so 2² = 4 times longer: 4 × 4 = 16 seconds.' },
@@ -446,7 +446,7 @@ const NEW_QUESTIONS = [
     { id: 166, topic: 'problem-solving', question: 'For binary search to find an item in a sorted list of 64 items, what is the maximum comparisons needed?', options: ['64', '32', '6', '7'], answer: 3, explanation: 'Binary search needs at most log₂(64) = 6 comparisons, but we add 1 for the final check, giving 7 maximum.' },
     { id: 167, topic: 'problem-solving', question: 'What is the space complexity of merge sort?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'], answer: 2, explanation: 'Merge sort requires O(n) extra space for the temporary arrays used during merging.' },
     { id: 168, topic: 'problem-solving', question: 'In a flowchart, what does a line with an arrow represent?', options: ['Data storage', 'Flow of control/sequence', 'User input', 'A decision'], answer: 1, explanation: 'Arrows show the flow of control, indicating the order in which steps are performed.' },
-    { id: 169, topic: 'problem-solving', question: 'What value does count have after this trace? count ← 0; WHILE count < 3 DO count ← count + 1 ENDWHILE', options: ['0', '2', '3', '4'], answer: 2, explanation: 'Trace: count=0 (0<3✓), count=1 (1<3✓), count=2 (2<3✓), count=3 (3<3✗ stop). Final count=3.' },
+    { id: 169, topic: 'problem-solving', question: 'What value does count have after this trace? SET count TO 0, WHILE count < 3 DO, SET count TO count + 1, END WHILE', options: ['0', '2', '3', '4'], answer: 2, explanation: 'Trace: count=0 (0<3✓), count=1 (1<3✓), count=2 (2<3✓), count=3 (3<3✗ stop). Final count=3.' },
     { id: 170, topic: 'problem-solving', question: 'Which best describes the efficiency relationship: O(1) < O(log n) < O(n) < O(n log n) < O(n²)?', options: ['Fastest to slowest', 'Slowest to fastest', 'Random order', 'All equal'], answer: 0, explanation: 'This shows algorithms from most efficient (O(1) constant) to least efficient (O(n²) quadratic).' },
 
     // ==================== PROGRAMMING (20 more) ====================
@@ -557,17 +557,17 @@ const NEW_QUESTIONS = [
 // Append new questions to QUESTIONS array
 QUESTIONS.push(...NEW_QUESTIONS);
 
-// ==================== NEW PAST PAPER QUESTIONS ====================
+// ==================== NEW EXAM-STYLE QUESTIONS ====================
 
 const NEW_PAST_PAPER_QUESTIONS = [
     {
         id: 20013,
         topic: 'problem-solving',
         marks: 5,
-        question: 'A program uses the following algorithm:\ncount ← 0\nFOR i ← 1 TO 5\n    IF i MOD 2 = 0 THEN\n        count ← count + i\n    ENDIF\nENDFOR\nOUTPUT count\n\n(a) Complete a trace table showing the values of i and count. [3]\n(b) State the final output. [1]\n(c) Describe what the algorithm does. [1]',
+        question: 'A program uses the following algorithm:\nSET count TO 0\nFOR i FROM 1 TO 5 DO\n    IF i MOD 2 = 0 THEN\n        SET count TO count + i\n    END IF\nEND FOR\nSEND count TO DISPLAY\n\n(a) Complete a trace table showing the values of i and count. [3]\n(b) State the final output. [1]\n(c) Describe what the algorithm does. [1]',
         markScheme: [
             '(a) Trace table shows i = 1,2,3,4,5 (1)',
-            'count changes: 0, 0, 2, 2, 6 (1)',
+            'count values shown: 0, 2, 2, 6, 6 (1)',
             'Shows condition check correctly (1)',
             '(b) Final output is 6 (1)',
             '(c) Sums all even numbers from 1 to 5 / adds 2+4 (1)'
@@ -637,15 +637,15 @@ const NEW_PAST_PAPER_QUESTIONS = [
         id: 20018,
         topic: 'programming',
         marks: 5,
-        question: 'A 2D array stores a seating plan for a cinema with 5 rows and 8 columns. Each element contains "X" if booked or "O" if available.\n\n(a) Declare the array. [1]\n(b) Write pseudocode to count and output the total number of available seats. [4]',
+        question: 'A 2D array called seats stores a seating plan for a cinema with 5 rows and 8 columns. Each element contains "X" if booked or "O" if available.\n\n(a) Write one line of pseudocode to book the seat in the first row and third column. [1]\n(b) Write pseudocode to count and output the total number of available seats. [4]',
         markScheme: [
-            '(a) DECLARE seats: ARRAY[5][8] OF STRING / CHAR (1)',
+            '(a) SET seats[0, 2] TO \'X\' (1)',
             '(b) Initialize counter to 0 (1)',
             'Nested loop through rows and columns (1)',
             'Check if element equals "O" (1)',
             'Increment counter and output result (1)'
         ],
-        sampleAnswer: '(a) DECLARE seats: ARRAY[0:4, 0:7] OF CHAR\n\n(b) available ← 0\nFOR row ← 0 TO 4\n    FOR col ← 0 TO 7\n        IF seats[row][col] = "O" THEN\n            available ← available + 1\n        ENDIF\n    ENDFOR\nENDFOR\nOUTPUT "Available seats: ", available'
+        sampleAnswer: '(a) SET seats[0, 2] TO \'X\'\n\n(b) SET available TO 0\nFOR row FROM 0 TO 4 DO\n    FOR col FROM 0 TO 7 DO\n        IF seats[row, col] = \'O\' THEN\n            SET available TO available + 1\n        END IF\n    END FOR\nEND FOR\nSEND \'Available seats: \' & available TO DISPLAY'
     },
     {
         id: 20019,
@@ -697,17 +697,17 @@ const NEW_PAST_PAPER_QUESTIONS = [
             'Function declaration with parameter (1)',
             'Length check: IF LENGTH(password) < 8 THEN RETURN FALSE (1)',
             'Loop through each character (1)',
-            'Check if character is a digit (using ASC or similar) (1)',
+            'Check if character is a digit (between \'0\' and \'9\') (1)',
             'Return TRUE only if both conditions met (1)'
         ],
-        sampleAnswer: 'FUNCTION validatePassword(password)\n    // Check minimum length\n    IF LENGTH(password) < 8 THEN\n        RETURN FALSE\n    ENDIF\n    \n    // Check for at least one digit\n    hasDigit ← FALSE\n    FOR i ← 0 TO LENGTH(password) - 1\n        char ← SUBSTRING(password, i, 1)\n        IF ASC(char) >= 48 AND ASC(char) <= 57 THEN\n            hasDigit ← TRUE\n        ENDIF\n    ENDFOR\n    \n    IF hasDigit = FALSE THEN\n        RETURN FALSE\n    ENDIF\n    \n    RETURN TRUE\nENDFUNCTION'
+        sampleAnswer: 'FUNCTION validatePassword (password)\nBEGIN FUNCTION\n    # Check minimum length\n    IF LENGTH(password) < 8 THEN\n        RETURN FALSE\n    END IF\n\n    # Check for at least one digit\n    SET hasDigit TO FALSE\n    FOR index FROM 0 TO LENGTH(password) - 1 DO\n        IF password[index] >= \'0\' AND password[index] <= \'9\' THEN\n            SET hasDigit TO TRUE\n        END IF\n    END FOR\n\n    RETURN hasDigit\nEND FUNCTION'
     }
 ];
 
-// Append new past paper questions
+// Append new exam-style questions
 PAST_PAPER_QUESTIONS.push(...NEW_PAST_PAPER_QUESTIONS);
 
-// ==================== ADDITIONAL PAST PAPER QUESTIONS (IDs 20100+) ====================
+// ==================== ADDITIONAL EXAM-STYLE QUESTIONS (IDs 20100+) ====================
 // Covers Paper 1 (theory) and Paper 2 (programming/algorithms) style questions
 // Topics: algorithms, programming, data representation, networks, security
 
@@ -717,9 +717,8 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20100,
         topic: 'problem-solving',
         marks: 6,
-        year: '2023',
         paper: 'Paper 2',
-        question: 'The following pseudocode implements a linear search:\n\nFUNCTION linearSearch(arr, target)\n    FOR i ← 0 TO LENGTH(arr) - 1\n        IF arr[i] = target THEN\n            RETURN i\n        ENDIF\n    ENDFOR\n    RETURN -1\nENDFUNCTION\n\n(a) Explain what the function returns when the target is found and when it is not found. [2]\n(b) State the time complexity of this algorithm and justify your answer. [2]\n(c) Rewrite this algorithm to search from the end of the array to the beginning. [2]',
+        question: 'The following pseudocode implements a linear search:\n\nFUNCTION linearSearch (arr, target)\nBEGIN FUNCTION\n    FOR i FROM 0 TO LENGTH(arr) - 1 DO\n        IF arr[i] = target THEN\n            RETURN i\n        END IF\n    END FOR\n    RETURN -1\nEND FUNCTION\n\n(a) Explain what the function returns when the target is found and when it is not found. [2]\n(b) State the time complexity of this algorithm and justify your answer. [2]\n(c) Rewrite this algorithm to search from the end of the array to the beginning. [2]',
         markScheme: [
             '(a) Returns the index position when target is found (1)',
             'Returns -1 when target is not found (1)',
@@ -728,13 +727,12 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
             '(c) Loop from LENGTH-1 TO 0 / decrementing (1)',
             'Correct comparison and return logic maintained (1)'
         ],
-        sampleAnswer: '(a) When the target is found, the function returns the index position (i) where the element was located. When the target is not found after checking all elements, it returns -1 to indicate the search was unsuccessful.\n\n(b) The time complexity is O(n) - linear time. This is because in the worst case, the algorithm must check every element in the array once before finding the target (at the end) or determining it\'s not present.\n\n(c) FUNCTION linearSearchReverse(arr, target)\n    FOR i ← LENGTH(arr) - 1 TO 0 STEP -1\n        IF arr[i] = target THEN\n            RETURN i\n        ENDIF\n    ENDFOR\n    RETURN -1\nENDFUNCTION'
+        sampleAnswer: '(a) When the target is found, the function returns the index position (i) where the element was located. When the target is not found after checking all elements, it returns -1 to indicate the search was unsuccessful.\n\n(b) The time complexity is O(n) - linear time. This is because in the worst case, the algorithm must check every element in the array once before finding the target (at the end) or determining it\'s not present.\n\n(c) FUNCTION linearSearchReverse (arr, target)\nBEGIN FUNCTION\n    FOR i FROM LENGTH(arr) - 1 TO 0 STEP -1 DO\n        IF arr[i] = target THEN\n            RETURN i\n        END IF\n    END FOR\n    RETURN -1\nEND FUNCTION'
     },
     {
         id: 20101,
         topic: 'problem-solving',
         marks: 5,
-        year: '2022',
         paper: 'Paper 1',
         question: 'Describe the merge sort algorithm. Include in your answer:\n- How the algorithm divides the data [2]\n- How the algorithm combines the sorted sublists [2]\n- The time complexity of the algorithm [1]',
         markScheme: [
@@ -750,7 +748,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20102,
         topic: 'problem-solving',
         marks: 4,
-        year: '2023',
         paper: 'Paper 2',
         question: 'A binary search is performed on the sorted array: [2, 5, 8, 12, 16, 23, 38, 45, 56, 72]\n\n(a) Show the steps taken to find the value 23. [3]\n(b) How many comparisons were needed? [1]',
         markScheme: [
@@ -765,9 +762,8 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20103,
         topic: 'problem-solving',
         marks: 6,
-        year: '2022',
         paper: 'Paper 2',
-        question: 'Complete a trace table for the following algorithm:\n\nx ← 1\ny ← 0\nWHILE x <= 4\n    y ← y + x * x\n    x ← x + 1\nENDWHILE\nOUTPUT y\n\nShow all values of x and y at each iteration. What is the final output?',
+        question: 'Complete a trace table for the following algorithm:\n\nSET x TO 1\nSET y TO 0\nWHILE x <= 4 DO\n    SET y TO y + x * x\n    SET x TO x + 1\nEND WHILE\nSEND y TO DISPLAY\n\nShow all values of x and y at each iteration. What is the final output?',
         markScheme: [
             'Initial values x=1, y=0 shown (1)',
             'First iteration: y=0+1=1, x=2 (1)',
@@ -784,7 +780,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20104,
         topic: 'programming',
         marks: 6,
-        year: '2023',
         paper: 'Paper 2',
         question: 'A program stores student grades in an array. Write pseudocode for a function that:\n- Takes an array of integer grades (0-100) as a parameter\n- Returns the average grade\n- Handles the case where the array might be empty\n\nInclude appropriate validation.',
         markScheme: [
@@ -795,29 +790,27 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
             'Calculate average correctly (sum / length) (1)',
             'Return the average value (1)'
         ],
-        sampleAnswer: 'FUNCTION calculateAverage(grades)\n    // Handle empty array\n    IF LENGTH(grades) = 0 THEN\n        RETURN 0  // or could return -1 to indicate error\n    ENDIF\n    \n    total ← 0\n    \n    // Sum all grades\n    FOR i ← 0 TO LENGTH(grades) - 1\n        total ← total + grades[i]\n    ENDFOR\n    \n    // Calculate and return average\n    average ← total / LENGTH(grades)\n    RETURN average\nENDFUNCTION'
+        sampleAnswer: 'FUNCTION calculateAverage (grades)\nBEGIN FUNCTION\n    # Handle an empty array\n    IF LENGTH(grades) = 0 THEN\n        RETURN 0         # or return -1 to show there was an error\n    END IF\n\n    SET total TO 0\n    FOR index FROM 0 TO LENGTH(grades) - 1 DO\n        SET total TO total + grades[index]\n    END FOR\n\n    SET average TO total / LENGTH(grades)\n    RETURN average\nEND FUNCTION'
     },
     {
         id: 20105,
         topic: 'programming',
         marks: 5,
-        year: '2022',
         paper: 'Paper 2',
-        question: 'Write pseudocode for a procedure that:\n- Reads numbers from a file called "numbers.txt"\n- Outputs only the even numbers\n- Counts and outputs how many even numbers were found',
+        question: 'Write pseudocode for a procedure that:\n- Reads 50 whole numbers from a file called numbers.txt, one number in each record\n- Outputs only the even numbers\n- Counts and outputs how many even numbers were found',
         markScheme: [
-            'Opens file correctly for reading (1)',
-            'Loop to read until EOF (1)',
+            'Reads a number from the file inside the loop (1)',
+            'Loops once for each of the 50 numbers (1)',
             'Correct even number check (MOD 2 = 0) (1)',
             'Counter incremented for each even number (1)',
-            'Outputs count and closes file (1)'
+            'Outputs the count after the loop (1)'
         ],
-        sampleAnswer: 'PROCEDURE findEvenNumbers()\n    OPEN "numbers.txt" FOR READ\n    count ← 0\n    \n    WHILE NOT EOF("numbers.txt")\n        READ num FROM "numbers.txt"\n        IF num MOD 2 = 0 THEN\n            OUTPUT num\n            count ← count + 1\n        ENDIF\n    ENDWHILE\n    \n    CLOSE "numbers.txt"\n    OUTPUT "Total even numbers found: ", count\nENDPROCEDURE'
+        sampleAnswer: 'PROCEDURE findEvenNumbers ()\nBEGIN PROCEDURE\n    SET count TO 0\n\n    FOR index FROM 1 TO 50 DO\n        READ numbers.txt num\n        IF num MOD 2 = 0 THEN\n            SEND num TO DISPLAY\n            SET count TO count + 1\n        END IF\n    END FOR\n\n    SEND \'Total even numbers found: \' & count TO DISPLAY\nEND PROCEDURE'
     },
     {
         id: 20106,
         topic: 'programming',
         marks: 4,
-        year: '2023',
         paper: 'Paper 2',
         question: 'Explain the difference between a procedure and a function. Give an example of when you would use each.',
         markScheme: [
@@ -826,13 +819,12 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
             'Procedure example: printing output, updating global variable (1)',
             'Function example: calculating a result needed in an expression (1)'
         ],
-        sampleAnswer: 'A procedure is a subroutine that performs a series of actions but does not return a value to the calling code. It might display output, modify files, or update global variables.\n\nExample of procedure: A displayMenu() procedure that prints options to the screen.\n\nA function is a subroutine that performs actions and returns a value that can be used in expressions or assigned to variables.\n\nExample of function: A calculateArea(length, width) function that returns the area, allowing code like: totalArea ← calculateArea(5, 3) + calculateArea(4, 2)'
+        sampleAnswer: 'A procedure is a subroutine that performs a series of actions but does not return a value to the calling code. It might display output, modify files, or update global variables.\n\nExample of procedure: A displayMenu() procedure that prints options to the screen.\n\nA function is a subroutine that performs actions and returns a value that can be used in expressions or assigned to variables.\n\nExample of function: A calculateArea(length, width) function that returns the area, allowing code like: SET totalArea TO calculateArea(5, 3) + calculateArea(4, 2)'
     },
     {
         id: 20107,
         topic: 'programming',
         marks: 6,
-        year: '2022',
         paper: 'Paper 2',
         question: 'A shop needs to validate product codes. A valid code:\n- Is exactly 8 characters long\n- Starts with two uppercase letters\n- Ends with 6 digits\n\nWrite pseudocode for a function that returns TRUE if a code is valid, FALSE otherwise.',
         markScheme: [
@@ -840,18 +832,17 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
             'Length check: exactly 8 characters (1)',
             'Check first two characters are uppercase letters (A-Z / ASCII 65-90) (1)',
             'Loop or check last 6 characters are digits (1)',
-            'Correct use of ASCII values or string functions (1)',
+            'Correct use of character comparisons or ASCII values (1)',
             'Returns TRUE/FALSE appropriately (1)'
         ],
-        sampleAnswer: 'FUNCTION validateProductCode(code)\n    // Check length\n    IF LENGTH(code) ≠ 8 THEN\n        RETURN FALSE\n    ENDIF\n    \n    // Check first two characters are uppercase letters\n    FOR i ← 0 TO 1\n        char ← SUBSTRING(code, i, 1)\n        IF ASC(char) < 65 OR ASC(char) > 90 THEN\n            RETURN FALSE\n        ENDIF\n    ENDFOR\n    \n    // Check last 6 characters are digits\n    FOR i ← 2 TO 7\n        char ← SUBSTRING(code, i, 1)\n        IF ASC(char) < 48 OR ASC(char) > 57 THEN\n            RETURN FALSE\n        ENDIF\n    ENDFOR\n    \n    RETURN TRUE\nENDFUNCTION'
+        sampleAnswer: 'FUNCTION validateProductCode (code)\nBEGIN FUNCTION\n    # Check the length\n    IF LENGTH(code) <> 8 THEN\n        RETURN FALSE\n    END IF\n\n    # Check the first two characters are uppercase letters\n    FOR index FROM 0 TO 1 DO\n        IF code[index] < \'A\' OR code[index] > \'Z\' THEN\n            RETURN FALSE\n        END IF\n    END FOR\n\n    # Check the last 6 characters are digits\n    FOR index FROM 2 TO 7 DO\n        IF code[index] < \'0\' OR code[index] > \'9\' THEN\n            RETURN FALSE\n        END IF\n    END FOR\n\n    RETURN TRUE\nEND FUNCTION'
     },
     {
         id: 20108,
         topic: 'programming',
         marks: 5,
-        year: '2023',
         paper: 'Paper 2',
-        question: 'A 2D array called grid[4][4] stores a game board. Write pseudocode to:\n(a) Initialize all elements to 0 [2]\n(b) Check if any row contains all the same value (returns TRUE/FALSE) [3]',
+        question: 'A 2D array called grid stores a game board with 4 rows and 4 columns. Write pseudocode to:\n(a) Set all elements to 0 [2]\n(b) Check if any row contains all the same value (returns TRUE/FALSE) [3]',
         markScheme: [
             '(a) Nested loops for rows and columns (1)',
             '(a) Assignment of 0 to each element (1)',
@@ -859,7 +850,7 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
             '(b) Inner loop/check compares elements in row (1)',
             '(b) Returns TRUE if match found, FALSE if not (1)'
         ],
-        sampleAnswer: '(a) Initialize all elements to 0:\nFOR row ← 0 TO 3\n    FOR col ← 0 TO 3\n        grid[row][col] ← 0\n    ENDFOR\nENDFOR\n\n(b) Check for row with all same values:\nFUNCTION checkMatchingRow(grid)\n    FOR row ← 0 TO 3\n        firstValue ← grid[row][0]\n        allMatch ← TRUE\n        \n        FOR col ← 1 TO 3\n            IF grid[row][col] ≠ firstValue THEN\n                allMatch ← FALSE\n            ENDIF\n        ENDFOR\n        \n        IF allMatch = TRUE THEN\n            RETURN TRUE\n        ENDIF\n    ENDFOR\n    RETURN FALSE\nENDFUNCTION'
+        sampleAnswer: '(a) Set all elements to 0:\nFOR row FROM 0 TO 3 DO\n    FOR col FROM 0 TO 3 DO\n        SET grid[row, col] TO 0\n    END FOR\nEND FOR\n\n(b) Check for a row with all the same value:\nFUNCTION checkMatchingRow (grid)\nBEGIN FUNCTION\n    FOR row FROM 0 TO 3 DO\n        SET firstValue TO grid[row, 0]\n        SET allMatch TO TRUE\n\n        FOR col FROM 1 TO 3 DO\n            IF grid[row, col] <> firstValue THEN\n                SET allMatch TO FALSE\n            END IF\n        END FOR\n\n        IF allMatch = TRUE THEN\n            RETURN TRUE\n        END IF\n    END FOR\n    RETURN FALSE\nEND FUNCTION'
     },
 
     // ========== DATA REPRESENTATION - Paper 1 Style ==========
@@ -867,7 +858,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20109,
         topic: 'data',
         marks: 5,
-        year: '2023',
         paper: 'Paper 1',
         question: '(a) Convert the denary number 156 to:\n    (i) Binary [2]\n    (ii) Hexadecimal [1]\n(b) Perform the binary addition: 10110101 + 01001110. Show any overflow if it occurs. [2]',
         markScheme: [
@@ -883,7 +873,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20110,
         topic: 'data',
         marks: 6,
-        year: '2022',
         paper: 'Paper 1',
         question: 'A digital audio file has the following properties:\n- Sample rate: 44,100 Hz\n- Bit depth: 16 bits\n- Stereo (2 channels)\n- Duration: 3 minutes\n\n(a) Calculate the file size in megabytes. Show your working. [4]\n(b) Explain one way to reduce the file size and state any disadvantage. [2]',
         markScheme: [
@@ -900,7 +889,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20111,
         topic: 'data',
         marks: 4,
-        year: '2023',
         paper: 'Paper 1',
         question: 'Explain the difference between lossy and lossless compression. Give one example file format for each type and explain why that compression type is appropriate for that format.',
         markScheme: [
@@ -915,7 +903,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20112,
         topic: 'data',
         marks: 5,
-        year: '2022',
         paper: 'Paper 1',
         question: 'Using 8-bit two\'s complement:\n(a) Represent -45 in binary. Show your working. [3]\n(b) Add -45 and +30 in binary. Show your working and give the result in denary. [2]',
         markScheme: [
@@ -933,7 +920,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20113,
         topic: 'networks',
         marks: 6,
-        year: '2023',
         paper: 'Paper 1',
         question: 'Describe the four layers of the TCP/IP model. For each layer, state its purpose and give one example protocol or technology used at that layer.',
         markScheme: [
@@ -952,7 +938,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20114,
         topic: 'networks',
         marks: 5,
-        year: '2022',
         paper: 'Paper 1',
         question: 'A company is setting up a network using star topology.\n(a) Draw a diagram showing 5 computers connected in a star topology. [2]\n(b) State two advantages and one disadvantage of star topology. [3]',
         markScheme: [
@@ -968,7 +953,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20115,
         topic: 'networks',
         marks: 4,
-        year: '2023',
         paper: 'Paper 1',
         question: 'Explain the difference between TCP and UDP. Give one application where each protocol would be most appropriate and explain why.',
         markScheme: [
@@ -985,7 +969,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20116,
         topic: 'networks',
         marks: 6,
-        year: '2023',
         paper: 'Paper 1',
         question: 'A company has experienced several cyber attacks.\n(a) Describe what ransomware is and how it affects a computer system. [2]\n(b) Describe what a phishing attack is. [2]\n(c) State two measures the company could implement to protect against these attacks. [2]',
         markScheme: [
@@ -1002,7 +985,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20117,
         topic: 'networks',
         marks: 5,
-        year: '2022',
         paper: 'Paper 1',
         question: 'Explain the importance of encryption in network security. In your answer:\n- Describe what encryption does [2]\n- Explain the difference between symmetric and asymmetric encryption [2]\n- Give an example of where encryption is used [1]',
         markScheme: [
@@ -1018,7 +1000,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20118,
         topic: 'networks',
         marks: 4,
-        year: '2023',
         paper: 'Paper 1',
         question: 'Describe four security threats that could affect a computer network and explain how each could be prevented.',
         markScheme: [
@@ -1035,7 +1016,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20119,
         topic: 'databases',
         marks: 6,
-        year: '2023',
         paper: 'Paper 2',
         question: 'A bookshop database has these tables:\n\nBooks(BookID, Title, AuthorID, Price, StockQuantity)\nAuthors(AuthorID, FirstName, LastName, Country)\nSales(SaleID, BookID, SaleDate, Quantity)\n\nWrite SQL queries to:\n(a) Find all books priced over £15, showing title and price, sorted by price descending [2]\n(b) Find the total number of books sold for each BookID [2]\n(c) List all book titles with their author\'s full name [2]',
         markScheme: [
@@ -1050,7 +1030,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20120,
         topic: 'databases',
         marks: 4,
-        year: '2022',
         paper: 'Paper 1',
         question: 'Explain the purpose of:\n(a) A primary key [2]\n(b) A foreign key [2]\n\nUse examples from a school database with Students and Classes tables.',
         markScheme: [
@@ -1067,7 +1046,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20121,
         topic: 'problem-solving',
         marks: 5,
-        year: '2023',
         paper: 'Paper 2',
         question: 'Describe the bubble sort algorithm. Show the state of the array [5, 2, 8, 1, 9] after each complete pass of bubble sort.',
         markScheme: [
@@ -1083,24 +1061,22 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20122,
         topic: 'programming',
         marks: 6,
-        year: '2022',
         paper: 'Paper 2',
         question: 'A temperature monitoring system records temperatures every hour. Write pseudocode for a program that:\n- Stores 24 temperature readings in an array\n- Finds and outputs the highest temperature and when it occurred\n- Finds and outputs the lowest temperature and when it occurred\n- Calculates and outputs the average temperature',
         markScheme: [
-            'Array declaration for 24 elements (1)',
+            'Uses an array to store 24 readings (1)',
             'Input loop for readings with hours (1)',
             'Max finding with tracking hour (1)',
             'Min finding with tracking hour (1)',
             'Sum calculation within loop (1)',
             'Average calculation and all outputs (1)'
         ],
-        sampleAnswer: '// Declare array for 24 hourly readings\nDECLARE temps: ARRAY[0:23] OF REAL\n\n// Input temperatures\nFOR hour ← 0 TO 23\n    OUTPUT "Enter temperature for hour ", hour, ": "\n    INPUT temps[hour]\nENDFOR\n\n// Initialize tracking variables\nmaxTemp ← temps[0]\nmaxHour ← 0\nminTemp ← temps[0]\nminHour ← 0\ntotal ← 0\n\n// Find max, min, and sum\nFOR hour ← 0 TO 23\n    total ← total + temps[hour]\n    \n    IF temps[hour] > maxTemp THEN\n        maxTemp ← temps[hour]\n        maxHour ← hour\n    ENDIF\n    \n    IF temps[hour] < minTemp THEN\n        minTemp ← temps[hour]\n        minHour ← hour\n    ENDIF\nENDFOR\n\n// Calculate average\naverage ← total / 24\n\n// Output results\nOUTPUT "Highest temperature: ", maxTemp, " at hour ", maxHour\nOUTPUT "Lowest temperature: ", minTemp, " at hour ", minHour\nOUTPUT "Average temperature: ", average'
+        sampleAnswer: '# Input the temperatures\nFOR hour FROM 0 TO 23 DO\n    SEND \'Enter temperature for hour \' & hour TO DISPLAY\n    RECEIVE temps[hour] FROM (REAL) KEYBOARD\nEND FOR\n\n# Start with the first reading\nSET maxTemp TO temps[0]\nSET maxHour TO 0\nSET minTemp TO temps[0]\nSET minHour TO 0\nSET total TO 0\n\n# Find the highest, lowest and total\nFOR hour FROM 0 TO 23 DO\n    SET total TO total + temps[hour]\n\n    IF temps[hour] > maxTemp THEN\n        SET maxTemp TO temps[hour]\n        SET maxHour TO hour\n    END IF\n\n    IF temps[hour] < minTemp THEN\n        SET minTemp TO temps[hour]\n        SET minHour TO hour\n    END IF\nEND FOR\n\n# Calculate the average\nSET average TO total / 24\n\n# Output the results\nSEND \'Highest temperature: \' & maxTemp & \' at hour \' & maxHour TO DISPLAY\nSEND \'Lowest temperature: \' & minTemp & \' at hour \' & minHour TO DISPLAY\nSEND \'Average temperature: \' & average TO DISPLAY'
     },
     {
         id: 20123,
         topic: 'data',
         marks: 4,
-        year: '2023',
         paper: 'Paper 1',
         question: 'An image has a resolution of 1920 × 1080 pixels with a colour depth of 24 bits.\n(a) Calculate the file size in megabytes. Show your working. [3]\n(b) Explain how reducing the colour depth would affect the image. [1]',
         markScheme: [
@@ -1117,7 +1093,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20124,
         topic: 'programming',
         marks: 5,
-        year: '2022',
         paper: 'Paper 1',
         question: 'Describe the purpose of the following types of test data:\n(a) Normal data [2]\n(b) Boundary data [2]\n(c) Erroneous data [1]\n\nGive an example of each for a program that accepts ages between 18 and 65.',
         markScheme: [
@@ -1134,16 +1109,15 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20125,
         topic: 'programming',
         marks: 4,
-        year: '2023',
         paper: 'Paper 2',
         question: 'Explain the difference between a syntax error and a logic error. Give one example of each in pseudocode.',
         markScheme: [
             'Syntax error: violates language rules / prevents compilation (1)',
-            'Example: missing ENDIF, misspelled keyword, wrong brackets (1)',
+            'Example: missing END IF, misspelled keyword, wrong brackets (1)',
             'Logic error: program runs but produces incorrect output (1)',
             'Example: using + instead of -, wrong comparison operator (1)'
         ],
-        sampleAnswer: 'Syntax Error:\nA syntax error occurs when code violates the grammatical rules of the programming language. The program cannot be compiled or run until the error is fixed. The error is usually identified by the compiler/interpreter.\n\nExample:\nIF age > 18 THEN\n    OUTPUT "Adult"\n// Missing ENDIF - syntax error\n\nLogic Error:\nA logic error occurs when the program runs without crashing but produces incorrect results. The code is syntactically correct but doesn\'t do what was intended. These errors are harder to find as no error message is shown.\n\nExample:\naverage ← (num1 + num2 + num3) / 2  // Should divide by 3, not 2\n\nThis calculates the wrong average but doesn\'t cause any error message.'
+        sampleAnswer: 'Syntax Error:\nA syntax error occurs when code violates the grammatical rules of the programming language. The program cannot be compiled or run until the error is fixed. The error is usually identified by the compiler/interpreter.\n\nExample:\nIF age > 18 THEN\n    SEND "Adult" TO DISPLAY\n# Missing END IF - syntax error\n\nLogic Error:\nA logic error occurs when the program runs without crashing but produces incorrect results. The code is syntactically correct but doesn\'t do what was intended. These errors are harder to find as no error message is shown.\n\nExample:\nSET average TO (num1 + num2 + num3) / 2   # Should divide by 3, not 2\n\nThis calculates the wrong average but doesn\'t cause any error message.'
     },
 
     // ========== ETHICS & BIGGER PICTURE ==========
@@ -1151,7 +1125,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20126,
         topic: 'bigger-picture',
         marks: 6,
-        year: '2023',
         paper: 'Paper 1',
         question: 'Discuss the ethical implications of using artificial intelligence (AI) for making decisions about job applications.\n\nConsider both advantages and disadvantages in your answer.',
         markScheme: [
@@ -1168,7 +1141,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20127,
         topic: 'bigger-picture',
         marks: 4,
-        year: '2022',
         paper: 'Paper 1',
         question: 'Explain what the digital divide is and describe two ways it can affect society.',
         markScheme: [
@@ -1185,7 +1157,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20128,
         topic: 'data',
         marks: 4,
-        year: '2023',
         paper: 'Paper 1',
         question: 'Using the Caesar cipher with a shift of 5:\n(a) Encrypt the message "HELLO" [2]\n(b) Explain one weakness of the Caesar cipher [2]',
         markScheme: [
@@ -1200,7 +1171,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20129,
         topic: 'data',
         marks: 5,
-        year: '2022',
         paper: 'Paper 1',
         question: 'Explain what Run Length Encoding (RLE) is and demonstrate how it would compress the following string:\n\n"AAABBBBCCCCCCDDDD"\n\nCalculate the compression ratio.',
         markScheme: [
@@ -1218,7 +1188,6 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
         id: 20130,
         topic: 'programming',
         marks: 5,
-        year: '2023',
         paper: 'Paper 2',
         question: 'Write pseudocode for a function that takes a string and returns it reversed. For example, "HELLO" would return "OLLEH".',
         markScheme: [
@@ -1228,13 +1197,12 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
             'Concatenate each character to result (1)',
             'Return the reversed string (1)'
         ],
-        sampleAnswer: 'FUNCTION reverseString(text)\n    reversed ← ""\n    \n    // Loop from end to start\n    FOR i ← LENGTH(text) - 1 TO 0 STEP -1\n        // Get character at position i\n        char ← SUBSTRING(text, i, 1)\n        // Add to result\n        reversed ← reversed & char\n    ENDFOR\n    \n    RETURN reversed\nENDFUNCTION\n\n// Alternative using array approach:\nFUNCTION reverseString(text)\n    reversed ← ""\n    length ← LENGTH(text)\n    \n    FOR i ← 0 TO length - 1\n        // Get character from end\n        char ← SUBSTRING(text, length - 1 - i, 1)\n        reversed ← reversed & char\n    ENDFOR\n    \n    RETURN reversed\nENDFUNCTION'
+        sampleAnswer: 'FUNCTION reverseString (text)\nBEGIN FUNCTION\n    SET reversed TO \'\'\n\n    # Loop from the last character to the first\n    FOR index FROM LENGTH(text) - 1 TO 0 STEP -1 DO\n        SET reversed TO reversed & text[index]\n    END FOR\n\n    RETURN reversed\nEND FUNCTION'
     },
     {
         id: 20131,
         topic: 'programming',
         marks: 4,
-        year: '2022',
         paper: 'Paper 2',
         question: 'Explain the difference between:\n(a) Local and global variables [2]\n(b) Passing parameters by value and by reference [2]',
         markScheme: [
@@ -1247,7 +1215,7 @@ const ADDITIONAL_PAST_PAPER_QUESTIONS = [
     }
 ];
 
-// Append additional past paper questions to the array
+// Append additional exam-style questions to the array
 PAST_PAPER_QUESTIONS.push(...ADDITIONAL_PAST_PAPER_QUESTIONS);
 
 // ==================== NEW FLASHCARDS ====================
@@ -1637,3 +1605,25 @@ QUESTIONS.push(...QUESTIONS_500);
 })();
 
 console.log('📚 Content expanded: ' + QUESTIONS.length + ' questions, ' + FLASHCARDS.length + ' flashcards loaded.');
+
+// ==================== DIFFICULTY LEVELS ====================
+// 1 = quick recall, 2 = understanding, 3 = working out or harder ideas.
+// Used by the Million XP Challenge, which gets harder as it goes. A question that
+// isn't listed counts as 2, so new questions work without being added here.
+const QUESTION_LEVELS = {
+    1: [
+        1, 2, 5, 6, 8, 11, 14, 15, 20, 23, 24, 163, 165, 168, 26, 27, 30, 33, 34, 35,
+        36, 37, 38, 41, 46, 53, 55, 755, 758, 58, 71, 413, 83, 73, 61, 314, 64, 86, 87, 92,
+        93, 98, 108, 420, 425, 264, 268, 603, 760, 90, 100, 110, 111, 113, 114, 116, 118, 124, 738, 739,
+        744, 747, 748, 749, 136, 137, 140, 141, 142, 144, 272, 273, 274, 275, 146, 147, 149, 151, 153, 258,
+        538, 540, 542
+    ],
+    3: [
+        10, 12, 13, 25, 157, 159, 160, 162, 164, 166, 167, 170, 302, 303, 42, 172, 174, 175, 176, 178,
+        180, 182, 183, 184, 185, 186, 188, 65, 66, 75, 80, 191, 193, 194, 195, 197, 198, 199, 200, 201,
+        203, 204, 205, 206, 208, 209, 412, 89, 101, 107, 216, 218, 219, 222, 223, 224, 269, 217, 252, 253,
+        254, 226, 227, 231, 235, 237, 238, 240, 604, 731, 737, 500, 501, 502, 504, 505, 507, 508, 510, 513,
+        515, 517, 518, 520, 242, 246, 248, 250, 523, 524, 526, 527, 529, 530, 531, 537, 543
+    ]
+};
+QUESTIONS.forEach(q => { q.level = QUESTION_LEVELS[1].includes(q.id) ? 1 : QUESTION_LEVELS[3].includes(q.id) ? 3 : 2; });

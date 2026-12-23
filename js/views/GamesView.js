@@ -144,7 +144,7 @@ const GamesView = {
         },
         {
             id: 'type-racer',
-            name: 'Type Racer',
+            name: 'Code Typer',
             icon: '⌨️',
             color: '#06b6d4',
             description: 'Boost your typing speed with code snippets and definitions.',
@@ -155,11 +155,11 @@ const GamesView = {
         },
         {
             id: 'millionaire',
-            name: 'Who Wants to Be a CS Master?',
+            name: 'Million XP Challenge',
             icon: '💰',
             color: '#3b82f6',
-            description: 'Answer 15 escalating questions to win 1,000,000 XP! Use lifelines wisely.',
-            features: ['Lifelines', 'Safe havens', 'Escalating difficulty'],
+            description: 'Answer 15 escalating questions to win 1,000,000 XP! Use your power-ups wisely.',
+            features: ['Power-ups', 'Checkpoints', 'Escalating difficulty'],
             action: 'Millionaire.open()',
             difficulty: 'Hard',
             category: 'battle'
@@ -188,7 +188,7 @@ const GamesView = {
         },
         {
             id: 'gold-quest',
-            name: 'Gold Quest',
+            name: 'Code Miner',
             icon: '⛏️',
             color: '#fbbf24',
             description: 'Mine for treasure by answering questions. Upgrade your gear!',
@@ -299,6 +299,7 @@ const GamesView = {
                             ${GamesView.renderGameAchievements()}
                         </div>
                     </div>
+                    <div id="gv-secret">${GamesView.renderSecret()}</div>
                 </div>
             `;
         } catch (error) {
@@ -358,6 +359,54 @@ const GamesView = {
         if (records) records.innerHTML = GamesView.renderRecords();
     },
 
+    // ---------- secret game ----------
+    // Not in getGames(): it has no questions, so it gives no XP and isn't counted with the others
+    renderSecret: () => {
+        if (typeof ByteArena === 'undefined') return '';
+        ByteArena.addStyles();
+        if (!ByteArena.unlocked()) {
+            return `
+                <form class="gv-secret" onsubmit="event.preventDefault(); GamesView.enterCode()">
+                    <label for="gv-code">Got a code?</label>
+                    <input id="gv-code" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <button type="submit" class="gp-btn">Enter</button>
+                </form>`;
+        }
+        return `
+            <section class="gh-section">
+                <div class="gh-section-head"><h2>🔓 Secret game</h2><span>A break with no questions and no XP</span></div>
+                <div class="games-grid gh-grid">
+                    ${GamesView.renderGameCard({
+                        id: 'byte-arena', name: 'Byte Arena', icon: '🤖', color: '#2dd4bf', difficulty: 'Medium',
+                        description: 'Pick a robot and battle in the arena. Score goals, grab bits or be the last one standing.',
+                        features: ['8 robots', '4 modes', 'Works on phones'], action: 'ByteArena.open()'
+                    })}
+                </div>
+                <div class="gv-secret"><button type="button" class="gp-btn" onclick="GamesView.hideSecret()">Hide this game again</button></div>
+            </section>`;
+    },
+
+    refreshSecret: () => {
+        const box = document.getElementById('gv-secret');
+        if (box) box.innerHTML = GamesView.renderSecret();
+    },
+
+    enterCode: () => {
+        const input = document.getElementById('gv-code');
+        if (!input || !input.value.trim()) return;
+        const ok = ByteArena.tryCode(input.value);
+        if (typeof Toast !== 'undefined' && Toast.show) Toast.show(ok ? 'Secret game unlocked!' : "That code doesn't work", ok ? 'success' : 'error');
+        if (!ok) { input.select(); return; }
+        GamesView.refreshSecret();
+        const play = document.querySelector('#gv-secret .game-play-btn');
+        if (play) play.focus();
+    },
+
+    hideSecret: () => {
+        ByteArena.hide();
+        GamesView.refreshSecret();
+    },
+
     // ---------- daily quests ----------
     renderQuests: () => {
         if (typeof GameJuice === 'undefined') return '<p class="gr-empty">Quests are not available.</p>';
@@ -400,7 +449,7 @@ const GamesView = {
                     ${GameJuice.topicChoices().map(c => `<option value="${c.id}" ${c.id === current ? 'selected' : ''}>${GamesView.escapeHtml(c.label)}</option>`).join('')}
                 </select>
             </div>
-            <p class="gp-note">Used by the arcade games, Fact or Fake, Speed Run, Battle Mode, Millionaire, Gold Quest, Code Factory and Firewall Defense. The other skill games make their own endless questions. <b>Calculation drills</b> are endless fresh questions on binary, hex, shifts, file sizes, logic and more, each with the working shown.</p>
+            <p class="gp-note">Used by the arcade games, Fact or Fake, Speed Run, Battle Mode, Million XP Challenge, Code Miner, Code Factory and Firewall Defense. The other skill games make their own endless questions. <b>Calculation drills</b> are endless fresh questions on binary, hex, shifts, file sizes, logic and more, each with the working shown.</p>
             <div class="gp-actions">
                 <button class="gp-btn primary" onclick="GamesView.playDrills('packet-runner')">🔢 Drill in Packet Runner</button>
                 <button class="gp-btn" onclick="GamesView.playDrills('speed-run')">⚡ Drill in Speed Run</button>
@@ -516,7 +565,8 @@ const GamesView = {
             'LogicLab': typeof LogicLab !== 'undefined' ? LogicLab : null,
             'SortSeek': typeof SortSeek !== 'undefined' ? SortSeek : null,
             'TraceRace': typeof TraceRace !== 'undefined' ? TraceRace : null,
-            'FactOrFake': typeof FactOrFake !== 'undefined' ? FactOrFake : null
+            'FactOrFake': typeof FactOrFake !== 'undefined' ? FactOrFake : null,
+            'ByteArena': typeof ByteArena !== 'undefined' ? ByteArena : null
         };
         
         // Parse action string (e.g., "SpeedRun.open()")
@@ -612,7 +662,7 @@ const GamesView = {
             const millStats = GamesView.safeParseJSON('csmaster_millionaire_stats');
             total += parseInt(millStats.gamesPlayed) || 0;
             
-            // Type Racer
+            // Code Typer
             const trStats = GamesView.safeParseJSON('csmaster_typeracer_stats');
             total += parseInt(trStats.racesCompleted) || 0;
             
@@ -756,7 +806,7 @@ const GamesView = {
                     allEntries.push({
                         username: entry?.username || 'Anonymous',
                         score: parseInt(entry?.score) || 0,
-                        game: 'Millionaire',
+                        game: 'Million XP Challenge',
                         icon: '💰'
                     });
                 });
@@ -782,10 +832,10 @@ const GamesView = {
             if (top5.length === 0) {
                 const demoEntries = [
                     { username: 'DemoStudent', score: 3850, game: 'Speed Run', icon: '⚡' },
-                    { username: 'CodeNinja', score: 1000000, game: 'Millionaire', icon: '💰' },
+                    { username: 'CodeNinja', score: 1000000, game: 'Million XP Challenge', icon: '💰' },
                     { username: 'AlgoQueen', score: 45800, game: 'Boss Battle', icon: '⚔️' },
                     { username: 'ByteWizard', score: 3200, game: 'Speed Run', icon: '⚡' },
-                    { username: 'DataDragon', score: 500000, game: 'Millionaire', icon: '💰' }
+                    { username: 'DataDragon', score: 500000, game: 'Million XP Challenge', icon: '💰' }
                 ];
                 
                 // Only use showcase data in demo presentation mode
@@ -851,10 +901,10 @@ const GamesView = {
                 { id: 'speed_master', name: 'Speed Master', icon: '🏎️', description: 'Score 2000+ in Speed Run' },
                 { id: 'battle_veteran', name: 'Battle Veteran', icon: '⚔️', description: 'Win 10 battles' },
                 { id: 'undefeated', name: 'Undefeated', icon: '🏆', description: '5 win streak in Battle Mode' },
-                { id: 'speed_typist', name: 'Speed Typist', icon: '⌨️', description: '60+ WPM in Type Racer' },
-                { id: 'perfect_accuracy', name: 'Perfect Accuracy', icon: '🎯', description: '100% accuracy in Type Racer' },
-                { id: 'millionaire', name: 'CS Millionaire', icon: '💰', description: 'Win 1,000,000 XP in Millionaire' },
-                { id: 'quiz_master', name: 'Quiz Master', icon: '🧠', description: 'Reach question 10 in Millionaire' },
+                { id: 'speed_typist', name: 'Speed Typist', icon: '⌨️', description: '60+ WPM in Code Typer' },
+                { id: 'perfect_accuracy', name: 'Perfect Accuracy', icon: '🎯', description: '100% accuracy in Code Typer' },
+                { id: 'millionaire', name: 'Million XP Club', icon: '💰', description: 'Win 1,000,000 XP in the Million XP Challenge' },
+                { id: 'quiz_master', name: 'Quiz Master', icon: '🧠', description: 'Reach question 10 in the Million XP Challenge' },
                 { id: 'boss_slayer', name: 'Boss Slayer', icon: '🗡️', description: 'Defeat any boss' },
                 { id: 'champion', name: 'Champion', icon: '👑', description: 'Defeat The Examinator' },
                 { id: 'flawless', name: 'Flawless Victory', icon: '⭐', description: 'Defeat boss with full HP' }

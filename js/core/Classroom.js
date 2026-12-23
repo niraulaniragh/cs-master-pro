@@ -940,8 +940,8 @@ const Classroom = {
                 // Two sample requests so the approval flow can be tried
                 db[`${base}/requests/local_demo_req1`] = { uid: 'local_demo_req1', username: 'Yara Hassan', type: 'join', status: 'pending', createdAt: new Date(Date.now() - 3600e3).toISOString() };
                 const sw = (c.students || [])[3];
-                db['classrooms/DEMO02'] = { ...db[base], code: 'DEMO02', name: 'IGCSE Computer Science 10B', description: 'Second demo class', createdAt: new Date(Date.now() - 20 * 86400e3).toISOString() };
-                if (sw) db[`${base}/requests/local_${sw.id}`] = { uid: 'local_' + sw.id, username: sw.name || sw.username || 'Student', type: 'switch', status: 'pending', to: 'DEMO02', toName: 'IGCSE Computer Science 10B', fromName: c.name, createdAt: new Date(Date.now() - 2 * 3600e3).toISOString() };
+                db['classrooms/DEMO02'] = { ...db[base], code: 'DEMO02', name: 'Computer Science 10B', description: 'Second demo class', createdAt: new Date(Date.now() - 20 * 86400e3).toISOString() };
+                if (sw) db[`${base}/requests/local_${sw.id}`] = { uid: 'local_' + sw.id, username: sw.name || sw.username || 'Student', type: 'switch', status: 'pending', to: 'DEMO02', toName: 'Computer Science 10B', fromName: c.name, createdAt: new Date(Date.now() - 2 * 3600e3).toISOString() };
             }
             (Array.isArray(c.assignments) ? c.assignments : []).forEach((a, i) => {
                 if (!a || !a.id) return;

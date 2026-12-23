@@ -26,8 +26,8 @@ const GameJuice = (() => {
     const GAME_NAMES = {
         'packet-runner': 'Packet Runner', 'byte-snake': 'Byte Snake', 'bug-blaster': 'Bug Blaster',
         'speed-run': 'Speed Run', 'battle-mode': 'Battle Mode', 'memory-match': 'Memory Match',
-        'type-racer': 'Type Racer', 'millionaire': 'CS Master Millionaire', 'fill-code': 'Fill in the Code',
-        'boss-battle': 'Boss Battles', 'gold-quest': 'Gold Quest', 'factory': 'Code Factory',
+        'type-racer': 'Code Typer', 'millionaire': 'Million XP Challenge', 'fill-code': 'Fill in the Code',
+        'boss-battle': 'Boss Battles', 'gold-quest': 'Code Miner', 'factory': 'Code Factory',
         'tower-defense': 'Firewall Defense', 'daily-challenge': 'Daily Challenge',
         'bit-flip': 'Bit Flip', 'logic-lab': 'Logic Lab', 'sort-seek': 'Sort & Seek',
         'trace-race': 'Trace Race', 'fact-or-fake': 'Fact or Fake'

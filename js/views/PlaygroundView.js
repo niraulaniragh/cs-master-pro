@@ -1,6 +1,6 @@
 /**
  * PlaygroundView.js - Python Learning Playground
- * Focused on Challenges and Learning Python for IGCSE
+ * Focused on Challenges and Learning Python for International GCSE
  */
 
 const PlaygroundView = {

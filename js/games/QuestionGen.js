@@ -34,6 +34,9 @@ const QuestionGen = (() => {
     let counter = 0;
 
     // Turn a correct answer and a list of tempting wrong answers into a 4-option question.
+    // How hard each kind of drill is, for games that get harder: 1 easy, 2 medium (the default), 3 hard
+    const LEVELS = { binToDen: 1, modDiv: 1, units: 1, ascii: 1, overflow: 3, denToTwos: 3, twosToDen: 3, imageSize: 3, soundSize: 3, transmit: 3 };
+
     const mcq = (kind, topic, question, correct, wrongs, explanation) => {
         const right = String(correct);
         const options = [right];
@@ -48,6 +51,7 @@ const QuestionGen = (() => {
         return {
             id: `gen-${kind}-${Date.now().toString(36)}-${++counter}`,
             topic,
+            level: LEVELS[kind] || 2,
             question,
             options,
             answer: options.indexOf(right),

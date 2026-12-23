@@ -1,7 +1,6 @@
 /**
- * CryptoHack.js - Crypto Hacking Game
+ * CryptoHack.js - "Vault Breaker", a vault-hacking quiz game
  * Answer questions correctly to hack crypto vaults and steal coins!
- * Similar to Blooket's Crypto Hack mode
  */
 
 const CryptoHack = {
@@ -111,7 +110,7 @@ const CryptoHack = {
                 <div class="game-header">
                     <div class="game-title">
                         <span class="game-icon">🔐</span>
-                        <h1>Crypto Hack</h1>
+                        <h1>Vault Breaker</h1>
                         <span class="game-code">Code: ${game.joinCode || 'N/A'}</span>
                     </div>
                     <button class="btn btn-danger" onclick="CryptoHack.endGame()">End Game</button>
@@ -176,7 +175,7 @@ const CryptoHack = {
                     </div>
                     <div class="game-title">
                         <span class="title-icon">🔐</span>
-                        <span>Crypto Hack</span>
+                        <span>Vault Breaker</span>
                     </div>
                     <div class="player-status">
                         ${CryptoHack.shield ? `<span class="shield-badge">🛡️ Protected (${CryptoHack.shieldTurns})</span>` : ''}
@@ -470,7 +469,7 @@ const CryptoHack = {
         container.innerHTML = `
             <div class="crypto-results">
                 <div class="results-header">
-                    <h1>🔐 Crypto Hack Complete!</h1>
+                    <h1>🔐 Vault Breaker Complete!</h1>
                 </div>
                 
                 <div class="your-result">

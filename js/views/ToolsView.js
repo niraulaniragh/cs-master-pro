@@ -1111,7 +1111,7 @@ const ToolsView = {
                 <h3>🔐 Encryption Ciphers</h3>
                 
                 <div class="cipher-info">
-                    <p>Practice the encryption methods required for Edexcel IGCSE 4CP0</p>
+                    <p>Practice the encryption methods required for Edexcel International GCSE 4CP0</p>
                 </div>
                 
                 <div class="cipher-tabs">
@@ -1324,11 +1324,11 @@ const ToolsView = {
         const examples = {
             counter: {
                 title: 'Counter Loop',
-                code: `count ← 0
-FOR i ← 1 TO 5
-    count ← count + i
-NEXT i
-OUTPUT count`,
+                code: `SET count TO 0
+FOR i FROM 1 TO 5 DO
+    SET count TO count + i
+END FOR
+SEND count TO DISPLAY`,
                 variables: ['i', 'count'],
                 steps: [
                     ['-', '0'],
@@ -1343,12 +1343,12 @@ OUTPUT count`,
             },
             total: {
                 title: 'Running Total',
-                code: `total ← 0
-numbers ← [3, 7, 2, 8]
-FOR i ← 0 TO 3
-    total ← total + numbers[i]
-NEXT i
-OUTPUT total`,
+                code: `SET total TO 0
+SET numbers TO [3, 7, 2, 8]
+FOR i FROM 0 TO 3 DO
+    SET total TO total + numbers[i]
+END FOR
+SEND total TO DISPLAY`,
                 variables: ['i', 'numbers[i]', 'total'],
                 steps: [
                     ['-', '-', '0'],
@@ -1362,12 +1362,12 @@ OUTPUT total`,
             },
             factorial: {
                 title: 'Factorial (5!)',
-                code: `n ← 5
-result ← 1
-FOR i ← 1 TO n
-    result ← result * i
-NEXT i
-OUTPUT result`,
+                code: `SET n TO 5
+SET result TO 1
+FOR i FROM 1 TO n DO
+    SET result TO result * i
+END FOR
+SEND result TO DISPLAY`,
                 variables: ['i', 'result'],
                 steps: [
                     ['-', '1'],
@@ -1382,15 +1382,15 @@ OUTPUT result`,
             },
             search: {
                 title: 'Linear Search for 7',
-                code: `list ← [4, 2, 7, 1, 9]
-target ← 7
-found ← FALSE
-FOR i ← 0 TO 4
+                code: `SET list TO [4, 2, 7, 1, 9]
+SET target TO 7
+SET found TO FALSE
+FOR i FROM 0 TO 4 DO
     IF list[i] = target THEN
-        found ← TRUE
-        OUTPUT "Found at", i
-    ENDIF
-NEXT i`,
+        SET found TO TRUE
+        SEND 'Found at ' & i TO DISPLAY
+    END IF
+END FOR`,
                 variables: ['i', 'list[i]', 'list[i]=target?', 'found'],
                 steps: [
                     ['-', '-', '-', 'FALSE'],
@@ -1405,13 +1405,15 @@ NEXT i`,
             },
             bubble: {
                 title: 'Bubble Sort - First Pass',
-                code: `list ← [5, 2, 8, 1, 9]
-// First pass only
-FOR j ← 0 TO 3
-    IF list[j] > list[j+1] THEN
-        swap list[j] and list[j+1]
-    ENDIF
-NEXT j`,
+                code: `SET list TO [5, 2, 8, 1, 9]
+# First pass only
+FOR j FROM 0 TO 3 DO
+    IF list[j] > list[j + 1] THEN
+        SET temp TO list[j]
+        SET list[j] TO list[j + 1]
+        SET list[j + 1] TO temp
+    END IF
+END FOR`,
                 variables: ['j', 'list[j]', 'list[j+1]', 'Swap?', 'List after'],
                 steps: [
                     ['-', '-', '-', '-', '[5,2,8,1,9]'],
@@ -1437,7 +1439,7 @@ NEXT j`,
                 
                 <div class="trace-code">
                     <h5>Code:</h5>
-                    <pre><code>${ex.code}</code></pre>
+                    <pre><code>${Helpers.escapeHtml(ex.code)}</code></pre>
                 </div>
                 
                 <div class="trace-table-container">

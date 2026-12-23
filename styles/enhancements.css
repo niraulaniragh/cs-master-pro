@@ -493,3 +493,9 @@
         padding: 7px 12px;
     }
 }
+
+/* ---------- Code and line breaks in exam-style questions and answers ---------- */
+.pp-question-text p,
+.pp-sample-answer p,
+.pp-user-answer-review p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pp-paper-card .pp-year { white-space: nowrap; }

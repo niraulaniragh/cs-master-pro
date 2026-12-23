@@ -1,5 +1,5 @@
 /**
- * GoldQuest.js - Gold Mining Adventure Game
+ * GoldQuest.js - "Code Miner", a mining adventure game
  * Answer questions correctly to mine gold and upgrade your equipment
  */
 
@@ -238,7 +238,7 @@ const GoldQuest = {
         const pickaxeIcon = GoldQuest.equipment.pickaxe.icons[Math.min((stats.equipment?.pickaxe?.level || 1) - 1, 5)];
         return `
             <div class="game-header">
-                <h2>⛏️ Gold Quest</h2>
+                <h2>⛏️ Code Miner</h2>
                 <button class="close-btn" onclick="GoldQuest.close()">✕</button>
             </div>
             <div class="goldquest-menu">
