@@ -108,6 +108,11 @@ const index = read('index.html'), icon = index.match(/<link rel="icon" href="([^
 const logo = index.match(/<div class="brand-logo">\s*(<svg[\s\S]*?<\/svg>)/)[1].replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').replace(/width="44" height="44"/, 'width="38" height="38"');
 const CSS = mark('styles/note-pages.css'), JS = mark('js/note-pages.js');
 const POLICY = "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'";
+// Google's ad code, copied from index.html (see ADVERTS.md), and the addresses it needs. The error page doesn't get it
+const ADS = index.match(/<!-- Google AdSense[^>]*-->\s*<script>([^<]*)<\/script>\s*(<script async src="https:\/\/pagead2[^>]*><\/script>)/);
+if (!ADS) throw new Error('index.html has no Google AdSense code to copy');
+const FROM = index.match(/connect-src [^;]*?(https:\/\/\*\.googlesyndication\.com[^;]*?) https:\/\/csi/)[1], FIRST = `'sha256-${crypto.createHash('sha256').update(ADS[1]).digest('base64')}'`;
+const ADS_POLICY = POLICY.replace("style-src 'self'", `script-src 'self' ${FIRST} ${FROM}; style-src 'self' 'unsafe-inline'`).replace('data:;', `data: ${FROM} https://www.google.com https://www.gstatic.com;`).replace("connect-src 'none';", `connect-src ${FROM} https://csi.gstatic.com; frame-src ${FROM} https://www.google.com;`);
 const data = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const trail = (list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
 const page = ({ url, title, description, main, side = '', json = [], hidden = false, script = false }) => `<!DOCTYPE html>
@@ -115,7 +120,7 @@ const page = ({ url, title, description, main, side = '', json = [], hidden = fa
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${POLICY}">
+<meta http-equiv="Content-Security-Policy" content="${hidden ? POLICY : ADS_POLICY}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 ${hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${url}">
@@ -134,7 +139,7 @@ ${hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;text=CS%20MasterPRO&amp;display=swap">
 <link rel="stylesheet" href="${CSS}">${script ? `
-<script src="${JS}" defer></script>` : ''}${json.map(j => `\n${data(j)}`).join('')}
+<script src="${JS}" defer></script>` : ''}${json.map(j => `\n${data(j)}`).join('')}${hidden ? '' : `\n<script>${ADS[1]}</script>\n${ADS[2]}`}
 </head>
 <body>
 <a class="skip" href="#note">Skip to the text</a>
@@ -205,7 +210,7 @@ ${welcome}
         ${close}`));
 
 // The date in the sitemap only changes when the text of a page does
-const day = new Date().toISOString().slice(0, 10), same = (a, b) => a.replace(/\?v=\w+/g, '') === b.replace(/\?v=\w+/g, '');
+const day = new Date().toISOString().slice(0, 10), words = (page) => (page.match(/<title>[^<]*|<meta name="description"[^>]*|<main[\s\S]*<\/main>/g) || []).join(''), same = (a, b) => words(a) === words(b);
 const now = (f) => { try { return read(f); } catch (e) { return ''; } }, dates = new Map([...now('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)</g)].map(m => [m[1], m[2]]));
 const dated = listed.map(url => { const f = `${url.slice(1)}index.html`, old = now(f); return [SITE + url, (old && same(old, files.get(f)) && dates.get(SITE + url)) || day]; });
 files.set('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

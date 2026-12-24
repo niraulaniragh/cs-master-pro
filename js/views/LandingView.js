@@ -168,7 +168,7 @@ const LandingView = {
                             <div class="lx-facts">
                                 <span><i class="fa-solid fa-check" aria-hidden="true"></i>Free for every student</span>
                                 <span><i class="fa-solid fa-check" aria-hidden="true"></i>Works on phone and laptop</span>
-                                <span><i class="fa-solid fa-check" aria-hidden="true"></i>No ads</span>
+                                <span><i class="fa-solid fa-check" aria-hidden="true"></i>Nothing to install</span>
                             </div>
                         </div>
                         <div class="lx-try-wrap">
