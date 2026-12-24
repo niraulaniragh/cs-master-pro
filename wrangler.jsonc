@@ -1,0 +1,11 @@
+// Cloudflare: this folder is the website. There is no program behind it, only files,
+// so every visit is free. .assetsignore lists the files that aren't part of the website.
+{
+  "name": "csmasterpro",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

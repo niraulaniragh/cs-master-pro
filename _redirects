@@ -1,0 +1,3 @@
+# Google checks its proof file at exactly this address and may not follow a redirect,
+# so it is answered directly (200) instead of being sent to the address without .html
+/google59fb0a76ac4c8df7.html /google59fb0a76ac4c8df7 200

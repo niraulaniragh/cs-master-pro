@@ -1,0 +1,12 @@
+# Files that Cloudflare must not publish (same format as .gitignore)
+.*
+_headers
+_redirects
+node_modules
+wrangler.jsonc
+CNAME
+/*.md
+/deploy.sh
+/firestore.rules
+/database.rules.json
+/scripts

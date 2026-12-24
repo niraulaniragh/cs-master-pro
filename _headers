@@ -1,0 +1,16 @@
+# What Cloudflare adds to the files of the site
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# These have ?v=... in their address, and a new number every time they change
+/js/*
+  Cache-Control: public, max-age=86400
+/styles/*
+  Cache-Control: public, max-age=86400
+/icons/*
+  Cache-Control: public, max-age=86400
+
+# The test address must not show up in Google next to the real one
+https://:project.:account.workers.dev/*
+  X-Robots-Tag: noindex
