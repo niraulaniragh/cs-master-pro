@@ -9,6 +9,10 @@
  *
  *   ArenaData     robots, modes, maps and colours
  *   ArenaRules    how it plays: moving, shooting, computer players, scores
+ *   ArenaStorm    the rules of Outbreak: waves of malware and upgrades
+ *   ArenaMalware  what the malware looks like
+ *   ArenaRoad     leagues, rewards and quests
+ *   ArenaMenus    the screens for those, and the upgrade cards
  *   ArenaFloor    draws the floors
  *   ArenaModels   the 3D robots and objects
  *   ArenaWorld    the 3D maps
@@ -31,7 +35,7 @@ const ByteArena = (() => {
 
     // ---------- loading the game ----------
     const HERE = ((document.currentScript || {}).src || '').replace(/[^/]*\/[^/]*$/, '') + 'arena/';
-    const COMMON = ['ArenaData', 'ArenaRules', 'ArenaFloor', 'ArenaWords', 'ArenaSound', 'ArenaPad', 'ArenaShare', 'ArenaOnline'], FULL = ['three.min', 'ArenaModels', 'ArenaWorld', 'ArenaEffects', 'ArenaView'], SIMPLE = ['ArenaFlat'];
+    const COMMON = ['ArenaData', 'ArenaStorm', 'ArenaRules', 'ArenaRoad', 'ArenaMalware', 'ArenaFloor', 'ArenaWords', 'ArenaMenus', 'ArenaSound', 'ArenaPad', 'ArenaShare', 'ArenaOnline'], FULL = ['three.min', 'ArenaModels', 'ArenaWorld', 'ArenaEffects', 'ArenaView'], SIMPLE = ['ArenaFlat'];
     const loaded = new Set();
     let box = null;             // the loading screen, while it is showing
 

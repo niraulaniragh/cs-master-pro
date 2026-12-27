@@ -5,13 +5,13 @@
  * website is never kept, so it can't get stuck on an old version. deploy.sh writes
  * the version below; each new one replaces the old copy.
  */
-const VERSION = '20261224172207';
+const VERSION = '20261227212132';
 const CACHE = `byte-arena-${VERSION}`, FONTS = 'byte-arena-fonts';
 const up = (p) => new URL(`../${p}`, self.location).href, here = (p) => new URL(p, self.location).href;
 const PAGE = here('./');
 const FILES = [
     PAGE, here('manifest.webmanifest'), here('icon-192.png'), here('icon-512.png'), here('icon-180.png'),
-    ...['core/cloud-config', 'games/ByteArena', ...['three.min', 'ArenaData', 'ArenaRules', 'ArenaFloor', 'ArenaWords', 'ArenaSound', 'ArenaPad', 'ArenaShare', 'ArenaOnline', 'ArenaModels', 'ArenaWorld', 'ArenaEffects', 'ArenaView', 'ArenaFlat', 'ArenaGame'].map(n => `arena/${n}`)].map(n => up(`js/${n}.js?v=${VERSION}`)),
+    ...['core/cloud-config', 'games/ByteArena', ...['three.min', 'ArenaData', 'ArenaStorm', 'ArenaRules', 'ArenaRoad', 'ArenaMalware', 'ArenaFloor', 'ArenaWords', 'ArenaMenus', 'ArenaSound', 'ArenaPad', 'ArenaShare', 'ArenaOnline', 'ArenaModels', 'ArenaWorld', 'ArenaEffects', 'ArenaView', 'ArenaFlat', 'ArenaGame'].map(n => `arena/${n}`)].map(n => up(`js/${n}.js?v=${VERSION}`)),
     ...['robots', 'things', 'big'].map(n => up(`js/arena/flat-${n}.webp?v=${VERSION}`))
 ];
 const LETTERS = ['https://fonts.googleapis.com/css2?family=Russo+One&display=swap'];

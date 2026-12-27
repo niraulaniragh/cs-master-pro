@@ -4,11 +4,12 @@
  *
  * Joysticks: the left one moves. The right one aims: drag and let go to shoot, tap
  * to let it aim for you, slide back to the middle to change your mind. Overdrive is
- * a small joystick of its own: tap it, or drag it to choose where it goes. The ring
+ * a small joystick of its own: tap it, or drag it to choose where it goes. The gadget
+ * goes where you walk, and the smiling button opens the little faces. The ring
  * round the right stick shows how many shots you have.
  *
  * Controllers: left stick moves, right stick aims, R2 (or A) shoots, R1 or Y is
- * Overdrive, L1 or B blinks and Start pauses.
+ * Overdrive, L1 or B is the gadget, the arrows show a face and Start pauses.
  *
  *   ArenaPad.open(el, { playing, act, pause, sound });
  *   ArenaPad.feed(G, keys);     // each frame: fills in G.input
@@ -52,8 +53,8 @@ const ArenaPad = (() => {
         const at = (e, way, x, y, r) => { if (!e) return; const other = way === 'left' ? 'right' : 'left'; e.style[other] = 'auto'; e.style.top = 'auto'; e.style[way] = `calc(${x - r}px + var(--safe-${way[0]}))`; e.style.bottom = `calc(${y - r}px + var(--safe-b))`; };
         const cx = edge + R, cy = edge + R + (H > W ? 14 : 0);
         at(q('.move'), side[0], cx, cy, R); at(q('.aim'), side[1], cx, cy, R);
-        // Overdrive and Blink sit round the right thumb, not in the middle of the arena
-        for (const [name, angle, size, least] of [['drive', 104, 0.7, 36], ['blink', 176, 0.6, 32]]) {
+        // Overdrive and the gadget sit round the right thumb, not in the middle of the arena
+        for (const [name, angle, size, least] of [['drive', 104, 0.7, 36], ['gadget', 176, 0.64, 33]]) {
             const b = q(`.${name}`), r = Math.max(least, R * size), d = R + r + 17, a = angle * Math.PI / 180;
             if (!b) continue;
             if (on) { b.style.setProperty('--r', `${r}px`); at(b, side[1], cx - Math.cos(a) * d, cy + Math.sin(a) * d, r); } else ['left', 'right', 'top', 'bottom'].forEach(k => { b.style[k] = ''; });
@@ -138,7 +139,7 @@ const ArenaPad = (() => {
             if (l > 0.22) { x = lx; y = ly; } if (r > 0.35) aim = { a: Math.atan2(ry, rx), l: Math.min(1, r) };
             if (l > 0.22 || r > 0.35 || p.buttons.some(b => b.pressed)) touch(false);
             if ((p.buttons[7] && p.buttons[7].value > 0.4) || (p.buttons[0] && p.buttons[0].pressed)) fire = true;
-            if (hit(p, 5) || hit(p, 3)) i.drive = true; if (hit(p, 4) || hit(p, 1)) i.blink = true; if (hit(p, 9)) api.pause();
+            if (hit(p, 5) || hit(p, 3)) i.drive = true; if (hit(p, 4) || hit(p, 1)) i.gadget = true; if (G.me.offer) [14, 12, 15].forEach((b, n) => { if (hit(p, b)) api.take(n); }); else [12, 13, 14, 15].forEach((b, n) => { if (hit(p, b)) i.emote = n + 1; }); if (hit(p, 9)) api.pause();
         }
         i.x = clamp(x, -1, 1); i.y = clamp(y, -1, 1); i.fire = fire; i.aim = aim;
         // A shot keeps its aim until it has been fired
@@ -156,7 +157,7 @@ const ArenaPad = (() => {
 
     // ---------- what you feel, and the whole screen ----------
     const buzz = (p) => { try { if (set.buzz !== false && on && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(p); } catch (e) { /* not on this device */ } };
-    const feel = (G, news) => { for (const e of news) { if (e.k === 'hit' && e.q === G.me) buzz(18); else if (e.k === 'ko' && e.q === G.me) buzz([45, 40, 90]); else if (e.k === 'ko' && e.by === G.me) buzz([14, 30, 14, 30, 30]); else if (e.k === 'drive' && e.by === G.me) buzz(35); } };
+    const feel = (G, news) => { for (const e of news) { if (e.k === 'hit' && e.q === G.me) buzz(18); else if (e.k === 'ko' && e.q === G.me) buzz([45, 40, 90]); else if (e.k === 'ko' && e.by === G.me) buzz([14, 30, 14, 30, 30]); else if (e.k === 'drive' && e.by === G.me) buzz(35); else if (e.k === 'gadget' && e.by === G.me) buzz(16); } };
     const phone = () => Math.min(screen.width, screen.height) < 600;
     // Called when you press Play: browsers only allow it then. iPhones don't have it, but the installed game fills the screen anyway
     const big = async () => {

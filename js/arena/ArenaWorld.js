@@ -337,7 +337,7 @@ const ArenaWorld = (() => {
 
         // corruption
         let rot = null;
-        if (G.mode === 'solo') {
+        if (['solo', 'duos', 'rounds'].includes(G.mode)) {
             rot = keep(new T.ShaderMaterial({ ...CORRUPT, transparent: true, depthWrite: false, uniforms: { time: { value: 0 }, box: { value: new T.Vector4(0, 0, w, h) } } }));
             const q = plane(w, h, rot, w / 2, 0.035, h / 2); q.renderOrder = 3;
             // glitchy blocks standing along the edge of it
@@ -356,12 +356,12 @@ const ArenaWorld = (() => {
             G.pops.forEach((p, k) => { const s = Math.min(1, p.t * 7), pop = s < 1 ? s * 1.15 : 1 + p.flash * 0.7, end = Math.min(1, p.left * 5), i = windows.add(k % w + 0.5, 0, Math.floor(k / w) + 0.5, Math.atan2(Math.cos(p.a), Math.sin(p.a)) * 0 + Math.sin(k) * 0.12, pop * end, pop * end * 1.15, pop * end * 1.6); if (i >= 0) windows.color(i, tint.setScalar(1 + p.flash * 6)); });
             crates.end(); windows.end();
             if (rot) {
-                const z = G.zone;
-                rot.uniforms.time.value = t; rot.uniforms.box.value.set(z, z, w - z, h - z);
+                const z = G.zone, B = ArenaRules.safeBox();
+                rot.uniforms.time.value = t; rot.uniforms.box.value.set(B.x0, B.y0, B.x1, B.y1);
                 rot.blocks.begin();
                 if (z > 0.02 && z < w / 2) for (let i = 0; i < 148; i++) {
-                    const side = i % 4, n = Math.floor(i / 4), len = w - z * 2, r = ((i * 0.61803) % 1), blink = Math.sin(t * (1.5 + r * 2) + i * 2.4), along = z + ((n + 0.5) / 37) * len, out = 0.12 + ((i * 0.377) % 1) * 1.5;
-                    const x = side === 0 ? along : side === 1 ? along : side === 2 ? z - out : w - z + out, y = side === 0 ? z - out : side === 1 ? h - z + out : along;
+                    const side = i % 4, n = (Math.floor(i / 4) + 0.5) / 37, r = ((i * 0.61803) % 1), blink = Math.sin(t * (1.5 + r * 2) + i * 2.4), ax = B.x0 + n * (B.x1 - B.x0), ay = B.y0 + n * (B.y1 - B.y0), out = 0.12 + ((i * 0.377) % 1) * 1.5;
+                    const x = side < 2 ? ax : side === 2 ? B.x0 - out : B.x1 + out, y = side === 0 ? B.y0 - out : side === 1 ? B.y1 + out : ay;
                     const size = (0.36 + r * 0.6) * (0.62 + 0.38 * blink), tall = size * (1 + ((i * 7) % 5) * 0.35), k = rot.blocks.add(x, 0, y, Math.floor(r * 4) * 0.4, size, side === 1 ? size : tall, size);
                     if (k >= 0) rot.blocks.color(k, ROT[i % 4]);
                 }

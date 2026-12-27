@@ -75,7 +75,7 @@ const ArenaSound = (() => {
         shot: (v, p, me, e) => (FIRE[e.by.id] || FIRE.ping)(v * (me ? 1 : 0.6), p), puff: (v, p, me, e) => (FIRE[e.by.id] || FIRE.ping)(v * (me ? 0.75 : 0.45), p),
         sentryShot: (v, p) => tone(740, { to: 380, d: 0.06, v: v * 0.08, pan: p }), split: (v, p) => tone(900, { to: 1400, d: 0.06, v: v * 0.1, type: 'triangle', pan: p }),
         hit: (v, p, me, e) => {
-            const you = e.q && e.q === match.me, big = clamp((e.dmg || 10) / 34, 0.4, 1.3);
+            const you = e.q && e.q === match.me, big = clamp((e.dmg || 10) / 34, 0.4, 1.3) * (e.q && e.q.kind === 'server' ? 0.6 : 1);
             if (you) { tone(190, { to: 75, d: 0.13, v: 0.3 * big, type: 'sawtooth', lp: 1100 }); wash(900, { d: 0.07, v: 0.22 * big }); }
             else { wash(2100, { d: 0.045, v: v * 0.2 * big, pan: p }); tone(me ? 640 : 330, { to: 200, d: 0.07, v: v * (me ? 0.17 : 0.09) * big, type: 'triangle', pan: p }); }
         },
@@ -106,11 +106,33 @@ const ArenaSound = (() => {
         upload: (v, p, me, e) => (e.team === match.me.team ? chime([69, 74, 78, 81], { gap: 0.08, v: 0.13 }) : chime([69, 68, 64], { gap: 0.12, v: 0.13, type: 'square' })), uploadLost: (v, p, me, e) => (e.team === match.me.team ? chime([69, 65, 60], { gap: 0.09, v: 0.13 }) : chime([72, 79], { gap: 0.07, v: 0.11 })), tick: (v, p, me, e) => tone(e.left <= 5 ? 1046 : 784, { d: 0.06, v: e.left <= 5 ? 0.14 : 0.06, type: 'triangle' }),
         kick: (v, p) => { thump(180, v * 0.5, 0.14, p); wash(1500, { d: 0.05, v: v * 0.2, pan: p }); }, bounce: (v, p) => tone(320, { to: 210, d: 0.06, v: v * 0.14, type: 'triangle', pan: p }), gotBall: (v, p, me) => tone(me ? 620 : 440, { to: me ? 930 : 520, d: 0.08, v: v * 0.12, type: 'triangle', pan: p }),
         goal: (v, p, me, e) => { const us = e.team === match.me.team; wash(900, { to: 1700, d: 1.5, v: us ? 0.22 : 0.1, a: 0.2, q: 0.5 }); (us ? [62, 66, 69, 74] : [57, 60, 63]).forEach((n, i) => tone(hz(n), { d: 0.9, v: 0.1, type: 'sawtooth', lp: 2400, a: 0.02, at: i * 0.03 })); thump(75, 0.5, 0.5, 0); }, kickoff: () => { tone(2050, { d: 0.28, v: 0.07, type: 'sine', wob: [38, 130] }); },
-        zone: () => { [0, 0.24].forEach(t => tone(330, { to: 262, d: 0.2, v: 0.12, type: 'sawtooth', lp: 1400, at: t })); }, event: () => chime([74, 78, 81, 86], { gap: 0.06, v: 0.12 }), eventEnd: () => chime([81, 74], { gap: 0.08, v: 0.07 }),
+        zone: () => { [0, 0.24].forEach(t => tone(330, { to: 262, d: 0.2, v: 0.12, type: 'sawtooth', lp: 1400, at: t })); }, 
+        // Outbreak. Squashing in a row climbs up a scale, and so do the bits you collect
+        squash: (v, p, me, e) => { const run = match.storm ? match.storm.combo : 0, n = [62, 65, 67, 69, 72, 74, 77, 79, 81, 84][Math.min(9, Math.floor(run / 3))]; tone(hz(n), { to: hz(n) * 0.6, d: 0.1, v: v * 0.13, type: 'triangle', pan: p }); wash(1500, { to: 500, d: 0.09, v: v * 0.2, pan: p }); }, gotShard: (v, p, me, e) => { const n = 76 + Math.round((e.n || 0) / 100 * 14); tone(hz(n), { d: 0.07, v: 0.06, type: 'triangle' }); tone(hz(n + 12), { d: 0.05, v: 0.02, type: 'sine' }); },
+        levelUp: () => { chime([69, 73, 76, 81, 85], { gap: 0.055, d: 0.35, v: 0.14 }); wash(900, { to: 7000, d: 0.5, v: 0.1 }); }, chose: (v, p, me) => { if (me) { chime([81, 88, 93], { gap: 0.05, d: 0.25, v: 0.13 }); thump(120, 0.3, 0.2, 0); } }, kit: (v, p) => chime([72, 76, 79, 84], { gap: 0.05, d: 0.25, v: 0.12, pan: p }),
+        wave1: (v, p, me, e) => { [0, 0.16].forEach((at, i) => tone(e.big ? 196 : 262, { to: e.big ? 147 : 392, d: 0.24, v: 0.13, type: 'sawtooth', lp: 1600, at: at + i * 0.02 })); thump(70, 0.4, 0.4, 0); }, waveDone: () => chime([74, 78, 81, 86], { gap: 0.07, d: 0.26, v: 0.13 }), combo: () => chime([81, 85, 88, 93, 97], { gap: 0.045, d: 0.2, v: 0.13 }),
+        trap: (v, p) => { tone(620, { to: 180, d: 0.25, v: v * 0.2, type: 'square', lp: 1800, pan: p }); wash(1800, { d: 0.08, v: v * 0.25, pan: p }); }, fuse: (v, p) => [0, 0.11, 0.21, 0.3, 0.37, 0.43].forEach(at => tone(1500, { d: 0.04, v: v * 0.12, at, pan: p })), lock: (v, p) => { [0, 0.08].forEach((at, i) => { tone(320 - i * 90, { d: 0.09, v: 0.18, type: 'square', lp: 1500, at }); wash(3200, { d: 0.03, v: 0.2, at }); }); },
+        // power cells and being on fire
+        cellSoon: () => { [0, 0.12, 0.24].forEach((at, i) => tone(hz(72 + i * 4), { d: 0.12, v: 0.07, type: 'triangle', at })); }, cell: (v, p) => { tone(180, { to: 1400, d: 0.35, v: v * 0.2, type: 'sawtooth', lp: 3200, pan: p }); wash(600, { to: 5200, d: 0.35, v: v * 0.2, pan: p }); }, gotCell: (v, p, me) => { chime(me ? [69, 76, 81, 88, 93] : [69, 76], { gap: 0.05, d: 0.28, v: me ? 0.16 : v * 0.09, pan: p }); if (me) thump(90, 0.45, 0.4, 0); },
+        onFire: (v, p, me, e) => { const k = e.q && e.q === match.me ? 1 : 0.45; wash(400, { to: 2600, d: 0.6, v: 0.32 * k, a: 0.05 }); [57, 64, 69, 73].forEach((n, i) => tone(hz(n), { d: 0.5, v: 0.08 * k, type: 'sawtooth', lp: 2600, at: i * 0.05 })); }, bounty: (v, p, me) => { if (me) chime([76, 83, 88], { gap: 0.06, d: 0.3, v: 0.15 }); },
+        // gadgets. "gadget" plays for every one, the others are what it does
+        gadget: (v, p, me, e) => { const k = v * (me ? 1 : 0.5); (GADGET[e.by.id] || (() => tone(700, { to: 1200, d: 0.1, v: k * 0.12, type: 'triangle', pan: p })))(k, p); },
+        hop: (v, p) => { tone(260, { to: 620, d: 0.2, v: v * 0.2, type: 'sine', pan: p }); wash(900, { to: 2400, d: 0.2, v: v * 0.12, pan: p }); thump(140, v * 0.25, 0.14, p, 0.24); }, mend: (v, p) => chime([76, 81, 85, 88], { gap: 0.045, d: 0.24, v: v * 0.12, pan: p }),
+        lag: (v, p) => { [0, 0.09, 0.2, 0.34].forEach((at, i) => { wash(3800 - i * 800, { d: 0.05, v: v * 0.22, q: 2, at, pan: p }); tone(620 - i * 130, { d: 0.07, v: v * 0.1, at, pan: p }); }); }, clear: (v, p) => { wash(700, { to: 5200, d: 0.22, v: v * 0.3, pan: p }); tone(500, { to: 1500, d: 0.16, v: v * 0.13, type: 'triangle', pan: p }); },
+        mine: (v, p) => { wash(1500, { d: 0.04, v: v * 0.2, pan: p }); tone(1250, { d: 0.05, v: v * 0.09, at: 0.09, pan: p }); tone(1250, { d: 0.05, v: v * 0.09, at: 0.18, pan: p }); }, freeze: (v, p) => { [2400, 3100, 3900].forEach((f, i) => tone(f, { d: 0.25, v: v * 0.06, type: 'sine', at: i * 0.03, pan: p })); wash(6500, { to: 2500, d: 0.2, v: v * 0.16, q: 2, pan: p }); },
+        backup: (v, p) => chime([69, 76, 81], { gap: 0.05, d: 0.25, v: v * 0.13, pan: p }), ram: (v, p) => { thump(110, v * 0.6, 0.25, p); wash(1500, { to: 300, d: 0.14, v: v * 0.3, pan: p }); }, emote: (v, p, me, e) => { const k = v * 0.1; [[[79, 84]], [[84, 81, 84, 81]], [[72, 84]], [[74, 71]], [[62, 61]], [[79, 79, 86]]][e.n]?.forEach(list => chime(list, { gap: 0.07, d: 0.1, v: k, pan: p, type: e.n === 4 ? 'square' : 'triangle' })); },
+        // the new modes
+        zoneTake: (v, p, me, e) => (e.team === match.me.team ? chime([74, 81, 86], { gap: 0.06, d: 0.24, v: 0.13 }) : chime([74, 69], { gap: 0.1, d: 0.2, v: 0.11, type: 'square' })), alarm: (v, p, me, e) => { if (e.team === match.me.team) [0, 0.2, 0.4].forEach(at => tone(880, { to: 660, d: 0.16, v: 0.11, type: 'square', lp: 2600, at })); },
+        serverGone: (v, p) => { bang(1, p); [0.12, 0.3, 0.5].forEach(at => thump(80, 0.5, 0.4, p, at)); tone(900, { to: 40, d: 1.1, v: 0.16, type: 'sawtooth', lp: 2400, pan: p }); }, roundWon: (v, p, me, e) => (e.won && e.won - 1 === match.me.team ? chime([69, 74, 78, 81, 86], { gap: 0.07, d: 0.3, v: 0.15 }) : chime([69, 65, 62], { gap: 0.13, d: 0.3, v: 0.13 })),
         empty: () => tone(180, { to: 120, d: 0.06, v: 0.14, type: 'square', lp: 900 }), notReady: () => tone(150, { d: 0.1, v: 0.13, type: 'square', lp: 700 }), ammo: () => tone(1250, { d: 0.035, v: 0.045, type: 'triangle' })
     };
+    const GADGET = {
+        ping: (v, p) => { tone(420, { to: 1500, d: 0.2, v: v * 0.14, type: 'triangle', pan: p }); wash(1200, { to: 5200, d: 0.26, v: v * 0.2, pan: p }); }, firewall: (v, p) => { wash(300, { to: 1500, d: 0.3, v: v * 0.34, type: 'lowpass', pan: p }); tone(90, { to: 210, d: 0.26, v: v * 0.26, type: 'sawtooth', lp: 900, pan: p }); },
+        kernel: (v, p) => { tone(900, { to: 110, d: 0.36, v: v * 0.12, type: 'sine', pan: p }); wash(3000, { to: 300, d: 0.4, v: v * 0.16, pan: p }); }, volt: (v, p) => { for (let i = 0; i < 6; i++) wash(rand(2500, 7000), { d: 0.03, v: v * 0.22, q: 3, at: i * 0.03, pan: p }); chime([72, 79, 84], { gap: 0.05, d: 0.14, v: v * 0.13, pan: p }); },
+        breeze: (v, p) => { wash(900, { to: 4200, d: 0.4, v: v * 0.2, q: 2, a: 0.08, pan: p }); [2093, 2637].forEach((f, i) => tone(f, { d: 0.3, v: v * 0.05, type: 'sine', at: 0.12 + i * 0.07, pan: p })); }, stack: () => {}, patch: () => {}, router: () => {}, proxy: () => {}, glitch: () => {}, popup: () => {}, fork: () => {}
+    };
     // The least time between two sounds of one kind, so a big fight doesn't turn into noise
-    const GAP = { hit: 0.035, heal: 0.16, spark: 0.06, thud: 0.05, puff: 0.03, shot: 0.02, boom: 0.05, sentryShot: 0.05, ricochet: 0.05, bite: 0.07, pop: 0.03, wall: 0.06, gone: 0.05, crate: 0.04 };
+    const GAP = { squash: 0.035, gotShard: 0.045, hit: 0.035, heal: 0.16, spark: 0.06, thud: 0.05, puff: 0.03, shot: 0.02, boom: 0.05, sentryShot: 0.05, ricochet: 0.05, bite: 0.07, pop: 0.03, wall: 0.06, gone: 0.05, crate: 0.04 };
     let match = null;
     const play = (G, news) => {
         if (!ctx || !want.sound || ctx.state !== 'running') return;
@@ -125,6 +147,7 @@ const ArenaSound = (() => {
         }
     };
     const UI = {
+        quest: () => { chime([74, 81, 86], { gap: 0.07, d: 0.3, v: 0.14 }); }, league: () => { chime([62, 69, 74, 78, 81, 86], { gap: 0.09, d: 0.5, v: 0.15 }); wash(700, { to: 8000, d: 0.9, v: 0.1 }); }, count: () => tone(1150, { d: 0.03, v: 0.06, type: 'triangle' }),
         tap: () => { tone(680, { to: 900, d: 0.05, v: 0.1, type: 'triangle' }); }, pick: () => chime([74, 81], { gap: 0.04, d: 0.12, v: 0.1 }), no: () => tone(170, { d: 0.12, v: 0.13, type: 'square', lp: 700 }),
         start: () => { chime([62, 69, 74, 78], { gap: 0.05, d: 0.3, v: 0.14 }); wash(500, { to: 5000, d: 0.35, v: 0.12 }); }, unlock: () => { chime([74, 78, 81, 86, 90, 93], { gap: 0.075, d: 0.4, v: 0.13 }); wash(4000, { to: 9000, d: 0.6, v: 0.05, at: 0.1 }); }
     };

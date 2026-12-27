@@ -86,7 +86,7 @@ const ArenaView = (() => {
 
     // ---------- robots that move ----------
     const actor = (f, scene) => {
-        const rig = f.kind === 'sentry' ? M.sentry(f.team === 0 ? US : THEM) : f.kind === 'bug' || f.kind === 'boss' ? M.bug(f.kind === 'boss') : M.robot(f.id, f.paint || 0);
+        const rig = f.kind === 'sentry' ? M.sentry(f.team === 0 ? US : THEM) : f.kind === 'server' ? M.server(f.team === 0 ? US : THEM) : f.kind === 'bug' || f.kind === 'boss' ? M.bug(f.kind === 'boss') : M.robot(f.id, f.paint || 0);
         scene.add(rig.group);
         return { rig, yaw: Math.atan2(Math.cos(f.face), Math.sin(f.face)), step: rand(0, 6), show: 1, drop: 0, t: rand(0, 9), hand: 1, was: 9, amp: 0, tint: new T.Color('#ffffff') };
     };
@@ -126,8 +126,9 @@ const ArenaView = (() => {
         turn(B.armR, w * 0.12 * amp - kR * 0.5 - (cheer ? 2.3 + Math.sin(a.t * 15) * 0.3 : 0) + (sad ? 0.5 : 0) + idle * 0.03, (f.id === 'glitch' ? kR * 1.2 : 0) + swing * 0.9, cheer ? 0.25 : 0); at(B.armR, 0, 0, -kR * 0.1);
         turn(B.armL, (pair ? w * 0.12 : -w * 0.5 * dir) * amp - kL * 0.5 - (cheer ? 2.3 + Math.sin(a.t * 15 + 1.5) * 0.3 : 0) + (sad ? 0.5 : 0) - idle * 0.03, (f.id === 'glitch' ? -kL * 1.2 : 0) - swing * 0.9, cheer ? -0.25 : 0); at(B.armL, 0, 0, pair ? -kL * 0.1 : 0);
         if (QUIRKS[f.id]) QUIRKS[f.id](a, B, m, dt);
-        const u = a.rig.mat.userData.u, big = 1 + Math.min(0.24, (f.chips || 0) * 0.035), sq = hit * 0.14 + (a.land || 0) * 0.32;
+        const u = a.rig.mat.userData.u, sq = hit * 0.14 + (a.land || 0) * 0.32;
         a.land = Math.max(0, (a.land || 0) - dt * 5);
+        let big = 1 + Math.min(0.24, (f.chips || 0) * 0.035); const want = f.boost === 'giant' ? 1.42 : 1; a.big = (a.big ?? 1) + (want - (a.big ?? 1)) * Math.min(1, dt * 7); big *= a.big;
         a.rig.group.scale.set(big * (1 + sq * 0.7), big * (1 - sq), big * (1 + sq * 0.7) * (f.dash ? 1.25 : 1));
         a.tint.lerp(f.slow > 0 ? COLD : WHITE, Math.min(1, dt * 9)); u.tint.value.copy(a.tint);
         u.flash.value = Math.min(1, (f.flash || 0) / 0.12) * 0.8;
@@ -154,21 +155,29 @@ const ArenaView = (() => {
     };
     const poseSentry = (a, f, dt) => { const k = Math.max(0, 1 - f.fired / 0.2); a.t += dt; turn(a.rig.bones.head, -k * 0.16, 0, 0); at(a.rig.bones.head, 0, Math.sin(a.t * 3) * 0.015, -k * 0.1); a.rig.mat.userData.u.flash.value = Math.min(1, f.flash / 0.12) * 0.85; };
 
+    const poseServer = (a, f, dt) => {
+        const hit = Math.max(0, 1 - f.struck / 0.14), low = f.hp / f.max; a.t += dt * (low < 0.35 ? 2.4 : 1); turn(a.rig.bones.top, 0, a.t * 0.9, 0);
+        a.rig.group.position.x += Math.sin(a.t * 90) * hit * 0.04; a.rig.mat.userData.u.flash.value = Math.min(1, f.flash / 0.12) * 0.35;
+        if (Math.random() < dt * (low < 0.35 ? 16 : low < 0.65 ? 6 : 0)) V.fx.add({ cell: 'puff', x: f.x + rand(-0.6, 0.6), y: f.y + rand(-0.5, 0.5), h: rand(1.4, 2.5), vh: 1.5, size: 0.3, end: 0.95, color: low < 0.35 ? '#3b3450' : '#6b6480', alpha: 0.7, life: 0.9 });
+        if (low < 0.35 && Math.random() < dt * 5) V.fx.sparks(f.x + rand(-0.6, 0.6), f.y + 0.7, rand(0.6, 2), 4, '#ffd23f', { speed: 5 });
+    };
+
     // ---------- a match ----------
     const level = (G) => {
         dropLevel(); dropStage();
         const scene = V.scene = new T.Scene(), theme = THEMES[G.theme], low = V.tier >= 3;
         V.world = ArenaWorld.build(scene, G, { low, maxTexture: Math.min(4096, V.gl.capabilities.maxTextureSize) });
         V.lit = lights(scene, theme, Math.hypot(G.w, G.h) / 2 + 1); V.lit.aim(G.w / 2, G.h / 2);
-        V.fx = ArenaEffects.create(scene, V.eye, { theme, me: G.me, low, calm: V.calm, sees: (f) => seen(G, f) });
+        V.fx = ArenaEffects.create(scene, V.eye, { theme, me: G.me, low, calm: V.calm, sees: (f) => seen(G, f), storm: G.mode === 'storm', all: () => G.robots.filter(f => !f.dead) });
         V.t = 0; V.trauma = 0; V.punch = 0; Object.assign(V.at, { x: G.w / 2, y: G.h / 2 });
         G.robots.forEach((f, i) => { const a = actor(f, scene); a.drop = 0.5 + i * 0.16; V.actors.set(f, a); });
-        if (G.boss) V.actors.set(G.boss, actor(G.boss, scene));
+        G.units.forEach(u => V.actors.set(u, actor(u, scene)));              // the giant bug, or the servers
         aimShape(G.me);
         camera(G, 0);
         V.gl.compile(scene, V.cam);
     };
-    const seen = (G, f) => f.dead ? false : f.team === G.me.team || G.over || G.me.dead && (G.mode !== 'solo' || G.eye) ? true : ArenaRules.canSpot(G.me, f);
+    // When you're out and watching somebody, you see what they see
+    const seen = (G, f) => { const me = G.eye || G.me; return f.dead ? false : f.team === me.team || G.over || (me.dead && G.mode !== 'solo') ? true : ArenaRules.canSpot(me, f); };
     // How far away the camera sits, so the same amount of map fits on any screen
     const reach = () => { const a = V.W / V.H, wide = a > 2 ? 21.5 : a > 1.2 ? 20 : a > 0.8 ? 15.5 : 11.6; return { wide, d: wide / a / (2 * Math.tan(FOV * Math.PI / 360)), rows: wide / a / Math.sin(TILT) }; };
     const camera = (G, dt) => {
@@ -202,7 +211,7 @@ const ArenaView = (() => {
         if (ball || !(f.def.lobs || WIDE[f.id])) {
             const L = ball ? 7 : f.def.range, wide = ball ? 0.5 : { popup: 0.62, glitch: 0.9, kernel: 0.34 }[f.id] || 0.42;
             low.flat('strip', x + c * (L / 2 + 0.55), y + s * (L / 2 + 0.55), 0.028, L, a.a, '#ffffff', 0.2 * strong, 0, wide); low.flat('arrow', x + c * (L + 0.55), y + s * (L + 0.55), 0.03, 0.7, a.a, '#ffffff', 0.55 * strong);
-        } else if (f.def.lobs) { const d = clamp(a.d, 1, f.def.range), n = 7; low.flat('ring', x + c * d, y + s * d, 0.03, 2.8, 0, '#ffffff', 0.55 * strong); low.flat('disc', x + c * d, y + s * d, 0.028, 2.7, 0, '#ffffff', 0.16 * strong); for (let i = 1; i < n; i++) low.flat('disc', x + c * d * i / n, y + s * d * i / n, 0.028, 0.16, 0, '#ffffff', 0.6 * strong); }
+        } else if (f.def.lobs) { const d = clamp(a.d, 1, f.def.range), n = 7; low.flat('ring', x + c * d, y + s * d, 0.03, 3.1, 0, '#ffffff', 0.55 * strong); low.flat('disc', x + c * d, y + s * d, 0.028, 3, 0, '#ffffff', 0.16 * strong); for (let i = 1; i < n; i++) low.flat('disc', x + c * d * i / n, y + s * d * i / n, 0.028, 0.16, 0, '#ffffff', 0.6 * strong); }
         else if (fan) { fan.visible = true; fan.position.set(x, 0.03, y); fan.rotation.set(-Math.PI / 2, -a.a, 0, 'YXZ'); fan.material.opacity = 0.24 * strong; }
         if (a.q && !a.manual && !ball) { const q = a.q, big = (q.r || 0.38) / 0.38; low.flat('target', q.x, q.y, 0.05, 1.55 * big + Math.sin(V.t * 6) * 0.08, V.t * 1.8, '#ffffff', 0.95); }
     };
@@ -210,11 +219,12 @@ const ArenaView = (() => {
     const people = (G, dt) => {
         const heads = [], { low, high } = V.fx, me = G.me;
         for (const f of G.robots.concat(G.units)) {
+            if (f.kind === 'mal') { if (Math.hypot(f.x - me.x, f.y - me.y) < 9) heads.push({ x: f.x, y: f.y, r: 0.7, down: 0.35 }); continue; }           // ArenaEffects draws malware
             let a = V.actors.get(f);
             if (!a) { a = actor(f, V.scene); a.land = 1; V.actors.set(f, a); }
             a.live = V.t;
             const vis = seen(G, f), g = a.rig.group, robot = f.kind === 'robot' || f.kind === 'clone';
-            a.show = clamp(a.show + (vis ? dt * 9 : -dt * 7), 0, 1); if (f.dead) a.show = 0;
+            a.show = clamp(a.show + (vis ? dt * 9 : -dt * 7), 0, 1); if (f.dead) a.show = 0; if (f.hide > 0) a.show = Math.min(a.show, f.team === me.team ? 0.5 : 1);          // Sleep mode: your own team still sees a shadow
             const hidden = a.show <= 0.01; g.visible = !hidden;
             a.yaw += wrap(Math.atan2(Math.cos(f.face), Math.sin(f.face)) - a.yaw) * Math.min(1, dt * 17);
             g.position.set(f.x, 0, f.y); g.rotation.y = a.yaw;
@@ -225,7 +235,7 @@ const ArenaView = (() => {
             }
             if (hidden) continue;
             if (robot) poseRobot(a, f, dt, G.over && G.mode !== 'solo' && G.result !== 0 ? ((G.result === 1) === (f.team === me.team) ? 'cheer' : 'sad') : G.over && f === me && G.result === 1 ? 'cheer' : '');
-            else if (f.kind === 'sentry') poseSentry(a, f, dt); else poseBug(a, f, dt);
+            else if (f.kind === 'sentry') poseSentry(a, f, dt); else if (f.kind === 'server') poseServer(a, f, dt); else poseBug(a, f, dt);
             a.rig.mat.userData.u.fade.value = a.rig.line.userData.u.fade.value = a.show > 0.99 ? 0 : 1 - a.show;
             if (vis && f.kind !== 'boss') heads.push({ x: f.x, y: f.y, r: f === me ? 1.35 : 0.95, down: f === me ? 0.62 : 0.4 }); else if (f.kind === 'boss') heads.push({ x: f.x, y: f.y, r: 2.2, down: 0.8 });
             // the ring round its feet
@@ -233,7 +243,17 @@ const ArenaView = (() => {
             if (a.drop <= 0) { low.flat('disc', f.x, f.y, 0.03, 1.12 * r, 0, V.lit.sun.castShadow ? color : '#120c30', V.lit.sun.castShadow ? 0.26 * al : 0.4 * al); low.flat('ring', f.x, f.y, 0.036, 1.3 * r, 0, color, 0.95 * al); if (mine) low.flat('arrow', f.x + Math.cos(f.face) * 0.83, f.y + Math.sin(f.face) * 0.83, 0.036, 0.34, f.face, color, 0.95); }
             if (f.drive >= 1 && f.team === me.team) { low.flat('dashes', f.x, f.y, 0.04, 1.75 + Math.sin(V.t * 7) * 0.06, V.t * 1.6, GOLD, 0.95); low.flat('glow', f.x, f.y, 0.032, 2.4, 0, GOLD, 0.35, 0.5); }
             if (f.shield > 0) high.face('bubble', f.x, f.y, 0.78, 2.15 + Math.sin(V.t * 11) * 0.05, 0, f.id === 'firewall' && f.shield < 2.7 ? '#ffb46a' : '#9fe0ff', Math.min(1, f.shield * 3) * 0.85, 0.35);
-            if (f.stun > 0) for (let i = 0; i < 3; i++) { const q = V.t * 6 + i * 2.09; high.face('spark', f.x + Math.cos(q) * 0.5 * r, f.y + Math.sin(q) * 0.3 * r, 1.65 * (f.kind === 'boss' ? 1.4 : 1), 0.36, q, '#fff27a'); }
+            if (robot && f.trail && !hidden && a.amp > 0.5 && a.drop <= 0 && V.fx.TRAIL[f.trail]) { a.trail = (a.trail || 0) + dt; if (a.trail > 0.045) { a.trail = 0; V.fx.TRAIL[f.trail](f); } }
+            if (f.fire) {       // flames behind it and at its sides, so you still see who it is
+                a.burn = (a.burn || 0) + dt; while (a.burn > 0.016) { a.burn -= 0.016; const q = rand(-1, 1), k = a.big || 1; V.fx.add({ cell: 'puff', x: f.x + q * 0.52 * k, y: f.y - (0.42 - Math.abs(q) * 0.34) * k, h: rand(0.2, 1.1) * k, vh: rand(2, 4.2), vx: -f.mx * 1.2, vy: -f.my * 1.2, size: rand(0.36, 0.62) * k, end: 0.04, color: ['#ff5a2b', '#ff8a2e', '#ffc23d', '#ffe58a'][Math.floor(rand(0, 4))], life: rand(0.35, 0.6), hold: 1, glow: 0.35 }); }
+                if (Math.random() < dt * 9) V.fx.rise(f.x, f.y, 1, 'spark', '#ffd84a', { size: 0.24, wide: 0.7 });
+                low.flat('glow', f.x, f.y, 0.033, 3.3 + Math.sin(V.t * 14) * 0.25, 0, '#ff7a1e', 0.95, 0.6); low.flat('ring', f.x, f.y, 0.041, 1.62 * r + Math.sin(V.t * 11) * 0.06, 0, '#ff8a2e', 0.95 * al);
+            }
+            if (f.boost === 'clock') { low.flat('dashes', f.x, f.y, 0.043, 1.9, V.t * 8, '#ffc93d', 0.95); if (Math.random() < dt * 16) V.fx.rise(f.x, f.y, 1, 'spark', '#ffe680', { size: 0.3, wide: 0.6 }); } if (f.boost === 'giant') low.flat('ring', f.x, f.y, 0.042, 2.6 + Math.sin(V.t * 9) * 0.1, 0, '#ff6b57', 0.9);
+            if (f.fast > 0) { if (Math.random() < dt * 34) V.fx.add({ cell: 'strip', x: f.x - f.mx * 0.4 + rand(-0.25, 0.25), y: f.y - f.my * 0.4, h: rand(0.2, 1.1), flat: false, vx: -f.mx * 3, vy: -f.my * 3, size: rand(0.5, 1), tall: 0.06, end: 0.1, color: '#fff2a8', life: 0.22, glow: 0.6 }); low.flat('glow', f.x, f.y, 0.034, 2.1, 0, '#fff2a8', 0.5, 0.6); }
+            if (f.ice > 0) { low.flat('dashes', f.x, f.y, 0.042, 1.6, -V.t * 2.4, '#d9f4ff', 0.95); if (Math.random() < dt * 14) V.fx.rise(f.x, f.y, 1, 'spark', '#d9f4ff', { size: 0.26, wide: 0.6 }); }
+            if (a.cold > 0) { a.cold -= dt; high.face('bubble', f.x, f.y, 0.78, 2.1 * r, 0, '#9fe6ff', Math.min(1, a.cold * 4), 0.15); a.tint.lerp(COLD, 0.6); }
+            if (f.stun > 0 && !(a.cold > 0)) for (let i = 0; i < 3; i++) { const q = V.t * 6 + i * 2.09; high.face('spark', f.x + Math.cos(q) * 0.5 * r, f.y + Math.sin(q) * 0.3 * r, 1.65 * (f.kind === 'boss' ? 1.4 : 1), 0.36, q, '#fff27a'); }
             if (f.slow > 0 && Math.random() < dt * 9) V.fx.rise(f.x, f.y, 1, 'spark', '#d9f4ff', { size: 0.2, wide: 0.5 });
             if (robot && a.amp > 0.7 && a.drop <= 0 && Math.random() < dt * 9) V.fx.add({ cell: 'puff', x: f.x - f.mx * 0.3, y: f.y - f.my * 0.3, h: 0.1, vh: 0.3, size: rand(0.16, 0.28), end: 0.02, color: '#ffffff', alpha: 0.75, life: 0.35, hold: 1 });
             if (f.kind === 'robot' && f.hp < f.max * 0.3 && Math.random() < dt * 7) V.fx.add({ cell: 'puff', x: f.x + rand(-0.15, 0.15), y: f.y, h: 1.2, vh: 1.3, size: 0.14, end: 0.42, color: '#4d4763', alpha: 0.65, life: 0.6 });
@@ -246,7 +266,7 @@ const ArenaView = (() => {
         pace(real); V.t += dt;
         news.forEach(e => {
             const a = e.q && V.actors.get(e.q);
-            if (e.k === 'spawn' && a) { a.drop = 0.32; a.show = 1; } if (e.k === 'kickoff') V.actors.forEach(q => { q.drop = 0.32; q.show = 1; });
+            if (e.k === 'spawn' && a) { a.drop = 0.32; a.show = 1; } if (e.k === 'kickoff') V.actors.forEach((q, f) => { if (f.kind === 'robot') { q.drop = 0.32; q.show = 1; } }); if (e.k === 'hop' && V.actors.get(e.by)) V.actors.get(e.by).drop = 0.26; if (e.k === 'freeze' && a) a.cold = 1;
             if (e.k === 'drive' && e.by === G.me) V.punch = 1; if (e.k === 'bossWarn' && e.what === 'stomp') V.fx.ring(e.x, e.y, 1.6, '#c69bff');
         });
         camera(G, dt); V.fx.begin();

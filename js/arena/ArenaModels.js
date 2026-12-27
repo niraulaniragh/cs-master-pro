@@ -602,6 +602,8 @@ const ArenaModels = (() => {
         }
     };
 
+    // Black and gold, for whoever takes a robot to the highest level
+    Object.values(ROBOTS).forEach(r => r.paints.push({ main: '#2b2f4d', dark: '#171a30', light: '#ffd75a', pop: '#ffc21f', glow: '#fff0a8' }));
     const cache = new Map();
     // A robot that can be animated: { group, bones, mat, line }. Shapes are built once and shared
     const robot = (id, paint = 0) => {
@@ -662,11 +664,16 @@ const ArenaModels = (() => {
         port(m) {                               // where bits come out in Data Grab
             m.cyl('#39426b', 0.62, 0.16, 0, 0.08, 0, { b: 0.05, seg: 8, crease: 0.4 }); m.cyl('#ffc928', 0.5, 0.06, 0, 0.17, 0, { seg: 8, crease: 0.4, glow: 0.2 }); m.cyl(INK, 0.38, 0.07, 0, 0.18, 0, { seg: 24 }); m.tor('#fff0a0', 0.38, 0.03, 0, 0.21, 0, { rx: Math.PI / 2, glow: 1, seg: 28 });
         },
+        mine(m) {                               // Proxy's trap
+            m.cyl(INK, 0.3, 0.07, 0, 0.035, 0, { b: 0.03, seg: 20 }); m.cyl('#e0a868', 0.23, 0.08, 0, 0.085, 0, { b: 0.03, seg: 18 }); m.tor('#ffcf1f', 0.21, 0.028, 0, 0.12, 0, { rx: Math.PI / 2, seg: 22 });
+            for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; m.box(METAL, 0.08, 0.05, 0.1, Math.sin(a) * 0.31, 0.04, Math.cos(a) * 0.31, { ry: a, r: 0.015, s: 1 }); }
+            m.ball('#ff5a3d', 0.075, 0, 0.14, 0, { sy: 0.8, glow: 1, seg: 12 });
+        },
         bomb(m) { m.ball(INK, 0.2, 0, 0, 0, { seg: 18 }); m.tor('#ffcc33', 0.195, 0.028, 0, 0, 0, { rx: Math.PI / 2, glow: 0.6, seg: 22 }); m.cyl(METAL, 0.06, 0.08, 0, 0.21, 0, { seg: 10 }); m.ball('#ff5a3d', 0.055, 0, 0.29, 0, { glow: 1, seg: 10 }); }
     };
     const prop = (name) => {
         const key = `prop/${name}`;
-        if (!cache.has(key)) { const m = new Shape(); PROPS[name](m); cache.set(key, m.geometry()); }
+        if (!cache.has(key)) { const m = new Shape(), [kind, type, pose] = name.split('/'); if (kind === 'mal') ArenaMalware.shape(m, type, Number(pose)); else PROPS[name](m); cache.set(key, m.geometry()); }
         return cache.get(key);
     };
 
@@ -685,6 +692,29 @@ const ArenaModels = (() => {
             cache.set(key, m.geometry());
         }
         return rig(cache.get(key), places, {});
+    };
+
+    // Server Crash: a tower of servers with lights on every side, and a dish that turns on top
+    const server = (color) => {
+        const places = { body: [0, 0, 0], top: [0, 2.3, 0] }, key = `server/${color}`;
+        if (!cache.has(key)) {
+            const m = new Shape(places), roll = [0.3, 0.8, 0.15, 0.55, 0.95, 0.4, 0.7, 0.05, 0.6, 0.25, 0.85, 0.5];
+            m.on('body'); m.cyl(INK, 1.2, 0.16, 0, 0.08, 0, { b: 0.05, seg: 8, ry: 0.393, crease: 0.4 }); m.cyl(color, 1.06, 0.12, 0, 0.2, 0, { b: 0.04, seg: 8, ry: 0.393, crease: 0.4, glow: 0.25 });
+            for (let i = 0; i < 4; i++) {
+                const y = 0.5 + i * 0.47; m.box(i % 2 ? '#4a558c' : '#3a4474', 1.46, 0.43, 1.46, 0, y, 0, { r: 0.07 });
+                for (let k = 0; k < 4; k++) {
+                    const a = k * Math.PI / 2, at = (x, d) => [Math.cos(a) * x + Math.sin(a) * d, -Math.sin(a) * x + Math.cos(a) * d];
+                    const [px, pz] = at(-0.16, 0.735); m.box(INK, 0.92, 0.24, 0.03, px, y, pz, { ry: a, r: 0.02, s: 1 });
+                    for (let j = 0; j < 4; j++) { const [x, z] = at(-0.5 + j * 0.22, 0.757); m.box(j % 2 ? '#6d79b8' : '#8c98d6', 0.13, 0.13, 0.02, x, y, z, { ry: a, r: 0.01, s: 1 }); }
+                    for (let j = 0; j < 2; j++) { const [x, z] = at(0.44 + j * 0.15, 0.745), n = roll[(i * 5 + k * 3 + j * 7) % 12]; m.ball(n > 0.66 ? '#ffd23f' : n > 0.3 ? color : '#7dff9a', 0.05, x, y, z, { glow: 1, seg: 8 }); }
+                }
+            }
+            for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) m.box(color, 0.16, 1.98, 0.16, x * 0.71, 1.2, z * 0.71, { r: 0.05 });
+            m.box(color, 1.62, 0.16, 1.62, 0, 2.24, 0, { r: 0.06 }); m.box(INK, 1.1, 0.08, 1.1, 0, 2.34, 0, { r: 0.03 });
+            m.on('top'); m.cyl(METAL, 0.1, 0.3, 0, 2.5, 0, { seg: 14 }); m.cyl(color, 0.16, 0.34, 0, 2.8, 0.05, { top: 0.44, rx: 1.0, seg: 22, b: 0.03 }); m.rod(METAL, 0.03, [0, 2.8, 0.1], [0, 3.02, 0.42]); m.ball('#ffffff', 0.07, 0, 3.04, 0.45, { glow: 1, seg: 10 });
+            cache.set(key, m.geometry());
+        }
+        return rig(cache.get(key), places, {}, 0.03);
     };
 
     // Bug Hunt: small bugs, and the giant one. Six legs in two sets of three, like a real insect
@@ -732,5 +762,5 @@ const ArenaModels = (() => {
 
     const clear = () => { cache.forEach(g => g.dispose()); cache.clear(); };
 
-    return { Shape, toon, outline, steps, robot, rig, prop, sentry, bug, ROBOTS, INK, METAL, STEEL, clear };
+    return { Shape, toon, outline, steps, robot, rig, prop, sentry, server, bug, ROBOTS, INK, METAL, STEEL, clear };
 })();

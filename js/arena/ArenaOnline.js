@@ -6,7 +6,7 @@
  * email. Everything goes through the project's free Realtime Database:
  *
  *   arena/{CODE}/info        host, mode, level, stage (lobby | play), round, at
- *   arena/{CODE}/who/{id}    n: name, b: robot, p: paint, t: team, r: round it is ready for, at
+ *   arena/{CODE}/who/{id}    n: name, b: robot, p: paint and modules, t: team, r: round it is ready for, at
  *   arena/{CODE}/deal        who plays which robot in this match (from ArenaRules.deal)
  *   arena/{CODE}/s/{a to j}  where everything is, from the host (ArenaShare.js)
  *   arena/{CODE}/i/{id}      what a friend presses
@@ -26,8 +26,8 @@
  */
 const ArenaOnline = (() => {
     'use strict';
-    const { ROBOTS, MODES, LEVELS, MAPS, NAMES } = ArenaData;
-    const SIZE = { gems: 6, ball: 6, team: 6, solo: 8, bugs: 3 }, SLOTS = 'abcdefghij', LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const { ROBOTS, MODES, LEVELS, MAPS, NAMES, PARTS, cleanMods } = ArenaData;
+    const SIZE = Object.fromEntries(Object.entries(MODES).map(([id, m]) => [id, { teams: 6, free: 8, coop: 3, storm: 3 }[m.kind]])), VERSION = 3, SLOTS = 'abcdefghij', LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const GUEST = 'guest_player', NAME = 'guest_nickname';     // for this device only: not part of anyone's account
     const pick = (a) => a[Math.floor(Math.random() * a.length)], wait = (ms) => new Promise(r => setTimeout(r, ms));
     const cfg = () => (typeof CLOUD_CONFIG !== 'undefined' && CLOUD_CONFIG) || {}, hosts = () => cfg().hosts || {};
@@ -148,16 +148,20 @@ const ArenaOnline = (() => {
     let fn = () => {}, mine = null, slot = 0, waitGone = 0, last = '';
     const tell = (what, x) => { try { fn(what, x); } catch (e) { console.error('Byte Arena lobby:', e); } };
     const at = (p = '') => `arena/${L.code}${p ? `/${p}` : ''}`;
-    const profile = (o) => ({ n: name(), b: ROBOTS[o.bot] ? o.bot : 'ping', p: Number(o.paint) || 0 });
+    // Paint, modules, trail and knockout effect share one number: 1.3642 is paint 1 with modules 3 and 6, trail 4 and effect 2
+    const TRAILS = ArenaRoad.TRAIL_IDS, BURSTS = ArenaRoad.BURST_IDS;
+    const look1 = (o) => { const [a = 0, b = 0] = cleanMods(o.mods).map(m => PARTS.indexOf(m) + 1); return ((Number(o.paint) || 0) * 10000 + (a * 10 + b) * 100 + (TRAILS.indexOf(o.trail) + 1) * 10 + BURSTS.indexOf(o.burst) + 1) / 10000; };
+    const read1 = (p) => { const n = Math.round((Number(p) || 0) * 10000), paint = Math.floor(n / 10000), m = Math.floor(n / 100) % 100; return { paint: [0, 1, 2, 3].includes(paint) ? paint : 0, mods: cleanMods([PARTS[Math.floor(m / 10) - 1], PARTS[m % 10 - 1]]), trail: TRAILS[Math.floor(n / 10) % 10 - 1] || '', burst: BURSTS[n % 10 - 1] || '' }; };
+    const profile = (o) => ({ n: name(), b: ROBOTS[o.bot] ? o.bot : 'ping', p: look1(o) });
 
     // Other people's devices wrote this, so only what is expected gets through
-    const cleanInfo = (i) => (i && typeof i === 'object' && typeof i.host === 'string' ? { host: i.host, mode: MODES[i.mode] ? i.mode : 'gems', level: LEVELS[i.level] ? i.level : 'normal', stage: i.stage === 'play' ? 'play' : 'lobby', round: Number(i.round) || 0 } : null);
-    const cleanPeople = (w) => Object.entries(w && typeof w === 'object' ? w : {}).filter(([, p]) => p && typeof p === 'object').map(([id, p]) => ({ id, name: /^[A-Za-z0-9_ ]{2,20}$/.test(p.n) ? p.n : 'Friend', bot: ROBOTS[p.b] ? p.b : 'ping', paint: [0, 1, 2].includes(p.p) ? p.p : 0, team: p.t === 1 ? 1 : 0, ready: Number(p.r) || 0, at: Number(p.at) || 0 }))
+    const cleanInfo = (i) => (i && typeof i === 'object' && typeof i.host === 'string' ? { host: i.host, mode: MODES[i.mode] ? i.mode : 'gems', level: LEVELS[i.level] ? i.level : 'normal', stage: i.stage === 'play' ? 'play' : 'lobby', round: Number(i.round) || 0, v: Number(i.v) || 1 } : null);
+    const cleanPeople = (w) => Object.entries(w && typeof w === 'object' ? w : {}).filter(([, p]) => p && typeof p === 'object').map(([id, p]) => ({ id, name: /^[A-Za-z0-9_ ]{2,20}$/.test(p.n) ? p.n : 'Friend', bot: ROBOTS[p.b] ? p.b : 'ping', ...read1(p.p), team: p.t === 1 ? 1 : 0, ready: Number(p.r) || 0, at: Number(p.at) || 0 }))
         .sort((a, b) => (b.id === L.info?.host) - (a.id === L.info?.host) || a.at - b.at || (a.id < b.id ? -1 : 1)).slice(0, 12);
     const cleanDeal = (t) => {
         try {
-            const d = JSON.parse(t); if (!MODES[d.mode] || !Array.isArray(d.seats) || d.seats.length !== { solo: 8, bugs: 3 }[d.mode] && d.seats.length !== 6) return null;
-            return { round: Number(d.round) || 0, mode: d.mode, level: LEVELS[d.level] ? d.level : 'normal', map: Math.abs(Math.floor(Number(d.map) || 0)) % MAPS[d.mode].length, bug: Math.max(1, Math.min(20, Number(d.bug) || 1)), seats: d.seats.map(s => ({ key: String(s.key || ''), name: /^[A-Za-z0-9_ ]{2,20}$/.test(s.name) ? s.name : 'Friend', bot: ROBOTS[s.bot] ? s.bot : 'ping', paint: [0, 1, 2].includes(s.paint) ? s.paint : 0, team: s.team | 0, spot: [Number(s.spot?.[0]) || 3, Number(s.spot?.[1]) || 3] })) };
+            const d = JSON.parse(t); if (!MODES[d.mode] || !Array.isArray(d.seats) || (d.mode === 'storm' ? !d.seats.length || d.seats.length > SIZE.storm : d.seats.length !== SIZE[d.mode])) return null;
+            return { round: Number(d.round) || 0, mode: d.mode, level: LEVELS[d.level] ? d.level : 'normal', map: Math.abs(Math.floor(Number(d.map) || 0)) % MAPS[d.mode].length, bug: Math.max(1, Math.min(20, Number(d.bug) || 1)), seats: d.seats.map(s => ({ key: String(s.key || ''), name: /^[A-Za-z0-9_ ]{2,20}$/.test(s.name) ? s.name : 'Friend', bot: ROBOTS[s.bot] ? s.bot : 'ping', paint: [0, 1, 2, 3].includes(s.paint) ? s.paint : 0, mods: cleanMods(s.mods), trail: TRAILS.includes(s.trail) ? s.trail : '', burst: BURSTS.includes(s.burst) ? s.burst : '', team: s.team | 0, spot: [Number(s.spot?.[0]) || 3, Number(s.spot?.[1]) || 3] })) };
         } catch (e) { return null; }
     };
 
@@ -191,7 +195,7 @@ const ArenaOnline = (() => {
     // What the server does if we vanish. The host's positions and everybody's keys are no use to anyone after that
     const leaveWord = () => (L.host ? ask('om', { p: `/${at()}`, d: { gone: NOW, s: null, i: null } }) : Promise.all([later(at(`who/${L.me}`), null), later(at(`i/${L.me}`), null)]));
     const look = async (code) => { let v = null; const p = `arena/${code}/info`; await listen(p, (x) => { v = cleanInfo(x); }); unlisten(p); return v; };
-    const fresh = (o, more) => ({ info: { host: L.me, mode: MODES[o.mode] ? o.mode : 'gems', level: LEVELS[o.level] ? o.level : 'normal', stage: o.stage || 'lobby', round: o.round || 0, at: NOW, v: 1 }, who: { [L.me]: { ...mine, at: NOW } }, ...more });
+    const fresh = (o, more) => ({ info: { host: L.me, mode: MODES[o.mode] ? o.mode : 'gems', level: LEVELS[o.level] ? o.level : 'normal', stage: o.stage || 'lobby', round: o.round || 0, at: NOW, v: VERSION }, who: { [L.me]: { ...mine, at: NOW } }, ...more });
     // After the connection came back: say who we are again, then carry on listening
     const again = async () => {
         const list = [...ears]; ears.clear(); const info = await look(L.code);
@@ -240,6 +244,7 @@ const ArenaOnline = (() => {
         return begin(code, async () => {
             const info = await look(code); if (!info) throw new Trouble('none');
             if (info.host === L.me) return resume(code, o);
+            if (info.v !== VERSION) throw new Trouble('version');
             L.code = code; L.host = false; L.info = info; let who = null;
             await listen(at('gone'), (v) => { L.gone = Number(v) || 0; }); if (tooLate()) { await quietly(put(at(), null)); throw new Trouble('none'); }
             await listen(at('who'), (v) => { who = v; }); const now = cleanPeople(who).filter(p => p.id !== L.me);
@@ -275,7 +280,7 @@ const ArenaOnline = (() => {
 
     const WHY = {
         old: '', off: 'Playing with friends isn\'t switched on yet.', offline: 'You\'re offline. Playing with friends needs the internet, but you can still play against the computer.', login: 'Something went wrong. Please try again.', full: 'Lots of people are playing right now. Try again in a few minutes.',
-        code: 'Codes have 5 letters and numbers, like K7MP2.', none: 'There\'s no lobby with that code. Check it with your friend.', fullLobby: 'That lobby is full.', banned: 'You can\'t join this lobby.', busy: 'Something went wrong. Please try again.', closed: 'The lobby was closed.', gone: 'The friend who made the lobby lost their connection.', removed: 'You\'re no longer in the lobby.'
+        code: 'Codes have 5 letters and numbers, like K7MP2.', none: 'There\'s no lobby with that code. Check it with your friend.', fullLobby: 'That lobby is full.', version: 'One of you has an older version of the game. Reload the page on both devices, then try again.', banned: 'You can\'t join this lobby.', busy: 'Something went wrong. Please try again.', closed: 'The lobby was closed.', gone: 'The friend who made the lobby lost their connection.', removed: 'You\'re no longer in the lobby.'
     };
     const explain = (e) => WHY[typeof e === 'string' ? e : e && e.code] || WHY.login;
     const link = () => `${typeof location !== 'undefined' && /^https?:$/.test(location.protocol) ? location.origin : 'https://csmasterpro.lol'}/arena/?join=${L.code}`;

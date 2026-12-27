@@ -86,7 +86,7 @@ const ArenaFloor = (() => {
         board(g, G.w, G.h, theme, roll, 0.075);
         g.strokeStyle = theme.silk; g.fillStyle = theme.silk;
         // where each team starts
-        if (G.mode !== 'solo') {
+        if (ArenaData.MODES[G.mode].kind !== 'free') {
             const zones = G.mode === 'bugs' ? [[G.h - 3.5, US]] : [[2.5, THEM], [G.h - 2.5, US]];
             zones.forEach(([y, color]) => {
                 if (G.mode === 'ball') return;
@@ -97,7 +97,17 @@ const ArenaFloor = (() => {
                 g.save(); g.globalAlpha = 0.75; g.strokeStyle = color; g.lineWidth = 0.09; g.beginPath(); g.roundRect ? g.roundRect(cx - 5.4, y - 1, 10.8, 2, 0.4) : g.rect(cx - 5.4, y - 1, 10.8, 2); g.stroke(); g.restore();
             });
         }
-        if (G.mode === 'gems' || G.mode === 'bugs' || G.mode === 'solo') {      // a target round the middle
+        // printed rings where the signal zones are, and warning stripes round the servers
+        (G.zones || []).forEach(z => {
+            g.save(); g.globalAlpha = 0.16; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(z.x, z.y, 2.6, 0, 7); g.fill(); g.globalAlpha = 0.8; g.lineWidth = 0.12; g.stroke(); g.lineWidth = 0.05; g.beginPath(); g.arc(z.x, z.y, 2.38, 0, 7); g.stroke();
+            g.lineWidth = 0.16; g.lineCap = 'round'; g.globalAlpha = 0.55; [0.55, 1.05, 1.55].forEach(r => { g.beginPath(); g.arc(z.x, z.y + 0.75, r, -2.36, -0.78); g.stroke(); }); g.beginPath(); g.arc(z.x, z.y + 0.75, 0.16, 0, 7); g.fill(); g.restore();
+        });
+        (G.servers || []).forEach(s => {
+            g.save(); g.beginPath(); g.arc(s.x, s.y, 1.75, 0, 7); g.arc(s.x, s.y, 1.42, 0, 7, true); g.globalAlpha = 0.85; g.fillStyle = '#2a2f55'; g.fill('evenodd'); g.clip('evenodd'); g.strokeStyle = s.team === 0 ? US : THEM; g.lineWidth = 0.26;
+            for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10; g.beginPath(); g.moveTo(s.x + Math.cos(a) * 1.3, s.y + Math.sin(a) * 1.3); g.lineTo(s.x + Math.cos(a + 0.22) * 1.9, s.y + Math.sin(a + 0.22) * 1.9); g.stroke(); }
+            g.restore();
+        });
+        if (['gems', 'bugs', 'solo', 'duos', 'rounds'].includes(G.mode)) {      // a target round the middle
             g.save(); g.globalAlpha = 0.5; g.lineWidth = 0.1;
             [1.7, 2.05].forEach((r, i) => { g.setLineDash(i ? [0.5, 0.35] : []); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); });
             g.restore();
