@@ -54,11 +54,15 @@ const ArenaPad = (() => {
         const cx = edge + R, cy = edge + R + (H > W ? 14 : 0);
         at(q('.move'), side[0], cx, cy, R); at(q('.aim'), side[1], cx, cy, R);
         // Overdrive and the gadget sit round the right thumb, not in the middle of the arena
+        let far = cx + R;
         for (const [name, angle, size, least] of [['drive', 104, 0.7, 36], ['gadget', 176, 0.64, 33]]) {
             const b = q(`.${name}`), r = Math.max(least, R * size), d = R + r + 17, a = angle * Math.PI / 180;
             if (!b) continue;
+            far = Math.max(far, cx - Math.cos(a) * d + r);
             if (on) { b.style.setProperty('--r', `${r}px`); at(b, side[1], cx - Math.cos(a) * d, cy + Math.sin(a) * d, r); } else ['left', 'right', 'top', 'bottom'].forEach(k => { b.style[k] = ''; });
         }
+        // what is free between the thumbs: on a phone held sideways, help is shown there
+        [cx + R, far].forEach((v, i) => el.style.setProperty(`--free-${side[i][0]}`, `${Math.round(v + 10)}px`));
     };
     const touch = (v) => { if (on === v || !el) return; on = v; el.classList.toggle('touch', v); if (!v) let_go(); layout(); };
 
